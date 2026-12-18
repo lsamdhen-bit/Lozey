@@ -1,2 +1,39 @@
 # Lozey
 PRank app to create songs
+
+
+Mobile web app: a buyer writes a roast brief, gets free lyrics, pays Nu 49 to Samdhen's mBoB QR and
+uploads the screenshot. Samdhen checks it in the Admin tab and approves; a song maker sings it and the
+buyer gets a link to share.
+
+## Song makers (pick one in Admin; each needs its own key)
+- Google Lyria 3.5: about $0.08 a song (~Nu 7.5). Key: GEMINI_API_KEY (Google AI Studio). Preview, price may change.
+- ACE-Step 1.5 on DeepInfra: $0.001 a second, ~Nu 5.5 for a one-minute song. Key: DEEPINFRA_API_KEY.
+- MiniMax Music 2.6 on fal: $0.15 a song (~Nu 14). Key: FAL_KEY.
+Admin has "Make a test song (Pema roast)" to hear each one. Test songs cost the same as real ones and don't count as takings.
+Optional SONG_MAKER=lyria|acestep|fal sets the default. Lyria and ACE-Step run in a background function (/api/make).
+
+## Two modes
+- **Preview (claude.ai):** everything stays on the phone, songs play a demo beat, Admin has a pretend paid order.
+- **Live (on Netlify, *.netlify.app):** orders go to a shared list (Netlify Blobs) that every phone sees,
+  Admin needs a password, approving starts a real sung song, and song links work on any phone.
+
+## Files
+- `index.html` the whole app.
+- `netlify/functions/orders.mjs` `/api/orders`: buyer sends an order with the screenshot; anyone with the code can see the song.
+- `netlify/functions/admin.mjs` `/api/admin`: list, approve, reject, retry. Needs the admin password.
+- `netlify/functions/make.mjs` `/api/make`: background function that makes Lyria and ACE-Step songs (up to 15 minutes).
+- `netlify/functions/audio.mjs` `/api/audio`: plays the finished mp3 (a copy is kept in Blobs, because fal's links may not last).
+- `netlify/functions/lyrics.mjs` `/api/lyrics`: optional, Claude writes the lyrics. Without a key the offline writer is used.
+- `netlify/lib/shared.mjs` style prompts for each music style, the "too mean" word list, fal calls.
+- `mbob-qr.png`: your mBoB QR (account number masked). The live page shows it instead of the sample.
+
+## Settings Samdhen adds himself in Netlify (Site configuration > Environment variables, scope: Functions)
+- `ADMIN_PASSWORD` a long password only you know. Without it Admin stays locked.
+- At least one song maker key: `GEMINI_API_KEY`, `DEEPINFRA_API_KEY` or `FAL_KEY`. Without any, approving marks an order ready with only the demo beat.
+- `ANTHROPIC_API_KEY` optional, for better lyrics.
+
+## Known limits (fine for a small start)
+- Order codes are 4 characters, so someone could guess a code and see that song's lyrics. No money or screenshots are shown.
+- No rate limit: someone could send fake orders (you'd reject them) or call the lyrics function and use your Anthropic credit. Leave ANTHROPIC_API_KEY out at first if that worries you.
+- You check each payment by hand against your mBoB statement.

@@ -1,0 +1,157 @@
+// Shared bits for Lozey's functions. Not a function itself (lives outside netlify/functions).
+import { getStore } from '@netlify/blobs';
+import { timingSafeEqual, createHash } from 'node:crypto';
+
+export const PRICE = 49;
+export const STYLES = ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'];
+export const OCCS = ['Birthday', 'Farewell', 'Graduation', 'Just because'];
+export const MODEL = 'fal-ai/minimax-music/v2.6';
+
+// Style prompts sent to the music model (10 to 2000 characters).
+export const STYLE_PROMPT = {
+  'Rigsar pop': 'Upbeat Bhutanese rigsar pop birthday song, playful and cheeky, bright synths with plucked dranyen-style strings, catchy sing-along chorus, young group vocals, fun party vibe, about one minute long.',
+  'Rap': 'Playful hip hop roast track, bouncy boom bap beat, cheeky confident rap verses, shouted group hook in the chorus, light and funny, party vibe, about one minute long.',
+  'Boedra folk': 'Gentle Bhutanese boedra-style folk song with a playful twist, plucked dranyen lute, soft hand drum, warm singing voice with a teasing smile, sing-along chorus, about one minute long.',
+  'Acoustic': 'Light acoustic guitar song, warm and teasing, simple strummed chords, friendly solo vocal, clap-along chorus, cosy birthday party feel, about one minute long.',
+};
+
+// Same starter blocklist as the page, checked again on the server.
+const BLOCK = [
+  /\b(fat|fatty|fatso|obese|skinny|ugly|chubby|bald|pimples?|acne|belly|potbelly|dwarf|midget|weight|dark skin|fair skin|big nose|moti|mota|kalu)\b/i,
+  /\b(caste|religion|religious|lhotshampa|ngalop|sharchop|tribe|ethnic)\b/i,
+  /\b(retard\w*|whore|slut|bitch|bastard|fuck\w*|shit\w*|cunt|fag\w*|chutiya|randi|kutta|kutti)\b/i,
+  /\b(suicide|kill|cancer)\b/i,
+];
+export const blocked = t => BLOCK.some(re => re.test(t));
+
+export const orders = () => getStore({ name: 'lozey-orders', consistency: 'strong' });
+export const shots = () => getStore({ name: 'lozey-shots', consistency: 'strong' });
+export const songs = () => getStore({ name: 'lozey-songs', consistency: 'strong' });
+
+export const env = k => (globalThis.Netlify?.env?.get(k) ?? process.env[k]) || '';
+export const json = (body, status = 200) => Response.json(body, { status });
+export const ID_RE = /^LZ[A-Z0-9]{4}$/;
+
+// What a buyer or a friend with the link may see. No screenshot, no fal ids.
+export const publicView = o => ({
+  id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
+  occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
+  created: o.created, paidAt: o.paidAt, audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
+});
+
+// Admin password check. ADMIN_PASSWORD is set by Samdhen in Netlify's settings.
+export function adminOk(req) {
+  const want = env('ADMIN_PASSWORD');
+  if (!want) return 'unset';
+  const got = req.headers.get('x-admin-pass') || '';
+  const h = s => createHash('sha256').update(s).digest();
+  return timingSafeEqual(h(got), h(want)) ? 'ok' : 'bad';
+}
+
+// ---------- song makers ----------
+// fal = MiniMax Music 2.6 ($0.15), lyria = Google Lyria 3.5 ($0.08), acestep = ACE-Step 1.5 on DeepInfra (~$0.001/s).
+export const ENGINES = {
+  lyria:   { name: 'Google Lyria', key: 'GEMINI_API_KEY', costNu: 7.5 },
+  acestep: { name: 'ACE-Step', key: 'DEEPINFRA_API_KEY', costNu: 5.5 },
+  fal:     { name: 'MiniMax on fal', key: 'FAL_KEY', costNu: 14 },
+};
+export const enginesReady = () => Object.keys(ENGINES).filter(e => env(ENGINES[e].key));
+// SONG_MAKER (optional) picks the default; otherwise the first one with a key, in the order above.
+export const defaultEngine = () => {
+  const want = env('SONG_MAKER'), ready = enginesReady();
+  return ready.includes(want) ? want : ready[0] || null;
+};
+const prompt = o => STYLE_PROMPT[o.style] || STYLE_PROMPT['Rigsar pop'];
+
+async function falClient() {
+  const key = env('FAL_KEY');
+  if (!key) return null;
+  const { fal } = await import('@fal-ai/client');
+  fal.config({ credentials: key });
+  return fal;
+}
+
+// Start a song with an engine. Returns {requestId} for fal, {background:true} for the
+// slow ones (the /api/make background function does the work), or {mocked:true} with no key.
+export async function startSong(o, engine) {
+  if (!engine || !env(ENGINES[engine]?.key)) return { mocked: true };
+  if (engine !== 'fal') return { background: true };
+  const fal = await falClient();
+  const { request_id } = await fal.queue.submit(MODEL, {
+    input: { prompt: prompt(o), lyrics: o.lyrics.slice(0, 3500), audio_setting: { format: 'mp3', sample_rate: 44100, bitrate: 128000 } },
+  });
+  return { requestId: request_id };
+}
+
+// Find base64 audio anywhere in a reply (Lyria puts it in steps[].content[] with type "audio").
+function findAudio(x) {
+  if (!x || typeof x !== 'object') return null;
+  if (x.type === 'audio' && typeof x.data === 'string') return x.data;
+  if (typeof x.output_audio?.data === 'string') return x.output_audio.data;
+  for (const v of Array.isArray(x) ? x : Object.values(x)) { const f = findAudio(v); if (f) return f; }
+  return null;
+}
+const b64 = s => { const buf = Buffer.from(s.replace(/^data:[^,]*,/, ''), 'base64'); return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength); };
+
+export async function makeWithLyria(o) {
+  const input = `${prompt(o)}\nSing these lyrics exactly, in this order, keeping the section tags as structure:\n\n${o.lyrics.slice(0, 3500)}`;
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
+    body: JSON.stringify({ model: env('LYRIA_MODEL') || 'lyria-3.5', input }),
+  });
+  if (!r.ok) throw new Error(`Google said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+  const data = findAudio(await r.json());
+  if (!data) throw new Error('Google sent no audio back');
+  return b64(data);
+}
+
+export async function makeWithAceStep(o) {
+  const url = 'https://api.deepinfra.com/v1/inference/ACE-Step/acestep-v15-xl-sft';
+  const body = { prompt: prompt(o), lyrics: o.lyrics.slice(0, 3500), response_format: 'mp3', duration: 60 };
+  const call = b => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `bearer ${env('DEEPINFRA_API_KEY')}` }, body: JSON.stringify(b) });
+  let r = await call(body);
+  if (r.status === 422) { delete body.duration; r = await call(body); } // in case "duration" isn't a field there
+  if (!r.ok) throw new Error(`DeepInfra said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+  const a = (await r.json()).audio;
+  if (typeof a !== 'string' || !a) throw new Error('DeepInfra sent no audio back');
+  if (/^https:\/\//.test(a)) { const m = await fetch(a); if (!m.ok) throw new Error('download ' + m.status); return await m.arrayBuffer(); }
+  return b64(a);
+}
+
+// Mark an order ready with its mp3 kept in Blobs.
+export async function saveSong(o, mp3) {
+  await songs().set(o.id, mp3);
+  o.hasAudio = true; o.status = 'ready'; o.readyAt = Date.now(); delete o.error;
+}
+
+// Check a song that is being made. fal: ask fal. Others: the background function finishes
+// them; here we only give up after 10 minutes. Returns the updated order.
+export async function checkSong(o) {
+  if (o.status !== 'making') return o;
+  o.checkedAt = Date.now();
+  if (o.engine && o.engine !== 'fal') {
+    if (Date.now() - (o.approvedAt || 0) > 10 * 60 * 1000) { o.status = 'failed'; o.error = 'No song after 10 minutes. Try again.'; await orders().setJSON(o.id, o); }
+    return o;
+  }
+  if (!o.falId) return o;
+  const fal = await falClient();
+  if (!fal) return o;
+  const st = await fal.queue.status(MODEL, { requestId: o.falId, logs: false });
+  if (st.status === 'COMPLETED') {
+    try {
+      const res = await fal.queue.result(MODEL, { requestId: o.falId });
+      const url = res?.data?.audio?.url;
+      if (!url) throw new Error('no audio in result');
+      const mp3 = await fetch(url);
+      if (!mp3.ok) throw new Error('download ' + mp3.status);
+      await saveSong(o, await mp3.arrayBuffer());
+    } catch (e) {
+      o.status = 'failed'; o.error = String(e.message || e).slice(0, 200);
+    }
+  } else if (Date.now() - (o.approvedAt || 0) > 15 * 60 * 1000) {
+    o.error = 'Still not done after 15 minutes. Check it on fal, or try again.';
+  }
+  await orders().setJSON(o.id, o);
+  return o;
+}

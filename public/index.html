@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lozey roast songs</title>
+<meta name="claude:search" content="A mobile web app prototype for ordering a short, funny AI birthday song that playfully roasts a friend. You type the friend's name and inside jokes, preview the lyrics, pay a fixed price by bank QR and upload a payment screenshot, and an admin view approves orders and shares a song link. Black and acid lime look with a cassette tape illustration.">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8ec,#170709);--ink:light-dark(#22080c,#fbeee0);--mute:light-dark(#6e4b50,#c9a9a3);
+--maroon:#5c0d17;--onM:#fff3df;--onM2:#f3d9c4;--onS:#2a0a00;--deep:#2b0609;--deep2:#170405;--maroon2:light-dark(#7a1422,#3a0910);--saffron:#ffb400;--card:light-dark(#ffffff,#24100f);
+--line:light-dark(#ecdcc6,#3b201d);--ok:light-dark(#1f7a3a,#6fd28f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+header{background:var(--maroon);color:var(--onM)}
+.bar{max-width:720px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{font:800 20px Unbounded,system-ui,sans-serif;letter-spacing:-.02em;color:var(--onM);text-decoration:none}
+.logo b{color:var(--saffron)}
+nav{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--onM);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:999px}
+nav a.on{background:#ffffff22}
+.hero{background:var(--maroon);color:var(--onM);padding:8px 16px 28px}
+.hero .in{max-width:720px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+.hero h1{font-size:clamp(30px,7vw,46px);color:var(--onM)}
+.hero p{margin:10px 0 0;color:var(--onM2);max-width:34ch}
+.price{display:inline-block;margin-top:14px;background:var(--saffron);color:var(--onS);font-weight:600;padding:6px 12px;border-radius:999px;font-size:14px}
+@media(max-width:560px){.hero .in{grid-template-columns:1fr}.tape{max-width:300px;margin:auto}}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:var(--onM)}
+input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;border:0;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.go{background:var(--saffron);color:var(--onS);width:100%;margin-top:18px}
+.go:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.dark{background:var(--maroon);color:var(--onM)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns .btn{flex:1 1 140px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.warn{background:light-dark(#fff1d6,#3a2508);border:1px solid light-dark(#f0c36b,#7a5310);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
+.err{background:light-dark(#fde8e6,#3d1311);border:1px solid light-dark(#f3b0aa,#8a2a24);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
+.lyrics{white-space:pre-wrap;font-size:16px;line-height:1.7;margin-top:10px}
+.lyrics .tag{display:block;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px}
+.lyrics .ln{display:block;border-radius:6px;padding:0 4px;transition:background .2s}
+.lyrics .ln.now{background:var(--saffron);color:var(--onS)}
+.pay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:520px){.pay{grid-template-columns:1fr}.qr{max-width:220px;margin:auto}}
+.qr{background:#fff;border-radius:14px;padding:10px;border:1px solid var(--line);position:relative}
+.qr span{position:absolute;inset:auto 8px 8px 8px;background:var(--maroon);color:var(--onM);font-size:11px;text-align:center;border-radius:8px;padding:4px}
+ol.steps{padding-inline-start:20px;margin:6px 0}
+ol.steps li{margin:6px 0}
+.code{font:800 22px Unbounded,system-ui,sans-serif;letter-spacing:.04em;color:var(--maroon2)}
+:root[data-theme=dark] .code{color:var(--saffron)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .code{color:var(--saffron)}}
+.shot{max-width:180px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--maroon);color:var(--onM);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 22px Unbounded,system-ui,sans-serif}
+.stat small{color:var(--onM2)}
+.order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--line)}
+.pill.wait{background:var(--saffron);color:var(--onS)}.pill.ready{background:var(--ok);color:#fff}.pill.rej{background:var(--bad);color:#fff}
+details summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:8px;min-height:32px}
+.songhead{background:var(--maroon);color:var(--onM);border-radius:18px;padding:22px 18px;margin-bottom:16px}
+.songhead h2{font-size:clamp(24px,6vw,36px);color:var(--onM)}
+.songhead p{margin:8px 0 0;color:var(--onM2)}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--maroon)}
+input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.bdcard{background:var(--saffron);color:var(--onS);border-radius:18px;padding:22px 18px;margin-bottom:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.bdcard h2{font-size:clamp(24px,6vw,36px);color:var(--onS)}
+.bdcard p{margin:6px 0 0}
+.cal{background:#fff;border-radius:14px;width:86px;text-align:center;overflow:hidden;border:2px solid var(--onS)}
+.cal small{display:block;background:var(--maroon);color:var(--onM);font-weight:600;font-size:13px;padding:4px 0}
+.cal b{display:block;font:800 34px Unbounded,system-ui,sans-serif;padding:4px 0 6px}
+.locked{text-align:center;padding:28px 16px}
+.locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.hidden{display:none!important}
+.spin{width:18px;height:18px;border:3px solid color-mix(in srgb,var(--onS) 27%,transparent);border-top-color:var(--onS);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tape .reel{animation:none!important}}
+.tape .reel{transform-box:fill-box;transform-origin:center}
+.tape.play .reel{animation:s 2s linear infinite}
+
+:root{--bg:light-dark(#f3f3ee,#0a0a0a);--ink:light-dark(#111111,#f2f2ec);--mute:light-dark(#55554f,#a6a69c);
+--maroon:#111111;--maroon2:light-dark(#111111,#1f1f1f);--saffron:#c6ff00;--card:light-dark(#ffffff,#161616);--line:light-dark(#e1e1d8,#2c2c2c);
+--onM:#f2f2ec;--onM2:#bdbdb2;--onS:#111111;--deep:#2e2e2e;--deep2:#0a0a0a}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#make">Lo<b>zey</b></a>
+  <nav><a href="#make" id="n-make">Make</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin">Admin</a></nav>
+</div></header>
+
+<section class="hero" id="hero"><div class="in">
+  <div>
+    <h1>A roast song for your friend's birthday</h1>
+    <p>Tell us their name and your inside jokes. We write a cheeky song in English and Dzongkha, sung by AI.</p>
+    <span class="price">Lyrics free · song Nu 49 with mBoB · birthday card included</span>
+  </div>
+  <svg class="tape" id="tape" viewBox="0 0 320 200" role="img" aria-label="Cassette tape with the friend's name on the label">
+    <rect x="6" y="10" width="308" height="180" rx="18" style="fill:var(--deep)"/>
+    <rect x="22" y="24" width="276" height="96" rx="10" style="fill:var(--saffron)"/>
+    <rect x="22" y="24" width="276" height="22" rx="10" fill="#ffffff" opacity=".9"/>
+    <text x="160" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" style="fill:var(--maroon)">SIDE A · BIRTHDAY ROAST</text>
+    <text id="tapeName" x="160" y="74" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" style="fill:var(--onS)">Your friend</text>
+    <text id="tapeSub" x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" style="fill:var(--maroon)">Rigsar pop · medium spicy</text>
+    <rect x="70" y="132" width="180" height="44" rx="22" style="fill:var(--deep2)"/>
+    <g class="reel"><circle cx="104" cy="154" r="17" style="fill:var(--onM)"/><circle cx="104" cy="154" r="6" style="fill:var(--deep2)"/><rect x="102" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
+    <g class="reel"><circle cx="216" cy="154" r="17" style="fill:var(--onM)"/><circle cx="216" cy="154" r="6" style="fill:var(--deep2)"/><rect x="214" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
+    <rect x="130" y="146" width="60" height="16" rx="3" style="fill:var(--maroon)"/>
+  </svg>
+</div></section>
+
+<main>
+<!-- MAKE -->
+<section id="v-make">
+  <form class="card" id="f">
+    <h2 style="font-size:22px">Who's getting roasted?</h2>
+    <div class="row">
+      <div><label for="name">Friend's name</label><input type="text" id="name" maxlength="30" placeholder="Pema" autocomplete="off" required></div>
+      <div><label for="nick">Nickname <small>(optional)</small></label><input type="text" id="nick" maxlength="30" placeholder="Momo Queen" autocomplete="off"></div>
+    </div>
+    <label for="jokes">Inside jokes <small>(habits and stories, not looks)</small></label>
+    <textarea id="jokes" maxlength="400" placeholder="Always 30 minutes late. Says 'just 5 minutes' and sleeps for 2 hours. Ordered ema datshi and cried at the chilli."></textarea>
+    <label for="vibe">How savage?</label>
+    <input type="range" id="vibe" min="1" max="5" value="3" aria-describedby="vibeTxt">
+    <div class="scale"><span>Sweet</span><span id="vibeTxt">Medium spicy</span><span>Savage</span></div>
+    <div class="row">
+      <div><label for="lang">Language</label>
+        <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select></div>
+      <div><label for="occ">Occasion</label>
+        <select id="occ"><option>Birthday</option><option>Farewell</option><option>Graduation</option><option>Just because</option></select></div>
+    </div>
+    <div id="bdayBox">
+      <div class="row">
+        <div><label for="bday">Their birthday</label><input type="date" id="bday"></div>
+        <div><label for="age">Turning <small>(optional)</small></label><input type="text" id="age" inputmode="numeric" maxlength="3" placeholder="21" autocomplete="off"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="lock" checked> Keep it a surprise: the song link opens on their birthday</label>
+    </div>
+    <label id="styleLbl">Style</label>
+    <div class="chips" id="styles" role="group" aria-labelledby="styleLbl"></div>
+    <div id="guardMsg" class="err hidden" role="alert"></div>
+    <button class="btn go" id="write" type="submit">Write the lyrics, free</button>
+    <p class="note">You only pay once you like the lyrics.</p>
+  </form>
+
+  <div class="card hidden" id="preview">
+    <h2 id="pTitle" style="font-size:22px"></h2>
+    <div class="lyrics" id="pLyrics"></div>
+    <p class="note" id="pSrc"></p>
+    <div class="btns">
+      <button class="btn ghost" id="softer" type="button">Make it softer</button>
+      <button class="btn ghost" id="again" type="button">Rewrite</button>
+    </div>
+    <button class="btn go" id="toPay" type="button">Make the song, Nu 49</button>
+  </div>
+</section>
+
+<!-- PAY -->
+<section id="v-pay" class="hidden">
+  <div class="card">
+    <h2 style="font-size:22px">Pay Nu 49 with mBoB</h2>
+    <div class="pay" style="margin-top:14px">
+      <div class="qr"><svg id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="Sample payment QR"></svg><img id="qrImg" class="hidden" alt="mBoB QR code to pay Samdhen" style="width:100%;border-radius:8px"><span id="qrNote">Sample QR. Samdhen's mBoB QR goes here</span></div>
+      <div>
+        <p style="margin:0">Your order code</p>
+        <div class="code" id="payCode"></div>
+        <ol class="steps">
+          <li>Open mBoB and scan the QR.</li>
+          <li>Pay <b>Nu 49</b> and put the order code in the remarks.</li>
+          <li>Take a screenshot of the success screen.</li>
+          <li>Upload it below.</li>
+        </ol>
+      </div>
+    </div>
+    <label for="shot">Payment screenshot</label>
+    <input type="file" id="shot" accept="image/*">
+    <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
+    <button class="btn go" id="send" type="button" disabled>Send for checking</button>
+    <p class="note">Your song is made once the payment is checked, usually within a few hours.</p>
+  </div>
+</section>
+
+<!-- ORDERS -->
+<section id="v-orders" class="hidden">
+  <h2 style="font-size:24px;margin-bottom:14px">My orders</h2>
+  <div id="myList"></div>
+</section>
+
+<!-- ADMIN -->
+<section id="v-admin" class="hidden">
+  <h2 style="font-size:24px;margin-bottom:14px">Orders to check</h2>
+  <div class="card hidden" id="login" style="margin-bottom:14px"><label for="pass" style="margin-top:0">Admin password</label><input type="password" id="pass" autocomplete="current-password"><button class="btn dark" type="button" id="passGo">Open admin</button><p class="note" id="loginNote">Only you can approve orders. The password is the one you set in Netlify.</p></div>
+  <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button><p class="note" id="engNote">Approving uses the song maker picked here. A test song costs the same as a real one.</p></div>
+  <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
+  <div class="stats" id="stats"></div>
+  <div id="adList"></div>
+  <p class="note">Check each screenshot against your mBoB statement before you approve. Approving makes the song and gives the buyer a link.</p>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:18px">Slang list</h3>
+    <p class="note">The lyric writer picks from these. One per line: the word, then what it means. Add the words your friends really use.</p>
+    <textarea id="slang" style="min-height:220px"></textarea>
+    <div class="btns"><button class="btn dark" id="slangSave" type="button">Save slang list</button><button class="btn ghost" id="slangReset" type="button">Back to starter list</button></div>
+  </div>
+</section>
+
+<!-- SONG -->
+<section id="v-song" class="hidden">
+  <div class="bdcard hidden" id="bdCard"><div class="cal"><small id="calM"></small><b id="calD"></b></div><div><h2 id="bdHead"></h2><p id="bdSub"></p></div></div>
+  <div class="card locked hidden" id="lockCard"><p style="margin:0">This birthday song is a surprise. It opens in</p><b id="lockDays"></b><p class="note" id="lockOn"></p></div>
+  <div class="songhead"><h2 id="sTitle"></h2><p id="sFor"></p></div>
+  <div class="card" id="songBody">
+    <div class="btns" style="margin-top:0">
+      <button class="btn dark" id="play" type="button">Play</button>
+      <button class="btn ghost" id="copy" type="button">Copy song link</button>
+    </div>
+    <div class="warn" id="demoWarn">Demo beat only. In the real app the AI-sung song plays here.</div>
+    <audio id="aud" preload="none"></audio>
+    <div class="lyrics" id="sLyrics"></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- settings ---------- */
+const PRICE = 49;            // Nu per song
+const SONG_COST = 14;        // Nu, rough music API cost per song (MiniMax Music on fal, ~$0.15)
+const API = /netlify\.app$|localhost$|^127\./.test(location.hostname) ? '/api' : null; // live server only; the preview keeps orders on the phone
+const STYLES = ['Rigsar pop','Rap','Boedra folk','Acoustic'];
+const VIBES = ['','Sweet','Mild','Medium spicy','Hot','Savage'];
+const KEY = 'lozey.orders.v1';
+const SLANG_KEY = 'lozey.slang.v1';
+/* Starter list. The Dzongkha phrases come from a visitor phrase list, so check them and add real youth slang. */
+const SLANG0 = `kuzu zangpo la = hello
+laso la = okay, bye
+ong ong = yes yes
+kadrinchey la = thank you
+zhim bay = so tasty
+gong bom may = way too expensive
+me zhu = no more, thanks
+ema datshi = the chilli cheese dish
+suja = butter tea
+naja = milk tea
+no cap = for real
+main character = acts like the star of the show
+cooked = finished, no hope
+delulu = living in a dream
+it's giving = it looks like
+rizz = charm`;
+let slang = SLANG0;
+try { slang = localStorage.getItem(SLANG_KEY) || SLANG0; } catch (e) {}
+const slangWords = () => slang.split('\n').map(l=>l.split('=')[0].trim()).filter(Boolean);
+
+/* ---------- guardrails ---------- */
+const BLOCK = [
+ ['their looks or body', /\b(fat|fatty|fatso|obese|skinny|ugly|chubby|bald|pimples?|acne|belly|potbelly|dwarf|midget|weight|short guy|short girl|dark skin|fair skin|big nose|teeth|moti|mota|kalu)\b/i],
+ ['caste, religion or where people come from', /\b(caste|religion|religious|buddhist|hindu|christian|muslim|lama|monk|gelong|lhotshampa|ngalop|sharchop|nepali|indian|chinese|chilip|tribe|ethnic)\b/i],
+ ['slurs or swearing', /\b(retard\w*|whore|slut|bitch|bastard|fuck\w*|shit\w*|cunt|fag\w*|chutiya|randi|kutta|kutti)\b/i],
+ ['health, death or hurting anyone', /\b(die|dies|dead|death|kill|suicide|cancer|disabled|mental|psycho|depress\w*|autis\w*|crazy pills)\b/i],
+ ['family trouble or money trouble', /\b(divorce\w*|broke|poor|debt|loan|orphan|jobless|unemployed)\b/i],
+];
+const guard = t => { for (const [why,re] of BLOCK) if (re.test(t)) return why; return null; };
+
+/* ---------- state ---------- */
+let orders = [];
+try { orders = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { orders = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) { toast('Could not save on this phone, the demo still works until you close it.'); } };
+let cur = null;     // order being made
+let style = STYLES[0];
+let soft = 0;       // how many times "make it softer" was pressed
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code = () => 'LZ' + Math.random().toString(36).slice(2,6).toUpperCase();
+let tt; const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2600); };
+const today0 = () => { const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const nextBday = iso => { if (!iso) return null; const [y,m,d]=iso.split('-').map(Number); const t=today0(); let n=new Date(t.getFullYear(), m-1, d); if (n < t) n=new Date(t.getFullYear()+1, m-1, d); return n; };
+const daysTo = dt => Math.round((dt - today0())/86400000);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ago = ts => { const m=Math.round((Date.now()-ts)/60000); return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'; };
+
+/* ---------- form bits ---------- */
+$('styles').innerHTML = STYLES.map(s=>`<button type="button" aria-pressed="${s===style}" data-s="${s}">${s}</button>`).join('');
+$('styles').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; style=b.dataset.s; for(const x of $('styles').children) x.setAttribute('aria-pressed', x===b); tapeLabel(); });
+const tapeLabel = () => {
+  const n = $('name').value.trim() || 'Your friend';
+  $('tapeName').textContent = n.length > 14 ? n.slice(0,13)+'…' : n;
+  $('tapeSub').textContent = style + ' · ' + VIBES[$('vibe').value].toLowerCase();
+  $('vibeTxt').textContent = VIBES[$('vibe').value];
+};
+for (const id of ['name','vibe']) $(id).addEventListener('input', tapeLabel);
+const bdayToggle = () => $('bdayBox').classList.toggle('hidden', $('occ').value !== 'Birthday');
+$('occ').addEventListener('change', bdayToggle);
+
+/* ---------- lyrics: Claude in the page, a server function, or the offline writer ---------- */
+let samplerP = null;
+if (self.claude?.use) samplerP = self.claude.use('sample').catch(()=>null);
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(()=>r(null),ms))]);
+
+const brief = (o) => `Write a short, funny song that a friend can buy to playfully roast ${o.name}${o.nick?` (nickname "${o.nick}")`:''} for their ${o.occ.toLowerCase()}${o.age?`, turning ${o.age}`:''}.${o.occ==='Birthday'?' Put a happy birthday line in the chorus.':''}
+Inside jokes from the buyer: ${o.jokes || 'none given, keep it general and about everyday habits'}
+Style: ${o.style}. Savage level: ${o.vibe} of 5${o.soft?` but make it ${o.soft>1?'much ':''}gentler than usual`:''}.
+Language: ${o.lang==='en'?'English only, with a little Gen Z slang.':o.lang==='mix'?'Mostly English, the way young people in Bhutan text, with 3 to 5 words from the slang list below in English letters.':'As much Dzongkha as you can write correctly in English letters, mixed with simple English and the slang list below. Never invent Dzongkha words.'}
+Slang list (word = meaning). Use only these for Bhutanese words, each in a way that fits its meaning:
+${slang}
+Rules: Roast only habits, stories and the inside jokes. Never mention looks, body, weight, skin, caste, religion, ethnicity, region, disability, health, mental health, sexuality, family problems, money problems or death. No swear words or slurs. It must feel like love from a friend, and end with a warm wish.
+Shape: a title, then about 12 to 16 short singable lines with section tags [Verse], [Chorus], [Verse], [Chorus].
+Reply with JSON only: {"title": string, "lyrics": string with \\n between lines, "too_mean": boolean}`;
+
+async function viaClaude(o){
+  const s = samplerP ? await withTimeout(samplerP, 4000) : null;
+  if (!s) return null;
+  const r = await s.json(brief(o), {modelTier:'quick'});
+  if (!r?.lyrics) return null;
+  return {title:String(r.title||'').slice(0,80), lyrics:String(r.lyrics), tooMean:!!r.too_mean, src:'Claude'};
+}
+async function viaApi(o){
+  if (!API) return null;
+  const res = await fetch(API+'/lyrics', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({prompt:brief(o)})});
+  if (!res.ok) return null;
+  const r = await res.json();
+  return r?.lyrics ? {title:r.title, lyrics:r.lyrics, tooMean:!!r.too_mean, src:'Claude'} : null;
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function offline(o){
+  const n=o.name, nk=o.nick||o.name, v=Math.max(1, o.vibe - o.soft);
+  const jokes=(o.jokes||'').split(/[.!\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,3);
+  const dz = o.lang!=='en';
+  const sw = slangWords(); const s1 = sw.length ? pick(sw) : 'no cap';
+  const hey = dz ? pick(['Kuzu zangpo la','Oi oi','Laso laso']) : pick(['Hey hey','Oh no','Listen up']);
+  const j = jokes.length ? jokes : ['always late but somehow still the first to eat','says just five minutes and disappears for two hours','has a plan for everything and does none of it'];
+  const spice = ['you know we love you','we only tease the ones we keep','and honestly, same','but we still showed up','we are not even mad'][v-1];
+  const L = [
+    '[Verse]', `${hey}, it's ${n}, the legend of the day,`,
+    `${j[0][0].toLowerCase()+j[0].slice(1)}, what else can we say?`,
+    j[1] ? `${j[1][0].toUpperCase()+j[1].slice(1)}, yeah that's on the record,` : `We wrote it all down, every single record,`,
+    `${nk}, ${spice}, ${dz?s1:'no cap'}.`,
+    '[Chorus]', `${dz?'Tashi delek':'Happy happy'}, ${nk}, take a bow,`,
+    `We'd roast you harder but the cake is here now,`,
+    `${dz?'Ema datshi':'Extra spicy'} on the side, ${dz?'zhim bay':'a little bit of fire'},`,
+    `${n}, ${o.occ==='Birthday'?'one more year':'one more step'} and you're climbing higher.`,
+    '[Verse]', j[2] ? `${j[2][0].toUpperCase()+j[2].slice(1)}, we saw it, we laughed,` : `We saw the group chat, we read every draft,`,
+    `Thimphu knows your name for all the wrong reasons,`,
+    `But you're our friend through all of the seasons.`,
+    '[Chorus]', `${dz?'Tashi delek':'Happy happy'}, ${nk}, ${dz?'kadrinchey la':'thank you'} for the jokes,`,
+    `Here's to more stories with the very best folks.`
+  ];
+  return {title:`${nk}, ${pick(['the legend','certified late','main character','our favourite problem'])}`, lyrics:L.join('\n'), tooMean:false, src:'offline'};
+}
+
+async function writeLyrics(o){
+  let r = null;
+  try { r = await viaClaude(o); } catch(e) { r = null; }
+  if (!r) { try { r = await viaApi(o); } catch(e) { r = null; } }
+  if (!r) r = offline(o);
+  // second check on what came back
+  if (r.tooMean || guard(r.title+' '+r.lyrics)) {
+    if (o.soft < 3) { o.soft++; return writeLyrics(o); }
+    r = offline({...o, jokes:'', vibe:1});
+  }
+  return r;
+}
+
+const renderLyrics = (el, text) => {
+  el.innerHTML = text.split('\n').map((l,i)=> /^\[.*\]$/.test(l.trim()) ? `<span class="tag">${esc(l.trim().slice(1,-1))}</span>` : `<span class="ln" data-i="${i}">${esc(l)}</span>`).join('');
+};
+
+async function makeLyrics(){
+  const isB = $('occ').value==='Birthday';
+  const o = {name:$('name').value.trim(), nick:$('nick').value.trim(), jokes:$('jokes').value.trim(), vibe:+$('vibe').value, lang:$('lang').value, occ:$('occ').value, style, soft,
+    bday: isB ? $('bday').value : '', age: isB ? $('age').value.replace(/\D/g,'').slice(0,3) : '', lock: isB && $('lock').checked && !!$('bday').value};
+  const msg = $('guardMsg');
+  if (!o.name) { msg.textContent='Add your friend\'s name first.'; msg.classList.remove('hidden'); $('name').focus(); return; }
+  const bad = guard([o.name,o.nick,o.jokes].join(' '));
+  if (bad) { msg.textContent=`Let's keep it fun. Roast what they do, not who they are, so leave out ${bad}.`; msg.classList.remove('hidden'); return; }
+  msg.classList.add('hidden');
+  const b=$('write'); b.disabled=true; b.innerHTML='<span class="spin"></span> Writing…';
+  try {
+    const r = await writeLyrics(o);
+    cur = {...o, id: cur?.id || code(), title:r.title, lyrics:r.lyrics, src:r.src, status:'draft', created:Date.now()};
+    $('pTitle').textContent = cur.title;
+    renderLyrics($('pLyrics'), cur.lyrics);
+    $('pSrc').textContent = r.src==='offline' ? 'Written by the offline demo writer. With Claude switched on, the lyrics use your jokes much better.' : 'Written by Claude. You can rewrite it as many times as you like.';
+    $('preview').classList.remove('hidden');
+    $('preview').scrollIntoView({behavior:'smooth', block:'start'});
+  } finally { b.disabled=false; b.textContent = cur ? 'Write it again' : 'Write the lyrics, free'; }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); soft = 0; makeLyrics(); });
+$('again').addEventListener('click', () => makeLyrics());
+$('softer').addEventListener('click', () => { soft = Math.min(soft+1, 3); $('vibe').value = Math.max(1, +$('vibe').value - 1); tapeLabel(); makeLyrics(); });
+$('toPay').addEventListener('click', () => { if (cur) location.hash = 'pay'; });
+
+/* ---------- pay ---------- */
+function drawQR(){
+  let s = 7, cells = '';
+  const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+  const finder = (x,y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  for (let y=0;y<29;y++) for (let x=0;x<29;x++) {
+    const inF = (x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20);
+    if (!inF && rnd()>.55) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  $('qr').innerHTML = `<g fill="#170405">${cells}${finder(0,0)}${finder(22,0)}${finder(0,22)}</g>`;
+}
+drawQR();
+{ const q = new Image(); q.onload = () => { $('qrImg').src = q.src; $('qrImg').classList.remove('hidden'); $('qr').classList.add('hidden'); $('qrNote').classList.add('hidden'); }; q.src = 'mbob-qr.png'; }
+let shotData = null;
+$('shot').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const img = await createImageBitmap(f);
+    const k = Math.min(1, 640/Math.max(img.width,img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    shotData = c.toDataURL('image/jpeg', .6);
+    $('shotPrev').src = shotData; $('shotPrev').classList.remove('hidden');
+    $('send').disabled = false;
+  } catch(err) { toast('That file did not open as a picture. Try the screenshot again.'); }
+});
+$('send').addEventListener('click', async () => {
+  if (!cur || !shotData) return;
+  if (API) {
+    $('send').disabled = true; $('send').textContent = 'Sending...';
+    try {
+      const r = await fetch(API+'/orders', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({...cur, shot:shotData})});
+      if (r.status === 409) { cur.id = code(); $('payCode').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your mBoB remark.'); return; }
+      if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
+      if (!r.ok) { toast('Could not send just now. Check your internet and try again.'); return; }
+    } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
+    finally { $('send').textContent = 'Send for checking'; $('send').disabled = !shotData; }
+  }
+  cur.status = 'checking'; cur.shot = API ? null : shotData; cur.paidAt = Date.now();
+  orders = orders.filter(o=>o.id!==cur.id); orders.unshift(cur); save();
+  shotData = null; $('shot').value=''; $('shotPrev').classList.add('hidden'); $('send').disabled = true;
+  const id = cur.id; cur = null; soft = 0;
+  $('preview').classList.add('hidden'); $('f').reset(); style = STYLES[0]; tapeLabel(); bdayToggle();
+  for (const x of $('styles').children) x.setAttribute('aria-pressed', x.dataset.s===style);
+  toast('Sent. We\'ll check your payment for ' + id + '.');
+  location.hash = 'orders';
+});
+
+/* ---------- lists ---------- */
+$('slang').value = slang;
+$('slangSave').addEventListener('click', () => { slang = $('slang').value.trim() || SLANG0; try { localStorage.setItem(SLANG_KEY, slang); } catch (e) {} toast('Slang list saved. New lyrics will use it.'); });
+$('slangReset').addEventListener('click', () => { $('slang').value = SLANG0; });
+const PILL = {checking:['Checking payment','wait'], making:['Making song','wait'], ready:['Ready','ready'], rejected:['Payment not found','rej'], failed:['Song hit a problem','rej']};
+async function refreshMine(){
+  if (!API) return;
+  const open = orders.filter(o=>['checking','making'].includes(o.status));
+  let changed = false;
+  await Promise.all(open.map(async o => { try { const r = await fetch(API+'/orders?id='+o.id); if (!r.ok) return; const s = await r.json(); if (s.status!==o.status || s.audio!==o.audio) { o.status = s.status; o.audio = s.audio; changed = true; } } catch(e) {} }));
+  if (changed) { save(); if (location.hash==='#orders') myList(); }
+  clearTimeout(refreshMine.t);
+  if (location.hash==='#orders' && orders.some(o=>['checking','making'].includes(o.status))) refreshMine.t = setTimeout(refreshMine, 15000);
+}
+function myList(){
+  const l = orders.filter(o=>o.status!=='draft');
+  $('myList').innerHTML = l.length ? l.map(o=>`<div class="card order">
+    <div><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)} · ${ago(o.paidAt||o.created)}</small></div>
+    <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span>
+    ${o.status==='ready'?`<div class="btns" style="grid-column:1/-1;margin-top:4px"><a class="btn dark" href="#peek-${esc(o.id)}">Listen now</a><button class="btn ghost" type="button" data-copy="${esc(o.id)}">Copy link to send</button></div>`:''}
+    ${o.lock&&o.bday?`<p class="note" style="grid-column:1/-1">Surprise lock is on: the link you send opens on ${(d=>d.getDate()+' '+MON[d.getMonth()])(nextBday(o.bday))}.</p>`:''}
+    ${o.status==='rejected'?`<p class="note" style="grid-column:1/-1">We couldn't match this payment. Message us with your order code.</p>`:''}
+  </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
+}
+let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null;
+try { adPass = sessionStorage.getItem('lozey.admin') } catch (e) {}
+const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
+async function adLoad(){
+  if (!API) return;
+  $('demoCard').classList.add('hidden');
+  if (!adPass) { $('login').classList.remove('hidden'); srv = []; return; }
+  try {
+    const r = await fetch(API+'/admin', {headers: adHead()});
+    if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
+      $('login').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'Set ADMIN_PASSWORD in Netlify first, then try again.' : 'That password did not match.'; srv=[]; adList(); return; }
+    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden');
+    if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
+    $('engCard').classList.toggle('hidden', !engines.length);
+    $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
+  } catch (e) { toast('Could not load orders. Check your internet.'); }
+  adList();
+  clearInterval(poll);
+  if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 10000);
+}
+async function adCheck(){
+  if (location.hash!=='#admin') { clearInterval(poll); return; }
+  for (const o of (srv||[]).filter(o=>o.status==='making')) {
+    try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'check', id:o.id})}); if (r.ok) Object.assign(o, await r.json()); } catch(e) {}
+    if (o.status==='ready') toast(o.id+' is ready. The buyer can open the song link.');
+  }
+  if (!srv.some(o=>o.status==='making')) clearInterval(poll);
+  adList();
+}
+$('engine').addEventListener('change', e => { engine = e.target.value; });
+$('testSong').addEventListener('click', async () => {
+  const b = $('testSong'); b.disabled = true;
+  try {
+    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'test', engine})});
+    const d = await r.json(); toast(r.ok ? `Test song ${d.id} started with ${engines.find(e=>e.id===engine)?.name||'the song maker'}. It shows below when it's ready.` : (d.error||'That did not work.'));
+  } catch (err) { toast('Could not reach the server.'); }
+  b.disabled = false; adLoad();
+});
+$('passGo').addEventListener('click', () => { adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} adLoad(); });
+$('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
+function adList(){
+  const all = API ? (srv||[]) : orders;
+  const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'));
+  const rev = paid.length*PRICE, cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
+  $('stats').innerHTML = [['To check', all.filter(o=>o.status==='checking').length],['Paid songs', paid.length],['Takings', 'Nu '+rev],['After music cost','Nu '+(rev-cost)]]
+    .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  const l = all.filter(o=>o.status!=='draft');
+  $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+PRICE}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}</small></div>
+    <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
+    ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
+    <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
+    ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
+    ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a></div>${API&&!o.hasAudio?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
+    ${o.status==='failed'?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">Try the song again</button></div>`:''}
+    ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
+  </div>`).join('') : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
+  if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
+}
+$('adList').addEventListener('click', async e => {
+  const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), re = e.target.closest('[data-retry]');
+  if (API) {
+    const id = ok?.dataset.ok || no?.dataset.no || re?.dataset.retry; if (!id) return;
+    const btn = ok || no || re; btn.disabled = true;
+    try {
+      const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: no?'reject':re?'retry':'approve', id, engine})});
+      const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.'); btn.disabled=false; return; }
+      toast(d.status==='making' ? id+': song is being made. It shows here when ready.' : d.status==='ready' ? id+' is ready.' : d.status==='rejected' ? id+' marked as payment not found.' : id+': '+(d.error||d.status));
+    } catch (err) { toast('Could not reach the server.'); btn.disabled=false; return; }
+    adLoad(); return;
+  }
+  const o = orders.find(x=>x.id===(ok?.dataset.ok||no?.dataset.no)); if (!o) return;
+  if (no) { o.status='rejected'; save(); adList(); return; }
+  o.status='making'; save(); adList();
+  let url = null;
+  await new Promise(r=>setTimeout(r,1500));
+  o.status='ready'; o.audio=url; save(); adList(); toast(o.id+' is ready. The buyer can open the song link.');
+});
+
+$('myList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const url = location.href.split('#')[0] + '#song-' + b.dataset.copy;
+  try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to them.'); } catch(err) { toast('Copy did not work here. The link is: ' + url); }
+});
+
+/* ---------- song page with a demo beat ---------- */
+let ctx=null, timer=null, playing=false;
+function stopBeat(){ playing=false; clearInterval(timer); timer=null; const a=document.getElementById('aud'); if (a && !a.paused) a.pause(); $('tape').classList.remove('play'); $('play').textContent='Play'; document.querySelectorAll('#sLyrics .ln.now').forEach(x=>x.classList.remove('now')); }
+function playBeat(){
+  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume?.();
+  const chords=[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]];
+  const beat=60/96; let step=0; const lines=[...document.querySelectorAll('#sLyrics .ln')];
+  const hit=(f,t,len,type,vol)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine'){o.frequency.exponentialRampToValueAtTime(40,t+.15);}g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len);};
+  const tick=()=>{ if(!playing) return; const t=ctx.currentTime+.05;
+    if(step%2===0) hit(110,t,.25,'sine',.9);
+    hit(6000,t,.03,'square',.03);
+    if(step%8===0) chords[(step/8)%4].forEach(f=>hit(f,t,beat*7.5,'triangle',.07));
+    if(step%8===0 && lines.length){ const i=(step/8)%lines.length; lines.forEach(x=>x.classList.remove('now')); lines[i].classList.add('now'); }
+    step++; };
+  playing=true; tick(); timer=setInterval(tick, beat*1000/2);
+  $('tape').classList.add('play'); $('play').textContent='Stop';
+}
+let curSong = null;
+const aud = $('aud');
+aud.addEventListener('timeupdate', () => { const lines=[...document.querySelectorAll('#sLyrics .ln')]; if (!lines.length || !aud.duration) return; const i = Math.min(lines.length-1, Math.floor(aud.currentTime/aud.duration*lines.length)); lines.forEach((x,j)=>x.classList.toggle('now', j===i)); });
+aud.addEventListener('ended', stopBeat);
+$('play').addEventListener('click', () => {
+  if (curSong?.audio) {
+    if (playing) return stopBeat();
+    if (aud.getAttribute('src') !== curSong.audio) aud.src = curSong.audio;
+    aud.play().then(()=>{ playing=true; $('tape').classList.add('play'); $('play').textContent='Stop'; }).catch(()=>toast('This phone blocked the sound. Tap Play again.'));
+    return;
+  }
+  try { playing ? stopBeat() : playBeat(); } catch(e) { toast('This phone blocked the sound.'); } });
+$('copy').addEventListener('click', async () => {
+  const url = location.href.replace('#peek-','#song-');
+  try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to them on their birthday.'); }
+  catch(e) { toast('Copy did not work here. The link is: '+url); }
+});
+
+/* ---------- song page / birthday card ---------- */
+function showSong(song, peek){
+  const isB = song.occ==='Birthday', nb = isB ? nextBday(song.bday) : null;
+  const wait = nb ? daysTo(nb) : 0;
+  const locked = song.lock && nb && wait > 0 && !peek;
+  $('bdCard').classList.toggle('hidden', !isB);
+  if (isB) {
+    $('bdHead').textContent = `Happy birthday, ${song.nick || song.name}`;
+    $('bdSub').textContent = (song.age ? `Turning ${song.age}. ` : '') + (nb ? (wait===0 ? 'It\'s today!' : `${wait} day${wait>1?'s':''} to go.`) : 'From your friends, with love.');
+    $('calM').textContent = nb ? MON[nb.getMonth()] : 'Birthday'; $('calD').textContent = nb ? nb.getDate() : '★';
+  }
+  $('lockCard').classList.toggle('hidden', !locked);
+  for (const id of ['songBody']) $(id).classList.toggle('hidden', locked);
+  document.querySelector('#v-song .songhead').classList.toggle('hidden', locked);
+  if (locked) { $('lockDays').textContent = `${wait} day${wait>1?'s':''}`; $('lockOn').textContent = `Come back on ${nb.getDate()} ${MON[nb.getMonth()]}.`; }
+  curSong = song; $('demoWarn').classList.toggle('hidden', !!song.audio);
+  $('sTitle').textContent = song.title;
+  $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${song.style}.`;
+  renderLyrics($('sLyrics'), song.lyrics);
+  $('tapeName').textContent = song.name.slice(0,14); $('tapeSub').textContent = isB ? 'Birthday special' : song.style;
+}
+
+/* ---------- pretend paid order (demo only) ---------- */
+const DEMO_LYRICS = `[Intro]
+Oi oi, it's Pema's day, kuzu zangpo la
+
+[Verse]
+Pema said "five minutes", that was half past two
+Still "on the way", and the momos turned to glue
+Sleeps through every class like it's a paid job
+Main character energy, still late, no cap
+
+[Chorus]
+Tashi delek, Pema, take a bow
+We'd roast you more but the cake is here now
+Ema datshi on the side, zhim bay
+Happy birthday, Pema, ong ong, okay
+
+[Outro]
+Kadrinchey la for always being late
+Love you anyway, Pema, happy birthday`;
+const demoShot = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400"><rect width="320" height="400" rx="18" fill="#f4f4f0"/><rect width="320" height="70" rx="18" fill="#2e2e2e"/><text x="160" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#c6ff00">PRETEND PAYMENT</text><text x="160" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="#55554f">Demo only, no money moved</text><text x="160" y="205" text-anchor="middle" font-family="Inter,sans-serif" font-size="44" font-weight="800" fill="#111">Nu 49</text><text x="160" y="250" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="#111">Remark: ${id}</text><text x="160" y="330" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#55554f">Not a real bank screenshot</text></svg>`);
+function addDemoPaid(){
+  const t = today0(), pad = n => String(n).padStart(2,'0');
+  const id = code();
+  const o = {id, name:'Pema', nick:'Momo Queen', jokes:'Always late. Sleeps in class.', vibe:3, lang:'mix', occ:'Birthday', style:'Rigsar pop', soft:0,
+    bday:`${t.getFullYear()-21}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`, age:'21', lock:true,
+    title:'Pema, still on the way', lyrics:DEMO_LYRICS, src:'demo', status:'checking', created:Date.now(), paidAt:Date.now(), shot:demoShot(id), demo:true};
+  orders = orders.filter(x=>!x.demo || x.status!=='checking'); orders.unshift(o); save();
+  if (location.hash !== '#admin') location.hash = 'admin'; else adList();
+  toast(`${id}: a pretend buyer paid Nu 49. Check the screenshot, then approve it.`);
+}
+$('demoPaid').addEventListener('click', addDemoPaid);
+
+/* ---------- routing ---------- */
+let fromServer = null;
+function route(){
+  stopBeat();
+  if (location.hash === '#demo-paid') { addDemoPaid(); return; }
+  const h = location.hash.slice(1) || 'make';
+  let song = /^(song|peek)-/.test(h) ? orders.find(o=>o.id===h.slice(5)) : null;
+  if (/^(song|peek)-/.test(h) && API && fromServer?.id===h.slice(5)) song = fromServer;
+  else if (/^(song|peek)-/.test(h) && API && (!song || song.status!=='ready' || !('audio' in song))) {
+    const id = h.slice(5);
+    fetch(API+'/orders?id='+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(s => {
+      if (location.hash.slice(6)!==id) return;
+      if (s?.status==='ready') { const mine = orders.find(o=>o.id===id); if (mine) { Object.assign(mine, {status:s.status, audio:s.audio}); save(); } fromServer = s; route(); }
+      else toast(s ? 'This song is not ready yet. Check again soon.' : 'Could not find that song.');
+    }).catch(()=>toast('Could not load the song. Check your internet.'));
+    song = null;
+  }
+  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : (['make','pay','orders','admin'].includes(h) ? h : 'make');
+  for (const v of ['make','pay','orders','admin','song']) $('v-'+v).classList.toggle('hidden', v!==view);
+  for (const n of ['make','orders','admin']) $('n-'+n).classList.toggle('on', n===view);
+  $('hero').classList.toggle('hidden', !(view==='make'||view==='song'));
+  if (view==='pay') $('payCode').textContent = cur.id;
+  if (view==='orders') { myList(); refreshMine(); }
+  if (view==='admin') { adList(); adLoad(); }
+  if (view==='song') showSong(song, h.startsWith('peek-'));
+  if (view==='make') tapeLabel();
+  if (/^(song|peek)-/.test(h) && !song && !API) toast('That song is not on this phone. In the demo, songs live on the phone that made them.');
+}
+addEventListener('hashchange', route);
+
+/* ---------- keep the form when the page reloads ---------- */
+const snap = () => ({f:['name','nick','jokes','vibe','lang','occ','bday','age'].map(i=>[i,$(i).value]), lock:$('lock').checked, style, cur, soft});
+const start = d => { if (d?.f) { d.f.forEach(([i,v])=>{ if($(i)) $(i).value=v; }); if ('lock' in d) $('lock').checked=!!d.lock; style=d.style||style; cur=d.cur||null; soft=d.soft|0;
+  for (const x of $('styles').children) x.setAttribute('aria-pressed', x.dataset.s===style);
+  if (cur) { $('pTitle').textContent=cur.title; renderLyrics($('pLyrics'),cur.lyrics); $('preview').classList.remove('hidden'); } }
+  bdayToggle(); route(); };
+self.claude?.hot?.snapshot?.(snap);
+self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

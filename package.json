@@ -1,0 +1,9 @@
+{
+  "name": "lozey",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fal-ai/client": "^1.11.0",
+    "@netlify/blobs": "^11.1.0"
+  }
+}
