@@ -147,7 +147,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <body>
 <header><div class="bar">
   <a class="logo" href="#make">Lo<b>zey</b></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin">Admin</a></nav>
+  <nav><a href="#make" id="n-make">Make</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
@@ -591,7 +591,7 @@ function myList(){
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
 let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null;
-try { adPass = sessionStorage.getItem('lozey.admin') } catch (e) {}
+try { adPass = sessionStorage.getItem('lozey.admin'); if (localStorage.getItem('lozey.isAdmin')) $('n-admin').classList.remove('hidden'); } catch (e) {}
 const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
 async function adLoad(){
   if (!API) return;
@@ -601,7 +601,7 @@ async function adLoad(){
     const r = await fetch(API+'/admin', {headers: adHead()});
     if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
       $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
-    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden');
+    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     $('engCard').classList.toggle('hidden', !engines.length);
     const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
@@ -640,7 +640,7 @@ $('testSong').addEventListener('click', async () => {
   b.disabled = false; adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} adLoad(); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 function adList(){
