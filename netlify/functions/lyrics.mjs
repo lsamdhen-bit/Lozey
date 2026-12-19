@@ -19,14 +19,16 @@ async function viaGemini(key, prompt) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1000, temperature: 1 },
+          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096, temperature: 1 },
         }),
       });
-      if (!r.ok) continue;
+      if (!r.ok) { console.log('lyrics', model, r.status, (await r.text()).slice(0, 300)); continue; }
       const data = await r.json();
-      const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-      return { ...parse(text), src: 'Gemini' };
-    } catch { /* try the next model */ }
+      const c = data.candidates?.[0];
+      const text = (c?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+      try { return { ...parse(text), src: 'Gemini' }; }
+      catch (e) { console.log('lyrics', model, 'unreadable reply', c?.finishReason, text.length); }
+    } catch (e) { console.log('lyrics', model, 'error', String(e).slice(0, 200)); }
   }
   return null;
 }
