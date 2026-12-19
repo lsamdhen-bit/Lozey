@@ -1,6 +1,6 @@
 // Background function: makes a song with Google Lyria or ACE-Step (both can take a while).
 // Called by /api/admin with the admin password. Never throws, so Netlify doesn't retry and pay twice.
-import { orders, json, ID_RE, adminOk, makeWithLyria, makeWithAceStep, saveSong } from '../lib/shared.mjs';
+import { orders, json, ID_RE, adminOk, makeWithLyria, makeWithAceStep, saveSong, alertTeam } from '../lib/shared.mjs';
 
 export default async (req) => {
   if (adminOk(req) !== 'ok') return json({ error: 'no' }, 401);
@@ -20,6 +20,11 @@ export default async (req) => {
   }
   o.tookMs = Date.now() - o.startedAt;
   await orders().setJSON(id, o);
+  try {
+    await alertTeam(o.status === 'ready'
+      ? `Song ready for order ${id} (${o.name}) in ${Math.round(o.tookMs / 1000)} seconds.`
+      : `Song failed for order ${id} (${o.name}): ${o.error}. Try again in Admin.`);
+  } catch {}
 };
 
 export const config = { path: '/api/make', background: true };

@@ -1,5 +1,5 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
-import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong } from '../lib/shared.mjs';
+import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE } from '../lib/shared.mjs';
 
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 
@@ -38,6 +38,10 @@ export default async (req) => {
 
   await shots().set(id, shot);
   await orders().setJSON(id, o);
+  const admin = `${url.origin}/#admin`;
+  try {
+    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${PRICE}.\nCheck the mBoB payment in this screenshot, then approve it in Admin: ${admin}`, shot);
+  } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
   return json(publicView(o), 201);
 };
 

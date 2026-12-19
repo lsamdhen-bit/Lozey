@@ -155,3 +155,36 @@ export async function checkSong(o) {
   await orders().setJSON(o.id, o);
   return o;
 }
+
+// ---------- new order alerts ----------
+// Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (a person or a group, so a team can share it).
+// Or ALERT_WEBHOOK_URL: a Slack or Discord incoming webhook. Set either or both in Netlify.
+// Alerts never block or break an order: they give up after 8 seconds and swallow errors.
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+
+export async function alertTeam(text, shotDataUrl) {
+  const jobs = [];
+  const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID');
+  if (token && chat) {
+    const base = `https://api.telegram.org/bot${token}`;
+    const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(shotDataUrl || '');
+    if (m) {
+      const fd = new FormData();
+      fd.append('chat_id', chat);
+      fd.append('caption', text.slice(0, 1000));
+      fd.append('photo', new Blob([Buffer.from(m[2], 'base64')], { type: m[1] }), 'payment.' + m[1].split('/')[1]);
+      jobs.push(fetch(`${base}/sendPhoto`, { method: 'POST', body: fd }));
+    } else {
+      jobs.push(fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text }) }));
+    }
+  }
+  const hook = env('ALERT_WEBHOOK_URL');
+  if (/^https:\/\//.test(hook)) {
+    jobs.push(fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, content: text.slice(0, 1900) }) }));
+  }
+  if (!jobs.length) return 'off';
+  const res = await withTimeout(Promise.allSettled(jobs), 8000);
+  if (!res) { console.log('alert timed out'); return 'timeout'; }
+  for (const r of res) if (r.status === 'rejected' || !r.value.ok) console.log('alert failed', r.status === 'rejected' ? String(r.reason).slice(0, 120) : r.value.status);
+  return 'sent';
+}
