@@ -32,12 +32,14 @@ export const settings = () => getStore({ name: 'lozey-settings', consistency: 's
 export const env = k => (globalThis.Netlify?.env?.get(k) ?? process.env[k]) || '';
 export const json = (body, status = 200) => Response.json(body, { status });
 export const ID_RE = /^LZ[A-Z0-9]{4}$/;
+// Sticker keys the card accepts (the page holds what each one looks like).
+export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','crown','dead','heart','cap','hills','ongong','kuzu','zhim','nocap','fivemin','tashi'];
 
 // What a buyer or a friend with the link may see. No screenshot, no fal ids.
 export const publicView = o => ({
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
-  created: o.created, paidAt: o.paidAt, audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
+  created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
 // Admin password check. ADMIN_PASSWORD is set by Samdhen in Netlify's settings.

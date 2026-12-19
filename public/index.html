@@ -105,6 +105,14 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 :root{--bg:light-dark(#f3f3ee,#0a0a0a);--ink:light-dark(#111111,#f2f2ec);--mute:light-dark(#55554f,#a6a69c);
 --maroon:#111111;--maroon2:light-dark(#111111,#1f1f1f);--saffron:#c6ff00;--card:light-dark(#ffffff,#161616);--line:light-dark(#e1e1d8,#2c2c2c);
 --onM:#f2f2ec;--onM2:#bdbdb2;--onS:#111111;--deep:#2e2e2e;--deep2:#0a0a0a}
+
+.bdcard{position:relative;overflow:hidden;min-height:190px;touch-action:none}
+.stk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:34px;line-height:1;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2}
+.stk.chip{font:700 13px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.stk.drag{cursor:grabbing;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tray button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font-size:22px;line-height:1.1;cursor:pointer}
+.tray button.chip{font:700 13px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;border-color:#111}
 </style>
 </head>
 <body>
@@ -230,13 +238,15 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 
 <!-- SONG -->
 <section id="v-song" class="hidden">
-  <div class="bdcard hidden" id="bdCard"><div class="cal"><small id="calM"></small><b id="calD"></b></div><div><h2 id="bdHead"></h2><p id="bdSub"></p></div></div>
+  <div class="bdcard hidden" id="bdCard"><div class="cal"><small id="calM"></small><b id="calD"></b></div><div><h2 id="bdHead"></h2><p id="bdSub"></p></div><div id="stkLayer"></div></div>
+  <div class="card hidden" id="decor" style="margin-bottom:16px"><b>Decorate the card</b><p class="note" style="margin:4px 0 0">Tap a sticker to add it, then drag it where you like. Up to 12.</p><div class="tray" id="tray"></div><div class="btns" style="margin-top:0"><button class="btn dark" type="button" id="stkSave">Save stickers</button><button class="btn ghost" type="button" id="stkUndo">Undo</button><button class="btn ghost" type="button" id="stkClear">Clear</button></div></div>
   <div class="card locked hidden" id="lockCard"><p style="margin:0">This birthday song is a surprise. It opens in</p><b id="lockDays"></b><p class="note" id="lockOn"></p></div>
   <div class="songhead"><h2 id="sTitle"></h2><p id="sFor"></p></div>
   <div class="card" id="songBody">
     <div class="btns" style="margin-top:0">
       <button class="btn dark" id="play" type="button">Play</button>
       <button class="btn ghost" id="copy" type="button">Copy song link</button>
+      <button class="btn ghost" id="story" type="button">Story picture</button>
     </div>
     <div class="warn" id="demoWarn">Demo beat only. In the real app the AI-sung song plays here.</div>
     <audio id="aud" preload="none"></audio>
@@ -451,6 +461,7 @@ $('send').addEventListener('click', async () => {
       if (r.status === 409) { cur.id = code(); $('payCode').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your mBoB remark.'); return; }
       if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
       if (!r.ok) { toast('Could not send just now. Check your internet and try again.'); return; }
+      try { cur.edit = (await r.json()).edit; } catch (e) {}
     } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
     finally { $('send').textContent = 'Send for checking'; $('send').disabled = !shotData; }
   }
@@ -620,17 +631,99 @@ $('copy').addEventListener('click', async () => {
   catch(e) { toast('Copy did not work here. The link is: '+url); }
 });
 
+
+/* ---------- stickers on the card ---------- */
+const STK = {momo:'🥟',chilli:'🌶️',cake:'🎂',party:'🎉',sleep:'😴',clock:'⏰',fire:'🔥',crown:'👑',dead:'💀',heart:'💚',cap:'🧢',hills:'🏔️',
+  ongong:'ong ong',kuzu:'kuzu zangpo la',zhim:'zhim bay',nocap:'no cap',fivemin:'"5 min" la',tashi:'tashi delek'};
+const isChip = k => !/\p{Extended_Pictographic}/u.test(STK[k]);
+let stickers = [], canDecor = false;
+$('tray').innerHTML = Object.keys(STK).map(k=>`<button type="button" data-k="${k}" class="${isChip(k)?'chip':''}">${esc(STK[k])}</button>`).join('');
+function drawStickers(){
+  $('stkLayer').innerHTML = stickers.map((t,i)=>`<span class="stk${isChip(t.k)?' chip':''}" data-i="${i}" style="left:${t.x}%;top:${t.y}%;--r:${t.r}deg">${esc(STK[t.k]||'')}</span>`).join('');
+}
+$('tray').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (stickers.length >= 12) return toast('That is 12 stickers, the most a card takes.');
+  stickers.push({k:b.dataset.k, x:15+Math.round(Math.random()*70), y:20+Math.round(Math.random()*60), r:Math.round(Math.random()*30-15)}); drawStickers();
+});
+$('stkUndo').addEventListener('click', () => { stickers.pop(); drawStickers(); });
+$('stkClear').addEventListener('click', () => { stickers = []; drawStickers(); });
+let dragI = -1;
+$('stkLayer').addEventListener('pointerdown', e => { if (!canDecor) return; const el = e.target.closest('.stk'); if (!el) return; dragI = +el.dataset.i; el.classList.add('drag'); el.setPointerCapture(e.pointerId); e.preventDefault(); });
+$('stkLayer').addEventListener('pointermove', e => {
+  if (dragI < 0) return; const r = $('bdCard').getBoundingClientRect();
+  const t = stickers[dragI]; t.x = Math.round(Math.min(98, Math.max(2, (e.clientX-r.left)/r.width*100))); t.y = Math.round(Math.min(96, Math.max(4, (e.clientY-r.top)/r.height*100)));
+  const el = $('stkLayer').querySelector(`[data-i="${dragI}"]`); el.style.left = t.x+'%'; el.style.top = t.y+'%';
+});
+const endDrag = () => { if (dragI < 0) return; $('stkLayer').querySelector(`[data-i="${dragI}"]`)?.classList.remove('drag'); dragI = -1; };
+$('stkLayer').addEventListener('pointerup', endDrag); $('stkLayer').addEventListener('pointercancel', endDrag);
+$('stkSave').addEventListener('click', async () => {
+  const mine = orders.find(o=>o.id===curSong?.id); if (!mine) return;
+  mine.stickers = stickers.map(t=>({...t}));
+  if (API) {
+    try { const r = await fetch(API+'/orders', {method:'PUT', headers:{'content-type':'application/json'}, body:JSON.stringify({id:mine.id, edit:mine.edit, stickers})});
+      if (!r.ok) return toast(r.status===403 ? 'Only the phone that ordered can change the stickers.' : 'Could not save just now. Try again.'); }
+    catch (e) { return toast('Could not save just now. Check your internet.'); }
+    if (fromServer?.id===mine.id) fromServer.stickers = mine.stickers;
+  }
+  save(); toast('Stickers saved. Your friend sees them on the card.');
+});
+
+/* ---------- story picture (1080 x 1920) for Instagram and TikTok ---------- */
+function wrap(g, text, x, y, maxW, lh){ const words = String(text).split(' '); let line=''; for (const w of words){ const t = line?line+' '+w:w; if (g.measureText(t).width>maxW && line){ g.fillText(line,x,y); y+=lh; line=w; } else line=t; } if (line) g.fillText(line,x,y); return y+lh; }
+$('story').addEventListener('click', async () => {
+  const song = curSong; if (!song) return;
+  const b = $('story'); b.disabled = true; b.textContent = 'Making picture...';
+  try {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+    try { await document.fonts.load('800 80px Unbounded'); } catch (e) {}
+    g.fillStyle = '#0a0a0a'; g.fillRect(0,0,1080,1920);
+    g.fillStyle = '#c6ff00'; g.beginPath(); g.roundRect(80,220,920,900,56); g.fill();
+    g.fillStyle = '#111'; g.textAlign = 'center';
+    g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS',['Just because']:'JUST BECAUSE'})[song.occ]||'FOR YOU', 540, 330);
+    g.font = '800 120px Unbounded, system-ui, sans-serif'; let y = wrap(g, song.nick || song.name, 540, 480, 820, 130);
+    g.font = '600 44px Inter, system-ui, sans-serif'; wrap(g, `"${song.title}"`, 540, Math.max(y+10, 640), 820, 56);
+    for (const t of (song.stickers||[])) {
+      const x = 80 + t.x/100*920, yy = 220 + t.y/100*900; g.save(); g.translate(x, yy); g.rotate((t.r||0)*Math.PI/180);
+      if (isChip(t.k)) { g.font = '700 40px Inter, system-ui, sans-serif'; const w = g.measureText(STK[t.k]).width+56; g.fillStyle='#111'; g.beginPath(); g.roundRect(-w/2,-36,w,72,36); g.fill(); g.fillStyle='#c6ff00'; g.fillText(STK[t.k],0,14); }
+      else { g.font = '110px system-ui, sans-serif'; g.fillText(STK[t.k]||'',0,38); }
+      g.restore();
+    }
+    g.fillStyle = '#f2f2ec'; g.font = '600 46px Inter, system-ui, sans-serif'; g.fillText('Scan to hear the roast song 🎧', 540, 1240);
+    const link = location.href.split('#')[0] + '#song-' + song.id;
+    try {
+      const QR = (await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')).default;
+      const q = document.createElement('canvas'); await QR.toCanvas(q, link, {width:420, margin:2, color:{dark:'#111111', light:'#ffffff'}});
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(310,1300,460,460,32); g.fill(); g.drawImage(q, 330, 1320, 420, 420);
+    } catch (e) { g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(link.replace(/^https?:\/\//,''), 540, 1420); }
+    g.fillStyle = '#c6ff00'; g.font = '800 56px Unbounded, system-ui, sans-serif'; g.fillText('Lozey', 540, 1850);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], `lozey-${song.id}.png`, {type:'image/png'});
+    if (navigator.canShare?.({files:[file]})) { try { await navigator.share({files:[file], title:'Lozey roast song'}); } catch (e) {} }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); toast('Picture saved. Post it to your story.'); }
+  } catch (e) { toast('Could not make the picture on this phone.'); }
+  b.disabled = false; b.textContent = 'Story picture';
+});
+
 /* ---------- song page / birthday card ---------- */
 function showSong(song, peek){
   const isB = song.occ==='Birthday', nb = isB ? nextBday(song.bday) : null;
   const wait = nb ? daysTo(nb) : 0;
   const locked = song.lock && nb && wait > 0 && !peek;
-  $('bdCard').classList.toggle('hidden', !isB);
+  $('bdCard').classList.remove('hidden');
+  const who = song.nick || song.name;
+  $('bdHead').textContent = isB ? `Happy birthday, ${who}` : song.occ==='Farewell' ? `Farewell, ${who}` : song.occ==='Graduation' ? `Congrats, ${who}` : `For ${who}`;
   if (isB) {
-    $('bdHead').textContent = `Happy birthday, ${song.nick || song.name}`;
     $('bdSub').textContent = (song.age ? `Turning ${song.age}. ` : '') + (nb ? (wait===0 ? 'It\'s today!' : `${wait} day${wait>1?'s':''} to go.`) : 'From your friends, with love.');
     $('calM').textContent = nb ? MON[nb.getMonth()] : 'Birthday'; $('calD').textContent = nb ? nb.getDate() : '★';
+  } else {
+    $('bdSub').textContent = 'From your friends, with love.';
+    $('calM').textContent = song.occ==='Just because' ? 'Song' : song.occ; $('calD').textContent = ({Farewell:'👋',Graduation:'🎓'})[song.occ] || '🎵';
   }
+  const mine = orders.find(o=>o.id===song.id);
+  stickers = (song.stickers || mine?.stickers || []).map(t=>({...t}));
+  canDecor = !!peek && !!mine && (!API || !!mine.edit);
+  $('decor').classList.toggle('hidden', !canDecor); drawStickers();
   $('lockCard').classList.toggle('hidden', !locked);
   for (const id of ['songBody']) $(id).classList.toggle('hidden', locked);
   document.querySelector('#v-song .songhead').classList.toggle('hidden', locked);
@@ -686,7 +779,7 @@ function route(){
     const id = h.slice(5);
     fetch(API+'/orders?id='+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(s => {
       if (location.hash.slice(6)!==id) return;
-      if (s?.status==='ready') { const mine = orders.find(o=>o.id===id); if (mine) { Object.assign(mine, {status:s.status, audio:s.audio}); save(); } fromServer = s; route(); }
+      if (s?.status==='ready') { const mine = orders.find(o=>o.id===id); if (mine) { Object.assign(mine, {status:s.status, audio:s.audio, stickers:s.stickers||mine.stickers}); save(); } fromServer = s; route(); }
       else toast(s ? 'This song is not ready yet. Check again soon.' : 'Could not find that song.');
     }).catch(()=>toast('Could not load the song. Check your internet.'));
     song = null;

@@ -1,5 +1,6 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
-import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE } from '../lib/shared.mjs';
+import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE, STICKERS } from '../lib/shared.mjs';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 
@@ -16,7 +17,21 @@ export default async (req) => {
     }
     return json(publicView(o));
   }
-  if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
+  if (req.method === 'PUT') {
+    // The buyer saves stickers on the card. Only the phone that ordered has the edit code.
+    let b;
+    try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+    if (!ID_RE.test(b.id || '')) return json({ error: 'bad id' }, 400);
+    const o = await orders().get(b.id, { type: 'json' });
+    const got = Buffer.from(String(b.edit || '')), want = Buffer.from(String(o?.edit || ''));
+    if (!o || !o.edit || got.length !== want.length || !timingSafeEqual(got, want)) return json({ error: 'not yours' }, 403);
+    const list = Array.isArray(b.stickers) ? b.stickers.slice(0, 12) : [];
+    const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
+    o.stickers = list.filter(t => STICKERS.includes(t?.k)).map(t => ({ k: t.k, x: num(t.x, 0, 100), y: num(t.y, 0, 100), r: num(t.r, -25, 25) }));
+    await orders().setJSON(o.id, o);
+    return json(publicView(o));
+  }
+  if (req.method !== 'POST') return json({ error: 'GET, POST or PUT only' }, 405);
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
@@ -27,7 +42,7 @@ export default async (req) => {
     occ: OCCS.includes(b.occ) ? b.occ : 'Just because', style: STYLES.includes(b.style) ? b.style : STYLES[0],
     lang: ['en', 'mix', 'dz'].includes(b.lang) ? b.lang : 'mix',
     bday: /^\d{4}-\d{2}-\d{2}$/.test(b.bday || '') ? b.bday : '', age: str(String(b.age ?? ''), 3), lock: !!b.lock,
-    status: 'checking', created: Date.now(), paidAt: Date.now(),
+    status: 'checking', created: Date.now(), paidAt: Date.now(), edit: randomBytes(12).toString('hex'), stickers: [],
   };
   const shot = typeof b.shot === 'string' ? b.shot : '';
   if (!ID_RE.test(id)) return json({ error: 'bad id' }, 400);
@@ -42,7 +57,7 @@ export default async (req) => {
   try {
     await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${PRICE}.\nCheck the mBoB payment in this screenshot, then approve it in Admin: ${admin}`, shot);
   } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
-  return json(publicView(o), 201);
+  return json({ ...publicView(o), edit: o.edit }, 201);
 };
 
 export const config = { path: '/api/orders' };
