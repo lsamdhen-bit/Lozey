@@ -37,3 +37,8 @@ Optional SONG_MAKER=lyria|acestep|fal sets the default. Lyria and ACE-Step run i
 - Order codes are 4 characters, so someone could guess a code and see that song's lyrics. No money or screenshots are shown.
 - No rate limit: someone could send fake orders (you'd reject them) or call the lyrics function and use your Anthropic credit. Leave ANTHROPIC_API_KEY out at first if that worries you.
 - You check each payment by hand against your mBoB statement.
+
+## Order alerts on Telegram
+1. Make a bot with @BotFather and put its token in Netlify as `TELEGRAM_BOT_TOKEN`.
+2. Add the bot to your team group and send `/start` there.
+3. In Lozey's Admin, tap **Connect Telegram group**. New orders then arrive in the group with the payment screenshot.
