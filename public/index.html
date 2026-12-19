@@ -344,7 +344,7 @@ async function viaApi(o){
   const res = await fetch(API+'/lyrics', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({prompt:brief(o)})});
   if (!res.ok) return null;
   const r = await res.json();
-  return r?.lyrics ? {title:r.title, lyrics:r.lyrics, tooMean:!!r.too_mean, src:'Claude'} : null;
+  return r?.lyrics ? {title:r.title, lyrics:r.lyrics, tooMean:!!r.too_mean, src:r.src||'AI'} : null;
 }
 const pick = a => a[Math.floor(Math.random()*a.length)];
 function offline(o){
@@ -405,7 +405,7 @@ async function makeLyrics(){
     cur = {...o, id: cur?.id || code(), title:r.title, lyrics:r.lyrics, src:r.src, status:'draft', created:Date.now()};
     $('pTitle').textContent = cur.title;
     renderLyrics($('pLyrics'), cur.lyrics);
-    $('pSrc').textContent = r.src==='offline' ? 'Written by the offline demo writer. With Claude switched on, the lyrics use your jokes much better.' : 'Written by Claude. You can rewrite it as many times as you like.';
+    $('pSrc').textContent = r.src==='offline' ? 'Written by the offline demo writer. With the AI writer switched on, the lyrics use your jokes much better.' : 'Written by AI. You can rewrite it as many times as you like.';
     $('preview').classList.remove('hidden');
     $('preview').scrollIntoView({behavior:'smooth', block:'start'});
   } finally { b.disabled=false; b.textContent = cur ? 'Write it again' : 'Write the lyrics, free'; }
