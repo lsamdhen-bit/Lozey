@@ -78,6 +78,11 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 @media(max-width:560px){.pay2{grid-template-columns:1fr}.jwrap{max-width:290px;margin:auto;width:100%}}
 .jwrap .btns{margin-top:16px}
 .plain{display:block;text-align:center;font-size:13px;color:var(--mute);margin-top:8px}
+.smps{display:grid;gap:8px;margin-top:10px}
+.smp{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:14px Inter,system-ui,sans-serif;cursor:pointer}
+.smp b{display:block;font-weight:600}.smp small{color:var(--mute)}
+.smpPlay{flex:0 0 36px;height:36px;border-radius:50%;background:var(--maroon);color:var(--saffron);display:grid;place-items:center;font-size:14px}
+.smp.on{border-color:var(--maroon)}.smp.on .smpPlay{background:var(--saffron);color:var(--onS)}
 footer{max-width:720px;margin:auto;padding:4px 16px 40px;font-size:13px;color:var(--mute)}
 footer .card{font-size:13px}
 footer h3{font-size:15px;margin:12px 0 4px;color:var(--ink)}
@@ -166,6 +171,12 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <main>
 <!-- MAKE -->
 <section id="v-make">
+  <div class="card" id="samples">
+    <h2 style="font-size:20px">Hear some roasts first</h2>
+    <p class="note" style="margin-top:4px">Made-up friends, real Lozey songs.</p>
+    <div class="smps"><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_1de03657-d5f4-4f49-ae94-62f912c1b1b3.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Kinley: "Just five minutes la"</b><small>Always 2 hours late · Rigsar pop · medium spicy</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_4d51ce0c-c722-4d90-bd40-bb45a148dcc6.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Dorji: Ema datshi king</b><small>Cries at the chilli, orders more · Folk pop · sweet</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_09f2bbda-9b8c-4645-b61c-367e46996e59.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Pema: Recharge la!</b><small>Lives on everyone's hotspot · Hip-hop · savage</small></span></button></div>
+    <audio id="smpAud" preload="none"></audio>
+  </div>
   <form class="card" id="f">
     <h2 style="font-size:22px">Who's getting roasted?</h2>
     <div class="row">
@@ -470,6 +481,15 @@ $('softer').addEventListener('click', () => { soft = Math.min(soft+1, 3); $('vib
 $('toPay').addEventListener('click', () => { if (cur) location.hash = 'pay'; });
 
 /* ---------- pay ---------- */
+{ const a = $('smpAud'); let on = null;
+  const reset = () => { if (on) { on.classList.remove('on'); on.querySelector('.smpPlay').textContent = '▶'; } on = null; };
+  document.querySelectorAll('.smp').forEach(b => b.addEventListener('click', () => {
+    if (on === b) { a.pause(); reset(); return; }
+    reset(); a.src = b.dataset.src; a.play().catch(() => { reset(); toast('Could not play that sample. Check your internet.'); });
+    on = b; b.classList.add('on'); b.querySelector('.smpPlay').textContent = '❚❚';
+  }));
+  a.addEventListener('ended', reset);
+}
 $('saveQR').addEventListener('click', async () => {
   const S = 1080, c = document.createElement('canvas'); c.width = S; c.height = 1350;
   const g = c.getContext('2d');
