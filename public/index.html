@@ -88,6 +88,8 @@ footer .card{font-size:13px}
 footer h3{font-size:15px;margin:12px 0 4px;color:var(--ink)}
 footer h3:first-child{margin-top:0}
 footer p{margin:0}
+.pw{display:flex;gap:8px}.pw input{flex:1}.pw .btn{flex:0 0 auto;min-height:48px}
+code{font-size:13px;background:var(--line);padding:1px 6px;border-radius:6px}
 .tools{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
 .qr span{position:absolute;inset:auto 8px 8px 8px;background:var(--maroon);color:var(--onM);font-size:11px;text-align:center;border-radius:8px;padding:4px}
 ol.steps{padding-inline-start:20px;margin:6px 0}
@@ -266,7 +268,26 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <!-- ADMIN -->
 <section id="v-admin" class="hidden">
   <h2 style="font-size:24px;margin-bottom:14px">Orders to check</h2>
-  <div class="card hidden" id="login" style="margin-bottom:14px"><label for="pass" style="margin-top:0">Admin password</label><input type="password" id="pass" autocomplete="current-password"><button class="btn dark" type="button" id="passGo">Open admin</button><p class="note" id="loginNote">Only you can approve orders. The password is the one you set in Netlify.</p></div>
+  <div class="card hidden" id="login" style="margin-bottom:14px">
+    <h3 style="font-size:18px">Admin login</h3>
+    <label for="pass">Password</label>
+    <div class="pw"><input type="password" id="pass" autocomplete="current-password" placeholder="Your ADMIN_PASSWORD"><button class="btn ghost" type="button" id="passShow" aria-pressed="false">Show</button></div>
+    <div id="loginNote" class="err hidden" role="alert"></div>
+    <button class="btn go" type="button" id="passGo">Log in</button>
+    <details class="tools" id="forgot"><summary>Forgot password?</summary>
+      <p class="note" style="margin-top:6px">Nobody can read the old one back, not even Netlify. Set a new one in 3 steps:</p>
+      <ol class="steps">
+        <li><b>Open the settings</b> below. Find <code>ADMIN_PASSWORD</code> (or tap <b>Add a variable</b> if it's not there).</li>
+        <li><b>Type a new password</b> as its value and save.</li>
+        <li><b>Redeploy:</b> open Deploys, tap <b>Trigger deploy</b> then <b>Deploy project</b>. Wait about a minute, then log in here with the new one.</li>
+      </ol>
+      <div class="btns">
+        <a class="btn dark" href="https://app.netlify.com/projects/lozey/configuration/env" target="_blank" rel="noopener">1. Open settings</a>
+        <a class="btn ghost" href="https://app.netlify.com/projects/lozey/deploys" target="_blank" rel="noopener">3. Open deploys</a>
+      </div>
+    </details>
+  </div>
+  <div class="btns hidden" id="adBar" style="margin:0 0 14px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
@@ -579,8 +600,8 @@ async function adLoad(){
   try {
     const r = await fetch(API+'/admin', {headers: adHead()});
     if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
-      $('login').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'Set ADMIN_PASSWORD in Netlify first, then try again.' : 'That password did not match.'; srv=[]; adList(); return; }
-    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden');
+      $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
+    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     $('engCard').classList.toggle('hidden', !engines.length);
     const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
@@ -618,7 +639,9 @@ $('testSong').addEventListener('click', async () => {
   } catch (err) { toast('Could not reach the server.'); }
   b.disabled = false; adLoad();
 });
-$('passGo').addEventListener('click', () => { adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} adLoad(); });
+$('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
+$('logout').addEventListener('click', () => { adPass = null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} adLoad(); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 function adList(){
   const all = API ? (srv||[]) : orders;
