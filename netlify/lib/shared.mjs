@@ -27,6 +27,7 @@ export const blocked = t => BLOCK.some(re => re.test(t));
 export const orders = () => getStore({ name: 'lozey-orders', consistency: 'strong' });
 export const shots = () => getStore({ name: 'lozey-shots', consistency: 'strong' });
 export const songs = () => getStore({ name: 'lozey-songs', consistency: 'strong' });
+export const settings = () => getStore({ name: 'lozey-settings', consistency: 'strong' });
 
 export const env = k => (globalThis.Netlify?.env?.get(k) ?? process.env[k]) || '';
 export const json = (body, status = 200) => Response.json(body, { status });
@@ -157,6 +158,33 @@ export async function checkSong(o) {
 }
 
 // ---------- new order alerts ----------
+// The Telegram chat is TELEGRAM_CHAT_ID if set, otherwise the group saved by Admin's "Connect Telegram group".
+export async function telegramChat() {
+  if (env('TELEGRAM_CHAT_ID')) return env('TELEGRAM_CHAT_ID');
+  try { return (await settings().get('telegram', { type: 'json' }))?.chatId || ''; } catch { return ''; }
+}
+
+// Admin: find the newest group (or chat) the bot has seen, save it, and send a hello there.
+export async function connectTelegram() {
+  const token = env('TELEGRAM_BOT_TOKEN');
+  if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Netlify first, then Trigger deploy.' };
+  const base = `https://api.telegram.org/bot${token}`;
+  const r = await fetch(`${base}/getUpdates`);
+  const d = await r.json().catch(() => ({}));
+  if (!d.ok) return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Netlify.' : 'Telegram did not answer. Try again in a minute.' };
+  const chats = [];
+  for (const u of d.result || []) {
+    const c = (u.message || u.my_chat_member || u.channel_post || u.edited_message || {}).chat;
+    if (c && !chats.some(x => x.id === c.id)) chats.unshift(c);
+  }
+  const pick = chats.find(c => c.type === 'group' || c.type === 'supergroup') || chats[0];
+  if (!pick) return { error: 'The bot has not seen your group yet. Add the bot to the group, send /start there, then tap Connect again.' };
+  const title = pick.title || [pick.first_name, pick.last_name].filter(Boolean).join(' ') || 'your chat';
+  await settings().setJSON('telegram', { chatId: String(pick.id), title, at: Date.now() });
+  await fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: pick.id, text: 'Lozey is connected. New orders will show up here with the payment screenshot.' }) }).catch(() => {});
+  return { title };
+}
 // Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (a person or a group, so a team can share it).
 // Or ALERT_WEBHOOK_URL: a Slack or Discord incoming webhook. Set either or both in Netlify.
 // Alerts never block or break an order: they give up after 8 seconds and swallow errors.
@@ -164,7 +192,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() =
 
 export async function alertTeam(text, shotDataUrl) {
   const jobs = [];
-  const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID');
+  const token = env('TELEGRAM_BOT_TOKEN'), chat = await telegramChat();
   if (token && chat) {
     const base = `https://api.telegram.org/bot${token}`;
     const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(shotDataUrl || '');

@@ -215,6 +215,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
   <h2 style="font-size:24px;margin-bottom:14px">Orders to check</h2>
   <div class="card hidden" id="login" style="margin-bottom:14px"><label for="pass" style="margin-top:0">Admin password</label><input type="password" id="pass" autocomplete="current-password"><button class="btn dark" type="button" id="passGo">Open admin</button><p class="note" id="loginNote">Only you can approve orders. The password is the one you set in Netlify.</p></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button><p class="note" id="engNote">Approving uses the song maker picked here. A test song costs the same as a real one.</p></div>
+  <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
   <div class="stats" id="stats"></div>
   <div id="adList"></div>
@@ -501,6 +502,9 @@ async function adLoad(){
     const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     $('engCard').classList.toggle('hidden', !engines.length);
+    const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
+    $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Netlify and Trigger deploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
+    $('tgGo').classList.toggle('hidden', !tg.token);
     $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
   } catch (e) { toast('Could not load orders. Check your internet.'); }
   adList();
@@ -517,6 +521,14 @@ async function adCheck(){
   adList();
 }
 $('engine').addEventListener('change', e => { engine = e.target.value; });
+$('tgGo').addEventListener('click', async () => {
+  const b = $('tgGo'); b.disabled = true;
+  try {
+    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'telegram'})});
+    const d = await r.json(); toast(r.ok ? `Connected to ${d.title}. Check the group for a hello message.` : (d.error||'That did not work.'));
+  } catch (err) { toast('Could not reach the server.'); }
+  b.disabled = false; adLoad();
+});
 $('testSong').addEventListener('click', async () => {
   const b = $('testSong'); b.disabled = true;
   try {

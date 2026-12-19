@@ -1,6 +1,6 @@
 // Samdhen only: list orders, approve (starts the song), reject, check, retry, and make a test song.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD, which he sets in Netlify's settings.
-import { orders, json, ID_RE, adminOk, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots } from '../lib/shared.mjs';
+import { orders, json, ID_RE, adminOk, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env } from '../lib/shared.mjs';
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -51,7 +51,9 @@ export default async (req) => {
     const withShots = await Promise.all(list.map(async o =>
       o.status === 'checking' ? { ...o, shot: await shots().get(o.id) } : o));
     const ready = enginesReady();
-    return json({ orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+    const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
+    const telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
+    return json({ telegram, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
@@ -59,6 +61,11 @@ export default async (req) => {
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
   const engine = b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Netlify yet` }, 409);
+
+  if (b.action === 'telegram') {
+    const t = await connectTelegram().catch(e => ({ error: String(e.message || e).slice(0, 160) }));
+    return json(t, t.error ? 409 : 200);
+  }
 
   if (b.action === 'test') {
     // A test song that nobody paid for, so you can hear each song maker.
