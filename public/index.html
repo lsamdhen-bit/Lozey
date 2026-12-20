@@ -265,6 +265,22 @@ footer .help .card{margin-top:10px}
 .byrb{margin-top:16px;font-size:14px;color:var(--mute)}.byrb b{color:var(--ink)}.byrb img{width:34px;height:34px}
 .toast{background:#151515;color:#fffdf5}
 
+
+:focus-visible{outline:3px solid #547700;outline-offset:3px}
+.thread{border-top:1px solid #8886;padding:10px 2px;color:inherit;overflow-wrap:anywhere}
+.thread summary{cursor:pointer;font-weight:700;padding:7px 0}
+.thread p{white-space:pre-wrap;font-size:15px;margin:8px 0}
+.thread .reply{padding-left:12px;border-left:2px solid #90a545;margin-left:8px}
+.thread textarea{display:block;width:100%;font-size:16px;min-height:64px;background:#fff;color:#161616}
+.thread .btn{font-size:14px;min-height:42px;padding:8px 12px;margin-top:6px}
+.thread small{display:block;margin:6px 0}
+#syncState{margin:0 0 8px}
+#v-admin .card,.prow,.wcard,.ncard{min-width:0;overflow-wrap:anywhere}
+#v-admin .btns,.wrow{flex-wrap:wrap}
+#v-admin .btns .btn{min-width:108px;white-space:normal}
+#v-admin .proof{max-width:100%;height:auto}
+@media(max-width:560px){#v-admin input,#v-admin textarea,#v-admin select{font-size:16px}.wall{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -341,7 +357,7 @@ footer .help .card{margin-top:10px}
         <div><label for="bday">Birthday date <small>(optional)</small></label><input type="date" id="bday"></div>
         <div><label for="age">Turning <small>(optional)</small></label><input type="text" id="age" inputmode="numeric" maxlength="3" placeholder="21" autocomplete="off"></div>
       </div>
-      <label class="check"><input type="checkbox" id="lock" checked> Open the song link on their birthday</label>
+      <label class="check"><input type="checkbox" id="lock" checked> Show a birthday countdown on the shared page</label>
     </div>
     <label for="lang">Language</label>
     <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select>
@@ -471,30 +487,26 @@ footer .help .card{margin-top:10px}
 <!-- ORDERS -->
 <section id="v-orders" class="hidden">
   <h2 style="font-size:24px;margin-bottom:14px">My orders</h2>
-  <div id="myList"></div>
+  <button type="button" id="refreshOrders" class="btn ghost" style="margin-bottom:12px">Refresh orders</button>
+  <div id="myList" aria-live="polite"></div>
 </section>
 
 <!-- ADMIN -->
 <section id="v-admin" class="hidden">
-  <h2 style="font-size:24px;margin-bottom:4px">Lozey Dheytshen · team</h2>
+  <h2 style="font-size:24px;margin-bottom:4px">Team workspace</h2>
   <div class="card hidden" id="login" style="margin-bottom:14px">
-    <h3 style="font-size:18px">Admin login</h3>
+    <h3 style="font-size:18px">Team login</h3>
+    <p class="note">Use your personal team password. Your role determines which tools you see.</p>
     <label for="pass">Password</label>
-    <div class="pw"><input type="password" id="pass" autocomplete="current-password" placeholder="Your team password"><button class="btn ghost" type="button" id="passShow" aria-pressed="false">Show</button></div>
+    <div class="pw"><input type="password" id="pass" autocomplete="current-password" placeholder="Your individual password"><button class="btn ghost" type="button" id="passShow" aria-pressed="false">Show</button></div>
     <div id="loginNote" class="err hidden" role="alert"></div>
     <button class="btn go" type="button" id="passGo">Log in</button>
     <details class="tools" id="forgot"><summary>Forgot password?</summary>
-      <p class="note" style="margin-top:6px">Nobody can read the old one back, not even Cloudflare. Set a new one in 3 steps:</p>
-      <ol class="steps">
-        <li><b>Open Cloudflare</b>, then Workers &amp; Pages, then <b>lozey</b>, then Settings, then <b>Variables and Secrets</b>.</li>
-        <li><b>Edit</b> <code>ADMIN_PASSWORD</code> (or your own <code>ADMIN_PASSWORD_NAME</code>), type a new password and save.</li>
-        <li><b>Redeploy:</b> open Deployments, tap the newest one's menu, then <b>Retry deployment</b>. Wait a minute, then log in here.</li>
-      </ol>
-      <div class="btns"><a class="btn dark" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare</a></div>
+      <p class="note">Ask Samdhen to reset your individual team password. Never share a password in the team chat.</p>
     </details>
   </div>
-  <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
-  <p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
+  <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn dark" type="button" id="syncTeam">Refresh</button><button class="btn ghost" type="button" id="logout">Switch account / log out</button></div>
+  <p class="note" role="status" id="syncState"></p><p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
   <div class="adtabs hidden" id="adTabs" role="tablist"></div>
   <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
@@ -623,7 +635,7 @@ const guard = t => { for (const [why,re] of BLOCK) if (re.test(t)) return why; r
 /* ---------- state ---------- */
 let orders = [];
 try { orders = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { orders = []; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) { toast('Could not save on this phone, the demo still works until you close it.'); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) { toast('This browser could not save your orders. Keep your order code.'); } };
 let cur = null;     // order being made
 let payOpen = false; // checkout: QR hidden until they tap Pay
 let style = STYLES[0];
@@ -637,6 +649,14 @@ let tt; const toast = (m, bad) => { const t=$('toast'); t.textContent=m; t.class
 const press = (b, label) => { const old = b.innerHTML; b.disabled = true; b.classList.add('busy'); b.setAttribute('aria-busy','true'); if (label) b.textContent = label; return () => { b.disabled = false; b.classList.remove('busy'); b.removeAttribute('aria-busy'); b.innerHTML = old; }; };
 const today0 = () => { const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const nextBday = iso => { if (!iso) return null; const [y,m,d]=iso.split('-').map(Number); const t=today0(); let n=new Date(t.getFullYear(), m-1, d); if (n < t) n=new Date(t.getFullYear()+1, m-1, d); return n; };
+function surpriseDate(song){
+  if(!song.bday || !song.lock) return null;
+  const start=new Date(song.created || song.paidAt || Date.now());
+  const [,m,d]=song.bday.split('-').map(Number);
+  const launch=new Date(start.getFullYear(),m-1,d);
+  if(launch<new Date(start.getFullYear(),start.getMonth(),start.getDate())) return new Date(start.getFullYear()+1,m-1,d);
+  return launch;
+}
 const daysTo = dt => Math.round((dt - today0())/86400000);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ago = ts => { const m=Math.round((Date.now()-ts)/60000); return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'; };
@@ -740,6 +760,7 @@ async function makeLyrics(){
   const b=$('write'); b.disabled=true; b.innerHTML='<span class="spin"></span> Writing…';
   try {
     const r = await writeLyrics(o);
+    shotData=null; ++shotSeq; $('shot').value=''; $('shotPrev').classList.add('hidden');
     cur = {...o, id: cur?.id || code(), title:r.title, lyrics:r.lyrics, src:r.src, status:'draft', created:Date.now()};
     $('pTitle').textContent = cur.title;
     renderLyrics($('pLyrics'), cur.lyrics);
@@ -783,32 +804,36 @@ $('saveQR').addEventListener('click', async () => {
   try { if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file]}); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
-let shotData = null;
+let shotData = null, sending=false, shotSeq=0;
 $('shot').addEventListener('change', async e => {
+  const seq=++shotSeq;
+  shotData=null; $('shotPrev').classList.add('hidden'); $('send').disabled=payPrice>0;
   const f = e.target.files?.[0]; if (!f) return;
   try {
     const img = await createImageBitmap(f);
     const k = Math.min(1, 640/Math.max(img.width,img.height));
     const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    img.close?.(); if(seq!==shotSeq) return;
     shotData = c.toDataURL('image/jpeg', .6);
     $('shotPrev').src = shotData; $('shotPrev').classList.remove('hidden');
     $('send').disabled = false;
   } catch(err) { toast('That file did not open as a picture. Try the screenshot again.'); }
 });
 $('send').addEventListener('click', async () => {
-  if (!cur || (!shotData && payPrice > 0)) return;
+  if (sending || !cur || (!shotData && payPrice > 0)) return;
+  if(API){ cur.submission ||= crypto.randomUUID(); sending=true; }
   if (API) {
     $('send').disabled = true; $('send').textContent = 'Sending...';
     try {
       const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, spice:cur.vibe, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
       if (r.status === 412) { const q = (await r.json()).quote; if (q) club.quote = q; showPay(); toast('Your price changed to Nu '+payPrice+'. Check it and send again.', 1); return; }
-      if (r.status === 409) { cur.id = code(); $('payCode').textContent = $('jRemark').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your payment remark.'); return; }
+      if (r.status === 409) { toast((await r.json()).error || 'Contact the team with your payment code. Do not pay again.',1); return; }
       if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
-      if (!r.ok) { toast('Could not send just now. Check your internet and try again.'); return; }
+      if (!r.ok) { const problem=await r.json().catch(()=>({})); toast(problem.error || 'Could not send. Retry with the same screenshot. Do not pay again.',1); return; }
       try { cur.edit = (await r.json()).edit; } catch (e) {}
     } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
-    finally { $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
+    finally { sending=false; $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
   }
   cur.status = 'checking'; cur.shot = API ? null : shotData; cur.paidAt = Date.now();
   orders = orders.filter(o=>o.id!==cur.id); orders.unshift(cur); save();
@@ -833,22 +858,48 @@ $('slangSave').addEventListener('click', async () => {
 });
 $('slangReset').addEventListener('click', () => { $('slang').value = SLANG0; });
 const PILL = {checking:['Checking payment','wait'], making:['Making song','wait'], ready:['Ready','ready'], rejected:['Payment not found','rej'], failed:['Song hit a problem','rej']};
-async function refreshMine(){
-  if (!API) return;
-  const open = orders.filter(o=>['checking','making'].includes(o.status));
-  let changed = false;
-  await Promise.all(open.map(async o => { try { const r = await fetch(API+'/orders?id='+o.id); if (!r.ok) return; const s = await r.json(); if (s.status!==o.status || s.audio!==o.audio) { o.status = s.status; o.audio = s.audio; changed = true; } } catch(e) {} }));
-  if (changed) { save(); if (location.hash==='#orders') myList(); if (location.hash==='#club') clubRender(); }
+function visibleOrders(){
+  const map=new Map(orders.filter(o=>o.status!=='draft').map(o=>[o.id,o]));
+  if(club.member) for(const song of club.songs||[]){
+    if(!map.has(song.id)) map.set(song.id,{...song,paidAt:song.at});
+  }
+  return [...map.values()].sort((a,b)=>(b.paidAt||b.created)-(a.paidAt||a.created));
+}
+$('refreshOrders').onclick=async()=>{
+  const done=press($('refreshOrders'),'Checking…');
+  try{await refreshMine(true);}finally{done();}
+};
+async function refreshMine(manual=false){
+  if(!API) return;
   clearTimeout(refreshMine.t);
-  if (location.hash==='#orders' && orders.some(o=>['checking','making'].includes(o.status))) refreshMine.t = setTimeout(refreshMine, 15000);
+  if(location.hash==='#orders' && club.token) await clubLoad();
+  const open=orders.filter(o=>['checking','making','failed'].includes(o.status));
+  let changed=false, missed=false;
+  for(let i=0;i<open.length;i+=5) await Promise.all(open.slice(i,i+5).map(async o=>{
+    try {
+      const r=await fetch(API+'/orders?id='+encodeURIComponent(o.id),{cache:'no-store'});
+      if(!r.ok) throw Error();
+      const s=await r.json();
+      if(s.status!==o.status || s.audio!==o.audio){
+        Object.assign(o,s);changed=true;
+      }
+    }catch{missed=true;}
+  }));
+  if(changed)save();
+  if(location.hash==='#orders')myList();
+  if(changed && location.hash==='#club')clubRender();
+  if(manual && missed)toast('Some orders could not refresh. Check your connection.',1);
+  clearTimeout(refreshMine.t);
+  if(location.hash==='#orders' && visibleOrders().some(o=>['checking','making','failed'].includes(o.status))) refreshMine.t=setTimeout(refreshMine,20000);
 }
 function myList(){
-  const l = orders.filter(o=>o.status!=='draft');
+  const l=visibleOrders();
   $('myList').innerHTML = l.length ? l.map(o=>`<div class="card order">
     <div><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)} · ${ago(o.paidAt||o.created)}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span>
     ${o.status==='ready'?`<div class="btns" style="grid-column:1/-1;margin-top:4px"><a class="btn dark" href="#peek-${esc(o.id)}">Listen now</a><button class="btn ghost" type="button" data-copy="${esc(o.id)}">Copy link to send</button></div>`:''}
-    ${o.lock&&o.bday?`<p class="note" style="grid-column:1/-1">Surprise lock is on: the link you send opens on ${(d=>d.getDate()+' '+MON[d.getMonth()])(nextBday(o.bday))}.</p>`:''}
+    ${o.lock&&o.bday&&surpriseDate(o)>today0()?`<p class="note" style="grid-column:1/-1">Your shared page opens on ${(d=>d.getDate()+' '+MON[d.getMonth()])(surpriseDate(o))}.</p>`:''}
+    ${o.status==='failed'?`<p class="note" style="grid-column:1/-1">Generation stopped. Keep your code and contact the team. Do not pay again.</p>`:''}
     ${o.status==='rejected'?`<p class="note" style="grid-column:1/-1">We couldn't match this payment. Message us with your order code.</p>`:''}
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
@@ -859,7 +910,7 @@ function showTab(t){
   const tabs = Object.keys(TABS).filter(k => k==='settings' ? (areas.includes('settings')||areas.includes('tools')) : areas.includes(k));
   if (!tabs.includes(t)) t = adRole==='finance' ? 'orders' : adRole==='promos' ? 'promos' : tabs[0];
   adTab = t;
-  $('adTabs').innerHTML = tabs.map(k=>`<button type="button" data-tab="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${TABS[k]}${k==='promos'&&adData.club?.pending?` (${adData.club.pending})`:''}${k==='feedback'&&fbWaiting()?` (${fbWaiting()})`:''}</button>`).join('');
+  $('adTabs').innerHTML = tabs.map(k=>`<button type="button" data-tab="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${TABS[k]}${k==='orders'&&srv?.some(o=>o.status==='checking')?' ('+srv.filter(o=>o.status==='checking').length+')':k==='promos'&&adData.club?.pending?` (${adData.club.pending})`:''}${k==='feedback'&&fbWaiting()?` (${fbWaiting()})`:''}</button>`).join('');
   $('adTabs').classList.toggle('hidden', tabs.length < 2);
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   show('stats', t==='overview' && !!srv?.length); show('clubCard', t==='overview'); show('moneyCard', t==='overview' && areas.includes('money'));
@@ -892,7 +943,7 @@ function renderFb(){
 async function fbAct(body, btn, okMsg){
   const done = btn ? press(btn, 'Saving…') : null;
   try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify(body)}); const d = await r.json().catch(()=>({}));
-    if (!r.ok) toast(d.error||'That did not work.', 1); else { toast(okMsg); await adLoad(); if (adTab==='feedback') renderFb(); } }
+    if (!r.ok) {toast(d.error||'That did not work.', 1); if([401,409].includes(r.status)) await adLoad();} else { toast(okMsg); await adLoad(); if (adTab==='feedback') renderFb(); } }
   catch (e) { toast('Could not reach Lozey. Check your internet.', 1); } finally { done?.(); }
 }
 $('fbList').addEventListener('click', e => {
@@ -912,8 +963,9 @@ function renderClub(){
   const c = adData.club || {};
   $('clubStats').innerHTML = [['Members', c.members||0], ['Joined this week', c.week||0], ['Waiting in Promos', c.pending||0], ['Showing in Dheytshen', c.onWall||0]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   const r = adData.rules; if (r) { $('rGuest').value = r.guest; $('rMember').value = r.member; $('rFree').value = r.freeEvery; $('rShare').value = r.share; $('rFb').value = r.feedback; }
-  const ps = adData.promos || [], KIND = {share:'Share', feedback:'Feedback', post:'Song post', note:'Dheytshen post'}, TAGN = {joke:'joke', slang:'slang idea', feedback:'feedback', pic:'picture', other:'post'};
+  const ps = adData.promos || [], KIND = {share:'Share', feedback:'Feedback', post:'Song post', note:'Dheytshen post'}, TAGN = {comment:'comment', reply:'reply', joke:'joke', slang:'slang idea', feedback:'feedback', pic:'picture', other:'post'};
   const row = (p, act) => `<div class="prow"><b>${KIND[p.kind]}</b>${p.kind==='note'?` (${TAGN[p.tag]||'post'})`:''} · ${esc(p.name)}${p.orderId?` · ${esc(p.orderId)}`:''} · ${ago(p.at)}
+    ${p.thread?`<small class="note">On ${esc(p.context||p.orderId||'a post')}</small>`:''}
     ${p.kind==='note'?`${p.text?`<p style="margin:4px 0 0">${esc(p.text)}</p>`:''}${p.pic?`<img src="${esc(p.pic)}" alt="Picture from ${esc(p.name)}">`:''}`:''}
     ${p.kind==='share'?`<br><small class="note">Shared on ${esc(p.where||'not said')}</small>${p.shot?`<img src="${esc(p.shot)}" alt="Share screenshot from ${esc(p.name)}">`:''}`:''}
     ${p.kind==='feedback'?`<br>${'⭐'.repeat(p.stars||0)}<p style="margin:4px 0 0">${esc(p.text)}</p>`:''}
@@ -930,7 +982,7 @@ $('promoBox').addEventListener('click', async e => {
   const ok = e.target.closest('[data-pok]'), no = e.target.closest('[data-pno]'); const b = ok || no; if (!b) return;
   const done = press(b, ok ? 'Saving…' : 'Saving…');
   try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: ok?'promo-ok':'promo-no', key: b.dataset.pok || b.dataset.pno})}); const d = await r.json();
-    if (!r.ok) { toast(d.error||'That did not work.', 1); done(); return; }
+    if (!r.ok) { toast(d.error||'That did not work.', 1); done(); if([401,409].includes(r.status)) await adLoad(); return; }
     const shown = d.kind==='post' || d.kind==='note';
     if (ok && b.dataset.addslang && d.text) {
       const cur = (adData.slang?.text || SLANG0).trim(), line = d.text.replace(/\s+/g,' ').trim().slice(0,80);
@@ -949,16 +1001,47 @@ $('rGo').addEventListener('click', async () => {
 });
 const ENG_NAME = {lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'}, ENG_WHERE = {lyria:'Google AI Studio',acestep:'DeepInfra',fal:'fal'};
 try { adPass = sessionStorage.getItem('lozey.admin'); } catch (e) {}
-const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
-async function adLoad(){
+const adHead = () => ({'content-type':'application/json','x-lozey-encoding':'uri','x-admin-pass':encodeURIComponent(adPass || '')});
+let loadId=0, syncing=false;
+function clearTeam(){
+  ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
+  try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
+  for(const id of ['adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
+  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
+  for(const id of ['pass','oldIds','credUsd','ideaText']) $(id).value='';
+  $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
+  $('login').classList.remove('hidden'); $('loginNote').classList.add('hidden');
+}
+const stampTeam=()=>{ $('syncState').textContent='Last checked '+new Date().toLocaleTimeString()+' · Updates every 20 seconds'; };
+$('syncTeam').onclick=()=>adLoad();
+setInterval(async()=>{
+  if(!adPass || !adRole || location.hash!=='#admin' || document.hidden || syncing || $('v-admin').querySelector('.busy')) return;
+  const editing=()=>!!$('adList').querySelector('details[data-proof][open]')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||['settings','feedback'].includes(adTab)||$('ideaText').value.trim()||$('slang').value!==slang;
+  if(editing()) { $('syncState').textContent='Auto-refresh paused while editing. Refresh when ready.';return; }
+  syncing=true;
+  try {await adLoad(true,editing);} finally {syncing=false;}
+},20000);
+async function adLoad(quiet=false,editing=()=>false){
+  const seq=++loadId;
   if (!API) return;
   $('demoCard').classList.add('hidden');
   if (!adPass) { $('login').classList.remove('hidden'); srv = []; return; }
   try {
-    const r = await fetch(API+'/admin', {headers: adHead()});
-    if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
-      $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
-    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders || []; credits = d.credits || []; falReady = d.falReady; adData = d; areas = d.areas || []; adRole = d.role;
+    const since=quiet && adData.revision ? '?since='+adData.revision : '';
+    const r = await fetch(API+'/admin'+since, {headers: adHead(),cache:'no-store'});
+    if(seq!==loadId) return;
+    if(r.status===304){stampTeam();return;}
+    if(r.status===401 || r.status===501){
+      clearTeam(); $('loginNote').classList.remove('hidden');
+      $('loginNote').textContent=r.status===501?'Team access is not configured. Contact Samdhen.':'Login failed. Check your individual password or ask Samdhen to reset it.'; return;
+    }
+    if(!r.ok) throw Error();
+    const d=await r.json();
+    if(seq!==loadId || (quiet && editing())) return;
+    if(!d.me||!d.role||!Array.isArray(d.areas)) throw Error();
+    try {sessionStorage.setItem('lozey.admin',adPass);}catch{}
+    stampTeam();
+    if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders || []; credits = d.credits || []; falReady = d.falReady; adData = d; areas = d.areas || []; adRole = d.role;
     if (d.slang?.text) slang = d.slang.text; $('slang').value = slang;
     $('adWho').textContent = d.me ? `Logged in as ${d.me} · ${ROLE_NAME[d.role]||d.role}` : ''; $('adWho').classList.toggle('hidden', !d.me); engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
@@ -966,20 +1049,26 @@ async function adLoad(){
     $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Cloudflare and redeploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
     $('tgGo').classList.toggle('hidden', !tg.token);
     $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
-  } catch (e) { toast('Could not load orders. Check your internet.'); }
+  } catch (e) {
+    if(seq!==loadId) return;
+    $('syncState').textContent=adRole?'Refresh failed. Showing the last saved view.':'Could not load the team workspace. Try again.';
+    return;
+  }
   adList(); if (adPass && adRole) { renderClub(); showTab(adTab); }
   clearInterval(poll);
   if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 5000);
 }
 async function adCheck(){
+  const seq=loadId;
   if (location.hash!=='#admin') { clearInterval(poll); return; }
   for (const o of (srv||[]).filter(o=>o.status==='making')) {
     try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'check', id:o.id})}); if (r.ok) Object.assign(o, await r.json()); } catch(e) {}
+    if(seq!==loadId) return;
     if (o.status==='ready') toast(o.id+' is ready. The buyer can open the song link.');
     if (o.status==='failed') toast(o.id+': the song did not work. '+(o.error||''), 1);
   }
   if (!srv.some(o=>o.status==='making')) clearInterval(poll);
-  adList();
+  if(!$('adList').querySelector('details[data-proof][open]')) adList();
 }
 $('engine').addEventListener('change', e => { engine = e.target.value; });
 $('tgGo').addEventListener('click', async () => {
@@ -1009,8 +1098,8 @@ $('testSong').addEventListener('click', async () => {
   done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard','slangCard','ideaCard','fbBox'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
-$('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
+$('logout').addEventListener('click', () => {clearTeam(); $('pass').focus(); toast('Logged out.');});
+$('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 const songLink = id => location.href.split('#')[0] + '#song-' + id;
 const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
@@ -1019,7 +1108,7 @@ function moneyCard(all){
   $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
   $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
     : '<p class="note" style="margin:0">No balance typed yet.</p>';
-  const by = {}; for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += (o.price ?? PRICE); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
+  const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += (o.price ?? PRICE); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
   $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.nu}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
 }
@@ -1044,7 +1133,7 @@ const whoOf = o => o.approvedBy || o.rejectedBy || '';
 const WHO = w => w==='unset' || w==='' ? 'Before team logins' : w;
 function orderGroups(l){
   const g = [['checking', 'Check payment', l.filter(o => !o.test && o.status==='checking')]];
-  const done = l.filter(o => !o.test && o.status!=='checking'), names = {};
+  const done = l.filter(o => !o.test && o.status!=='checking'), names = Object.create(null);
   for (const o of done) { const w = WHO(whoOf(o)); (names[w] = names[w] || []).push(o); }
   const me = adData?.me || null;
   Object.keys(names).sort((a,b) => (b===me)-(a===me) || (a==='Before team logins')-(b==='Before team logins') || a.localeCompare(b))
@@ -1054,18 +1143,33 @@ function orderGroups(l){
 }
 const GROUP_OPEN = ['checking'], grpOpen = {};
 document.addEventListener('toggle', e => { const d = e.target; if (d.classList?.contains('ogroup')) grpOpen[d.dataset.g] = d.open; }, true);
+$('adList').addEventListener('toggle',async e=>{
+  const el=e.target, id=el.dataset.proof;
+  if(!id || !el.open || !adPass) return;
+  const out=el.querySelector('div'), pass=adPass;
+  out.textContent='Loading payment screenshot…';
+  try {
+    const r=await fetch(API+'/admin?proof='+encodeURIComponent(id),{headers:adHead(),cache:'no-store'});
+    const d=await r.json();
+    if(pass!==adPass || !el.isConnected) return;
+    if(!r.ok || !d.shot){out.textContent=d.error||'Screenshot unavailable.';return;}
+    const img=document.createElement('img'); img.className='proof'; img.alt='Payment for '+id; img.src=d.shot; out.replaceChildren(img);
+  }catch{out.textContent='Could not load. Close and reopen to retry.';}
+},true);
 function adList(){
+  if(API && !adRole){ $('stats').classList.add('hidden'); $('adList').classList.add('hidden');return; }
   const all = API ? (srv||[]) : orders;
-  const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'));
+  const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'||(o.status==='failed'&&o.approvedBy)));
   const rev = paid.reduce((n,o)=>n+(o.price ?? PRICE),0), cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
   $('stats').innerHTML = [['To check', all.filter(o=>o.status==='checking').length],['Paid songs', paid.length],['Takings', 'Nu '+rev],['After music cost','Nu '+(rev-cost)]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
   const l = all.filter(o=>o.status!=='draft');
   const card = o=>`<div class="card">
-    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
+    ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
     ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
     ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a>${o.test?'':o.wa?`<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${esc(o.wa)}?text=${encodeURIComponent(sendText(o))}">Send on WhatsApp</a>`:`<button class="btn dark" type="button" data-send="${esc(o.id)}">Send to buyer</button>`}</div>${o.wa&&!o.test?`<p class="note">Buyer's WhatsApp: +${esc(o.wa)}. WhatsApp opens with the message ready; you tap send.</p>`:''}${API&&!(o.hasAudio||o.imported)?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
@@ -1083,9 +1187,9 @@ function adList(){
     <div class="ckBtns"><button class="btn go" type="button" data-ok="${esc(o.id)}">✓ Paid</button><button class="btn ghost" type="button" data-no="${esc(o.id)}">✗ Not paid</button></div>
   </div>`)(waitQ[0]) : '';
   const rest = groups.filter(g => g[0]!=='checking');
-  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
+  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${esc(k)}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
     || '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
-  if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Cloudflare yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
+  if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">Song generation is unavailable. Payments will stay pending until a song maker is connected.</p>');
 }
 $('adList').addEventListener('click', async e => {
   const sb = e.target.closest('[data-send]');
@@ -1100,7 +1204,7 @@ $('adList').addEventListener('click', async e => {
     const btn = ok || no || re, done = press(btn, no ? 'Saving…' : 'Starting the song…');
     try {
       const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: no?'reject':re?'retry':'approve', id, engine})});
-      const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.', 1); done(); return; }
+      const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.', 1); done(); if([401,409].includes(r.status)) await adLoad(); return; }
       toast(d.status==='making' ? id+': making the song now with '+(engines.find(e=>e.id===engine)?.name||'the song maker')+'. Keep this page open.' : d.status==='ready' ? id+' is ready.' : d.status==='rejected' ? id+' marked as payment not found.' : id+': '+(d.error||d.status), d.status==='failed');
     } catch (err) { toast('Could not reach the server.', 1); done(); return; }
     adLoad(); return;
@@ -1255,13 +1359,17 @@ async function showPoster(song){
 /* ---------- song page / birthday card ---------- */
 function showSong(song, peek){
   const isB = song.occ==='Birthday', nb = isB ? nextBday(song.bday) : null;
-  const wait = nb ? daysTo(nb) : 0;
-  const locked = song.lock && nb && wait > 0 && !peek;
+  let wait = nb ? daysTo(nb) : 0;
+  // A surprise opens once. Do not lock it again the day after the birthday.
+  const launch=surpriseDate(song);
+  const locked = song.lock && launch && today0()<launch && !peek;
+  if(locked) wait=daysTo(launch);
+  const opened=launch && launch<today0();
   $('bdCard').classList.remove('hidden');
   const who = song.nick || song.name;
   $('bdHead').textContent = isB ? `Happy birthday, ${who}` : song.occ==='Farewell' ? `Farewell, ${who}` : song.occ==='Graduation' ? `Congrats, ${who}` : `For ${who}`;
   if (isB) {
-    $('bdSub').textContent = (song.age ? `Turning ${song.age}. ` : '') + (nb ? (wait===0 ? 'It\'s today!' : `${wait} day${wait>1?'s':''} to go.`) : 'From your friends, with love.');
+    $('bdSub').textContent = (song.age ? `Turning ${song.age}. ` : '') + (opened ? 'From your friends, with love.' : nb ? (wait===0 ? 'It\'s today!' : `${wait} day${wait>1?'s':''} to go.`) : 'From your friends, with love.');
     $('calM').textContent = nb ? MON[nb.getMonth()] : 'Birthday'; $('calD').textContent = nb ? nb.getDate() : '★';
   } else {
     $('bdSub').textContent = 'From your friends, with love.';
@@ -1279,7 +1387,7 @@ function showSong(song, peek){
   $('sTitle').textContent = song.title;
   $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${SPICE(song.spice||3)}${song.sound?` · ${song.sound}`:''}.`;
   renderLyrics($('sLyrics'), song.lyrics);
-  const ds = $('dlSong');
+  const ds = $('dlSong'); ds.classList.toggle('hidden',!song.audio);
   if (song.audio && /^\/api\/audio/.test(song.audio)) { ds.href = song.audio + (song.audio.includes('?')?'&':'?') + 'dl=1'; ds.download = `lozey-${song.id}.mp3`; ds.removeAttribute('aria-disabled'); }
   else if (song.audio) { ds.href = song.audio; ds.removeAttribute('aria-disabled'); }
   else { ds.href = '#'; ds.setAttribute('aria-disabled','true'); }
@@ -1326,13 +1434,15 @@ try { club.token = localStorage.getItem(CLUB_KEY); } catch (e) {}
 const clubHead = () => ({'content-type':'application/json', ...(club.token ? {'x-member': club.token} : {})});
 async function clubLoad(){
   if (!API) return;
-  try { const r = await fetch(API+'/members', {headers: clubHead()}); if (!r.ok) return; const d = await r.json();
+  const token=club.token;
+  try { const r = await fetch(API+'/members', {headers: clubHead(),cache:'no-store'}); if (!r.ok) return; const d = await r.json(); if(token!==club.token) return;
     club.rules = d.rules || club.rules; club.member = d.member; club.quote = d.quote; club.claims = d.claims || [];
     if (d.slang) slang = d.slang; club.songs = d.songs || [];
     if (club.token && !d.member) { club.token = null; try { localStorage.removeItem(CLUB_KEY); } catch (e) {} }
   } catch (e) {}
   showPay();
   if (location.hash==='#club') clubRender();
+  if (location.hash==='#orders') myList();
 }
 function showPay(){
   const q = club.quote || {price: club.rules.guest, free:false, member:false, credit:0};
@@ -1346,7 +1456,7 @@ function showPay(){
   const msg = q.free ? 'This is your free Dheytshen song. Just tap Send.' : q.member ? `Dheytshen price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Lozey Dheytshen members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
   $('payClub').innerHTML = msg; $('payClub').classList.toggle('hidden', !msg);
   $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
-  $('send').disabled = !shotData && payPrice > 0;
+  $('send').disabled = sending || (!shotData && payPrice > 0);
   $('toPay').textContent = payPrice > 0 ? `Sing it, Nu ${payPrice}` : 'Sing it, free';
   // Checkout: the order and its lyrics first; the bank QR only shows once they tap Pay.
   $('payNow').textContent = payPrice > 0 ? `Pay Nu ${payPrice}` : 'Get it sung, free';
@@ -1365,7 +1475,7 @@ function clubRender(){
   $('clubOut').classList.toggle('hidden', !!m); $('clubIn').classList.toggle('hidden', !m); $('compose').classList.toggle('hidden', !m);
   $('perks').innerHTML = perks().map(t=>`<li>${esc(t)}</li>`).join('');
   if (!API) { $('cHint').textContent = 'Lozey Dheytshen opens on the live site.'; return; }
-  if (!m) return;
+  if (!m) { $('cSongs').replaceChildren(); $('claimBox').classList.add('hidden');return; }
   $('cHi').textContent = `Hi ${m.name} 👋`;
   $('cStats').innerHTML = [['Credit','Nu '+m.credit],['Free songs',m.free],['Songs made',m.songs],['Your price','Nu '+(club.quote?.price ?? club.rules.member)]].filter(([label])=> (label!=='Credit' || m.credit>0) && (label!=='Free songs' || m.free>0)).map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   $('cPrice').textContent = club.quote?.price ?? club.rules.member;
@@ -1379,7 +1489,7 @@ function clubRender(){
   const lab = {pending:'sent, waiting for the team', ok:'done', no:'not accepted'};
   const btn = (k,id,label) => { const x = st(k,id); return x ? `<button class="btn ghost" type="button" disabled>${esc(label.split(' ·')[0])} · ${lab[x]}</button>` : `<button class="btn ${k==='post'?'ghost':'dark'}" type="button" data-claim="${k}" data-id="${esc(id)}">${esc(label)}</button>`; };
   $('cSongs').innerHTML = mine.length ? mine.map(o=>`<div class="card" style="margin-bottom:10px"><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)}</small>
-    <div class="btns" style="margin-top:8px">${btn('feedback',o.id,'Give feedback')}${btn('post',o.id,'Post to Dheytshen')}</div></div>`).join('')
+    <div class="btns" style="margin-top:8px"><a class="btn ghost" href="#peek-${esc(o.id)}">Listen</a>${btn('feedback',o.id,'Give feedback')}${btn('post',o.id,'Post to Dheytshen')}</div></div>`).join('')
     : '<p class="empty">Your songs show here once they are ready. Songs you made before joining show on the phone you made them on.</p>';
 }
 const TAGS = [['joke','😂 Joke'],['slang','🗣️ Slang idea'],['feedback','💬 Feedback'],['pic','📸 Picture'],['other','✨ Anything']];
@@ -1420,7 +1530,7 @@ $('cGo').addEventListener('click', async () => {
 $('cPin').addEventListener('keydown', e => { if (e.key==='Enter') $('cGo').click(); });
 $('cOut').addEventListener('click', async () => {
   try { await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify({action:'logout'})}); } catch (e) {}
-  club.token = null; club.member = null; club.quote = null; club.claims = []; try { localStorage.removeItem(CLUB_KEY); } catch (e) {}
+  club.token = null; club.member = null; club.quote = null; club.claims = []; club.songs=[]; try { localStorage.removeItem(CLUB_KEY); } catch (e) {}
   toast('Logged out of Dheytshen.'); clubLoad(); clubRender();
 });
 
@@ -1460,17 +1570,38 @@ $('claimGo').addEventListener('click', async () => {
 
 let liked = {}; try { liked = JSON.parse(localStorage.getItem('lozey.liked') || '{}'); } catch (e) {}
 let wallAud = null;
+function threadView(p){
+  const rows=p.comments||[];
+  const form=(parent='')=>`<form data-thread="${esc(p.id)}" data-parent="${esc(parent)}"><textarea name="comment" aria-label="${parent?'Reply':'Comment'}" placeholder="${parent?'Write a reply':'Add a comment'}" maxlength="280" required></textarea><small>Members only. The team reviews messages before they appear publicly.</small><button class="btn go" type="submit">Send for review</button><small role="status"></small></form>`;
+  const line=c=>`<p><b>${esc(c.by)}</b> · ${esc(ago(c.at))}<br>${esc(c.text)}</p>`;
+  return `<details class="thread"><summary>Comments (${rows.reduce((n,c)=>n+1+c.replies.length,0)})</summary>${rows.map(c=>line(c)+`<div class="reply">${c.replies.map(line).join('')}<details><summary>Reply</summary>${form(c.id)}</details></div>`).join('')}${form()}</details>`;
+}
+$('wallList').addEventListener('submit',async e=>{
+  const f=e.target; if(!f.dataset.thread) return;
+  e.preventDefault();
+  const field=f.elements.comment, status=f.querySelector('[role=status]'), btn=f.querySelector('button');
+  if(btn.disabled) return;
+  if(!club.token){status.textContent='Log in to Dheytshen above to join the conversation.';return;}
+  const done=press(btn,'Sending…');
+  try{
+    const r=await fetch(API+'/wall',{method:'POST',headers:clubHead(),body:JSON.stringify({action:'comment',id:f.dataset.thread,parent:f.dataset.parent,text:field.value})});
+    const d=await r.json();
+    status.textContent=r.ok?'Sent for team review.':d.error||'Could not send.';
+    if(r.ok) field.value='';
+  }catch{status.textContent='Could not send. Try again.';}
+  finally{done();}
+});
 async function wallLoad(){
   if (!API) { $('wallList').innerHTML = '<p class="empty">The group feed opens on the live site.</p>'; return; }
   $('wallList').innerHTML = '<p class="making">Loading…</p>';
-  try { const r = await fetch(API+'/wall'); const d = await r.json(); const ps = d.posts || [];
+  try { const r = await fetch(API+'/wall',{cache:'no-store'}); if(!r.ok) throw Error(); const d = await r.json(); const ps = d.posts || [];
     const TAGL = {joke:'😂 Joke', slang:'🗣️ Slang', feedback:'💬 Feedback', pic:'📸 Picture', other:'✨ Post'};
     $('wallList').innerHTML = ps.length ? ps.map(p=> p.type==='note' ? `<div class="ncard"><span class="tag">${TAGL[p.tag]||'Post'}</span>${p.pic?`<img src="${esc(p.pic)}" alt="Picture posted by ${esc(p.by||'a member')}" loading="lazy">`:''}${p.text?`<p>${esc(p.text)}</p>`:''}
-      <div class="wrow"><small class="note" style="flex:1">by ${esc(p.by||'a member')}</small><button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}" style="flex:0 0 auto">💚 <span>${p.likes}</span></button></div></div>` : `<div class="wcard">
+      <div class="wrow"><small class="note" style="flex:1">by ${esc(p.by||'a member')}</small><button class="btn ghost like${liked[p.id]?' on':''}" type="button" aria-label="Like this post" aria-pressed="${!!liked[p.id]}" data-like="${esc(p.id)}" style="flex:0 0 auto">💚 <span>${p.likes}</span></button></div>${threadView(p)}</div>` : `<div class="wcard">
       <div class="wface"><small>${esc(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS'})[p.occ]||'FOR YOU')}</small><b>${esc(p.nick)}</b><i>"${esc(p.title)}"</i>
         ${(p.stickers||[]).slice(0,8).map(t=>`<span class="s${isChip(t.k)?' chip':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r||0}deg">${esc(STK[t.k]||'')}</span>`).join('')}</div>
       ${p.caption?`<p class="wcap">${esc(p.caption)}</p>`:''}<small class="note" style="color:#bdbdb2">by ${esc(p.by||'a member')} · ${SPICE(p.spice||3)}</small>
-      <div class="wrow">${p.audio?`<button class="btn go" type="button" data-play="${esc(p.audio)}">▶ Play</button>`:''}<button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}">💚 <span>${p.likes}</span></button><a class="btn ghost" href="#song-${esc(p.orderId)}">Open</a></div></div>`).join('')
+      <div class="wrow">${p.audio?`<button class="btn go" type="button" data-play="${esc(p.audio)}">▶ Play</button>`:''}<button class="btn ghost like${liked[p.id]?' on':''}" type="button" aria-label="Like this post" aria-pressed="${!!liked[p.id]}" data-like="${esc(p.id)}">💚 <span>${p.likes}</span></button><a class="btn ghost" href="#song-${esc(p.orderId)}">Open</a></div>${threadView(p)}</div>`).join('')
       : '<p class="empty">Nothing here yet. Join and be the first to post.</p>'; }
   catch (e) { $('wallList').innerHTML = '<p class="empty">Could not load the group feed. Check your internet.</p>'; }
 }
@@ -1479,9 +1610,17 @@ $('wallList').addEventListener('click', async e => {
   if (pl) { if (wallAud && wallAud.src.endsWith(pl.dataset.play) && !wallAud.paused) { wallAud.pause(); pl.textContent = '▶ Play'; return; }
     wallAud?.pause(); $('wallList').querySelectorAll('[data-play]').forEach(b=>b.textContent='▶ Play');
     wallAud = new Audio(pl.dataset.play); pl.textContent = '❚❚ Playing'; wallAud.play().catch(()=>{ pl.textContent='▶ Play'; toast('This phone blocked the sound. Tap again.'); }); wallAud.onended = () => pl.textContent = '▶ Play'; return; }
-  if (lk) { const id = lk.dataset.like, undo = !!liked[id]; lk.classList.toggle('on', !undo); const n = lk.querySelector('span'); n.textContent = Math.max(0, +n.textContent + (undo?-1:1));
-    if (undo) delete liked[id]; else liked[id] = 1; try { localStorage.setItem('lozey.liked', JSON.stringify(liked)); } catch (e) {}
-    try { await fetch(API+'/wall', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({action:'like', id, undo})}); } catch (e) {} }
+  if(lk && !lk.disabled){
+    const id=lk.dataset.like, undo=!!liked[id]; lk.disabled=true;
+    try{
+      const r=await fetch(API+'/wall',{method:'POST',headers:clubHead(),body:JSON.stringify({action:'like',id,undo})});
+      const d=await r.json(); if(!r.ok) throw Error();
+      lk.querySelector('span').textContent=d.likes; lk.classList.toggle('on',!undo); lk.setAttribute('aria-pressed',String(!undo));
+      if(undo) delete liked[id]; else liked[id]=1;
+      try{localStorage.setItem('lozey.liked',JSON.stringify(liked));}catch{}
+    }catch{toast('Like was not saved. Please try again.',1);}
+    finally{lk.disabled=false;}
+  }
 });
 
 clubLoad();
@@ -1490,7 +1629,7 @@ clubLoad();
 let fromServer = null;
 function route(){
   stopBeat();
-  if (location.hash === '#demo-paid') { addDemoPaid(); return; }
+  if (!API && location.hash === '#demo-paid') { addDemoPaid(); return; }
   const h = location.hash.slice(1) || 'make';
   let song = /^(song|peek)-/.test(h) ? orders.find(o=>o.id===h.slice(5)) : null;
   if (/^(song|peek)-/.test(h) && API && fromServer?.id===h.slice(5)) song = fromServer;
