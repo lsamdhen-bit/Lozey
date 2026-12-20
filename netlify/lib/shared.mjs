@@ -42,13 +42,30 @@ export const publicView = o => ({
   created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
-// Admin password check. ADMIN_PASSWORD is set by Samdhen in Netlify's settings.
-export function adminOk(req) {
-  const want = env('ADMIN_PASSWORD');
-  if (!want) return 'unset';
+// Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own variable in Netlify,
+// named ADMIN_PASSWORD_<NAME> (for example ADMIN_PASSWORD_VISI), so approvals show who did them.
+function adminList() {
+  const all = { ...process.env, ...(globalThis.Netlify?.env?.toObject?.() || {}) };
+  const out = [];
+  if (all.ADMIN_PASSWORD) out.push(['Samdhen', all.ADMIN_PASSWORD]);
+  for (const [k, v] of Object.entries(all)) {
+    const m = /^ADMIN_PASSWORD_([A-Z0-9]+)$/.exec(k);
+    if (m && v) out.push([m[1][0] + m[1].slice(1).toLowerCase(), v]);
+  }
+  return out;
+}
+export function adminWho(req) {
+  const list = adminList();
+  if (!list.length) return 'unset';
   const got = req.headers.get('x-admin-pass') || '';
   const h = s => createHash('sha256').update(s).digest();
-  return timingSafeEqual(h(got), h(want)) ? 'ok' : 'bad';
+  let who = null;
+  for (const [name, pass] of list) if (timingSafeEqual(h(got), h(pass)) && !who) who = name;
+  return who;
+}
+export function adminOk(req) {
+  const w = adminWho(req);
+  return w === 'unset' ? 'unset' : w ? 'ok' : 'bad';
 }
 
 // ---------- song makers ----------

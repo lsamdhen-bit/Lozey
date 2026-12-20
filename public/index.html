@@ -327,7 +327,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
   <p>If we can't match your payment or can't make your song, we send your Nu 49 back to the account you paid from.</p>
   <h3>Your friend's info</h3>
   <p>We only use the names and jokes you type to write and sing this song. They're kept with your order so the song link works. We never post them anywhere. Keep jokes to habits and stories, nothing about looks, and nothing your friend would really be hurt by.</p>
-  <p style="margin-top:12px">Lozey · made in Thimphu by @randombhutanese</p>
+  <p style="margin-top:12px">Lozey · made in Thimphu by @randombhutanese · <a href="#admin">Team login</a></p>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 
@@ -601,7 +601,7 @@ async function adLoad(){
     const r = await fetch(API+'/admin', {headers: adHead()});
     if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
       $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
-    const d = await r.json(); srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
+    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     $('engCard').classList.toggle('hidden', !engines.length);
     const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
@@ -651,7 +651,7 @@ function adList(){
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   const l = all.filter(o=>o.status!=='draft');
   $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
-    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+PRICE}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}</small></div>
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+PRICE}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>

@@ -1,6 +1,6 @@
 // Samdhen only: list orders, approve (starts the song), reject, check, retry, and make a test song.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD, which he sets in Netlify's settings.
-import { orders, json, ID_RE, adminOk, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env } from '../lib/shared.mjs';
+import { orders, json, ID_RE, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env } from '../lib/shared.mjs';
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -22,6 +22,7 @@ Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 
 async function begin(req, o, engine) {
+  o.approvedBy = adminWho(req) || null;
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
   if (engine) o.costNu = ENGINES[engine].costNu;
@@ -53,7 +54,7 @@ export default async (req) => {
     const ready = enginesReady();
     const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
     const telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
-    return json({ telegram, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+    return json({ me: adminWho(req), telegram, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
@@ -81,7 +82,7 @@ export default async (req) => {
   if (!o) return json({ error: 'not found' }, 404);
 
   if (b.action === 'reject' && o.status === 'checking') {
-    o.status = 'rejected';
+    o.status = 'rejected'; o.rejectedBy = adminWho(req) || null;
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
     return json(await begin(req, o, engine));
   } else if (b.action === 'check') {
