@@ -54,7 +54,12 @@ function adminList() {
   const out = [];
   if (String(all.ADMIN_PASSWORD || '').trim()) out.push(['randombhutanese', String(all.ADMIN_PASSWORD).trim()]); // Samdhen's login
   for (const [k, v] of Object.entries(all)) {
-    const m = /^ADMIN_PASSWORD_([A-Za-z0-9]+)$/.exec(k);
+    const m = /^ADMIN_PASSWORD_([A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)$/.exec(k);
+    // Multi-part names need an explicit role so they cannot inherit finance by accident.
+    if (m && m[1].includes('_') && !String(env('LOZEY_ROLES')).split(',').some(pair=>{
+      const [user,role]=pair.toLowerCase().split(':').map(s=>s.trim());
+      return user===m[1].toLowerCase() && ['owner','strategy','finance','promos'].includes(role);
+    })) continue;
     if (m && String(v || '').trim()) out.push([m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), String(v).trim()]);
   }
   return out;
@@ -62,10 +67,16 @@ function adminList() {
 export function adminWho(req) {
   const list = adminList();
   if (!list.length) return 'unset';
-  const got = (req.headers.get('x-admin-pass') || '').trim();
+  let got = (req.headers.get('x-admin-pass') || '').trim();
+  if(req.headers.get('x-lozey-encoding')==='uri') {
+    try { got=decodeURIComponent(got).trim(); } catch { return null; }
+  }
   const h = s => createHash('sha256').update(s).digest();
   let who = null;
-  for (const [name, pass] of list) if (timingSafeEqual(h(got), h(pass)) && !who) who = name;
+  for (const [name, pass] of list) if (timingSafeEqual(h(got), h(pass))) {
+    if (who && who !== name) return null;
+    who = name;
+  }
   return who;
 }
 export function adminOk(req) {
@@ -193,9 +204,10 @@ export async function saveSong(o, mp3) {
 // them; here we only give up after 10 minutes. Returns the updated order.
 export async function checkSong(o) {
   if (o.status !== 'making') return o;
+  const original=JSON.stringify(o);
   o.checkedAt = Date.now();
   if (o.engine && o.engine !== 'fal') {
-    if (Date.now() - (o.approvedAt || 0) > 10 * 60 * 1000) { o.status = 'failed'; o.error = 'No song after 10 minutes. Try again.'; await orders().setJSON(o.id, o); }
+    if (Date.now() - (o.approvedAt || 0) > 10 * 60 * 1000) { o.status = 'failed'; o.error = 'No song after 10 minutes. Try again.'; if(!await orders().compareJSON(o.id,original,o)) return orders().get(o.id,{type:'json'}); }
     return o;
   }
   if (!o.falId) return o;

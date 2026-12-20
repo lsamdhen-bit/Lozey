@@ -23,10 +23,8 @@ const stateOf = d => d.built ? 'built' : d.no ? 'no' : APPROVERS.every(a => d.ye
 // The whole list, newest decisions merged in. Each item: key, src, from, text, stars, likes, prio, auto, yes, no, note, state.
 export async function collect() {
   const out = [];
-  const pb = (await promos().list()).blobs.filter(b => /^(feedback:|note:)/.test(b.key));
-  const ps = (await Promise.all(pb.map(b => promos().get(b.key, { type: 'json' })))).filter(p => p && (p.kind === 'feedback' || (p.kind === 'note' && p.tag === 'feedback')));
-  const ib = (await ideas().list()).blobs;
-  const is = Object.fromEntries((await Promise.all(ib.map(async b => [b.key, await ideas().get(b.key, { type: 'json' })]))).filter(x => x[1]));
+  const ps = (await promos().entriesJSON()).filter(([k])=>/^(feedback:|note:)/.test(k)).map(([,v])=>v).filter(p=>p.kind==='feedback'||(p.kind==='note'&&p.tag==='feedback'));
+  const is = Object.fromEntries(await ideas().entriesJSON());
   for (const p of ps) {
     const d = is[p.key] || {};
     const auto = autoPrio(p.text, p.stars, p.likes);
@@ -44,7 +42,7 @@ export async function collect() {
 export async function addIdea(from, text) {
   const key = 'team:' + randomBytes(5).toString('hex');
   const d = { from, text, at: Date.now(), auto: autoPrio(text, 0, 0), yes: {} };
-  await ideas().setJSON(key, d);
+  if(!await ideas().compareJSON(key,before,d)) return {error:'Another teammate updated this idea. Refresh and review it.',status:409};
   return key;
 }
 
@@ -52,7 +50,8 @@ export async function addIdea(from, text) {
 export async function decide(key, who, act, b = {}) {
   if (!/^(team:[0-9a-f]{10}|feedback:LZ[A-Z0-9]{4}|note:[0-9a-f]{10})$/.test(key || '')) return { error: 'bad key', status: 400 };
   if (!key.startsWith('team:') && !(await promos().get(key))) return { error: 'not found', status: 404 };
-  const d = (await ideas().get(key, { type: 'json' })) || { yes: {} };
+  const saved = await ideas().get(key,{type:'json'}), before = saved ? JSON.stringify(saved) : null;
+  const d = saved || {yes:{}};
   if (key.startsWith('team:') && !d.text) return { error: 'not found', status: 404 };
   d.yes = d.yes || {};
   const name = APPROVERS.find(a => a.toLowerCase() === String(who || '').toLowerCase());

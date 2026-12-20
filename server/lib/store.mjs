@@ -21,6 +21,19 @@ export function getStore(opts) {
     .bind(store, k, t, v, b, n, Date.now()).run();
   const dropParts = k => db().prepare('DELETE FROM kv WHERE s = ?1 AND k LIKE ?2').bind(parts, k + '#%').run();
   return {
+    async entriesJSON() {
+      await init();
+      const rows = await db().prepare("SELECT k,v FROM kv WHERE s=? AND t='j' AND v IS NOT NULL").bind(s).all();
+      return rows.results.map(({k,v}) => [k, JSON.parse(v)]);
+    },
+    async compareJSON(k, before, value) {
+      await init();
+      const now=Date.now(), v=JSON.stringify(value);
+      const result=before===null
+        ? await db().prepare("INSERT OR IGNORE INTO kv(s,k,t,v,at) VALUES(?,?,'j',?,?)").bind(s,k,v,now).run()
+        : await db().prepare("UPDATE kv SET v=?,at=? WHERE s=? AND k=? AND v=?").bind(v,now,s,k,before).run();
+      return result.meta.changes===1;
+    },
     async get(k, o = {}) {
       await init();
       const r = await db().prepare('SELECT t, v, b, n FROM kv WHERE s = ?1 AND k = ?2').bind(s, k).first();
