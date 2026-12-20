@@ -34,7 +34,7 @@ async function refundMember(o) {
   o.refunded = true;
   await members().setJSON(m.phone, m);
 }
-const STRIP = ({ shot, wa, lyrics, edit, local, backupLock, ...rest }) => rest;
+const STRIP = ({ shot, wa, lyrics, edit, submission, local, backupLock, ...rest }) => rest;
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -89,6 +89,13 @@ export default async (req) => {
   const me = adminWho(req), role = roleOf(me);
   if (req.method === 'GET') {
     const url = new URL(req.url);
+    if(url.searchParams.has('proof')){
+      if(!can(role,'orders')) return json({error:'Order access required'},403);
+      const id=url.searchParams.get('proof');
+      if(!ID_RE.test(id)) return json({error:'Invalid code'},400);
+      const shot=await shots().get(id);
+      return Response.json(shot?{shot}:{error:'No screenshot saved for this order'},{status:shot?200:404,headers:{'cache-control':'no-store'}});
+    }
     const scopes=['lozey-members','lozey-promos','lozey-settings'];
     if(can(role,'money') || can(role,'orders')) scopes.push('lozey-orders');
     if(can(role,'feedback')) scopes.push('lozey-ideas');
@@ -102,7 +109,7 @@ export default async (req) => {
     const out = { revision, me, role, areas: areasFor(role), rules: teamRules, slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
     if (can(role,'orders')) {
       const first=list.filter(o=>!o.test && o.status==='checking').sort((a,b)=>(a.paidAt||a.created)-(b.paidAt||b.created))[0];
-      out.orders=list.map(({edit,local,backupLock,...o})=>o);
+      out.orders=list.map(({edit,submission,local,backupLock,...o})=>o);
       if(first) out.orders.find(o=>o.id===first.id).shot=await shots().get(first.id);
     }
     else if (can(role, 'money')) out.orders = list.map(STRIP);
@@ -124,7 +131,7 @@ export default async (req) => {
     out.club.pending = ps.filter(p => p.status === 'pending').length;
     out.club.onWall = ps.filter(p => (p.kind === 'post' || p.kind === 'note') && p.status === 'ok').length;
     if (can(role, 'promos')) {
-      out.promos = await Promise.all(ps.slice(0, 120).map(async p => ({ ...p, shot: p.status === 'pending' ? p.shot : undefined,
+      out.promos = await Promise.all(ps.filter(p=>p.status==="pending").concat(ps.filter(p=>p.status!=="pending").slice(0,60)).map(async p => ({ ...p, shot: p.status === 'pending' ? p.shot : undefined,
         pic: p.kind === 'note' && p.hasPic ? (p.status === 'pending' ? await pics().get(p.id) : `/api/wall?pic=${p.id}`) : undefined })));
       out.memberList = ms.sort((a, b) => b.joined - a.joined).slice(0, 200).map(m => ({ name: m.name, credit: m.credit, paid: m.paid, free: m.free, songs: m.songs, joined: m.joined }));
     }
@@ -192,6 +199,7 @@ export default async (req) => {
   }
 
   const engine = localMode() ? "local" : b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
+  if(!engine && ['approve','retry','test'].includes(b.action)) return json({error:'Song generation is unavailable. Keep the payment pending until a song maker is connected.'},503);
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
 
   if (b.action === 'import-old') {

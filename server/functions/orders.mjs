@@ -44,9 +44,17 @@ export default async (req) => {
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
-  const id = str(b.id, 6);
+  const id = str(b.id, 7);
+  const submission = /^[a-f0-9-]{36}$/.test(b.submission||'') ? b.submission : null;
+  async function existing(){
+    const old=await orders().get(id,{type:'json'});
+    if(old && submission && old.submission===submission) return json({...publicView(old),edit:old.edit});
+    return json({error:old?'Order code already in use. Do not pay again. Contact the team.':'Account changed. Refresh and check your price.'},409);
+  }
+  if(!ID_RE.test(id)) return json({error:'bad id'},400);
+  if(await orders().get(id)) return existing();
   const o = {
-    id,
+    id, submission,
     name: str(b.name, 40), nick: str(b.nick, 40), title: str(b.title, 80), lyrics: str(b.lyrics, 3500),
     occ: OCCS.includes(b.occ) ? b.occ : 'Just because', style: STYLES.includes(b.style) ? b.style : STYLES[0],
     lang: ['en', 'mix', 'dz'].includes(b.lang) ? b.lang : 'mix',
@@ -64,11 +72,19 @@ export default async (req) => {
   if (blocked(`${o.name} ${o.nick} ${o.title} ${o.lyrics}`)) return json({ error: 'too mean' }, 422);
   if (b.price !== undefined && Number(b.price) !== q.price) return json({ error: 'price changed', quote: q }, 412);
   if ((q.price > 0 || shot) && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(shot) || shot.length > 700000)) return json({ error: 'screenshot missing or too big' }, 400);
-  if (await orders().get(id)) return json({ error: 'code taken' }, 409);
-
-  if (shot) await shots().set(id, shot);
-  await orders().setJSON(id, o);
-  if (m && (q.credit || q.free)) { m.credit -= q.credit; if (q.free) m.free -= 1; await members().setJSON(m.phone, m); }
+  // Only the winning insert may attach proof or debit a reward. Batch rolls back on errors.
+  const db=globalThis.__LOZEY_DB, debit=m && (q.credit || q.free);
+  const cond=debit ? " WHERE EXISTS (SELECT 1 FROM kv WHERE s='lozey-members' AND k=? AND v=?)" : "";
+  const batch=[db.prepare("INSERT OR IGNORE INTO kv(s,k,t,v,at) SELECT 'lozey-orders',?,'j',?,?"+cond)
+    .bind(id,JSON.stringify(o),o.created,...(debit?[m.phone,JSON.stringify(m)]:[]))];
+  const winner=" WHERE EXISTS (SELECT 1 FROM kv WHERE s='lozey-orders' AND k=? AND json_extract(v,'$.edit')=?)";
+  if(shot) batch.push(db.prepare("INSERT OR REPLACE INTO kv(s,k,t,v,at) SELECT 'lozey-shots',?,'j',?,?"+winner).bind(id,shot,o.created,id,o.edit));
+  if(debit){
+    m.credit-=q.credit; if(q.free) m.free-=1;
+    batch.push(db.prepare("UPDATE kv SET v=?,at=? WHERE s='lozey-members' AND k=? AND "+winner.slice(7)).bind(JSON.stringify(m),o.created,m.phone,id,o.edit));
+  }
+  const [insert]=await db.batch(batch);
+  if(!insert.meta.changes) return existing();
   const admin = `${url.origin}/#admin`;
   try {
     await ensureTgWebhook(url.origin).catch(() => {});

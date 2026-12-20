@@ -12,7 +12,7 @@ async function ownOrder(m, id, edit) {
   const o = await orders().get(id, { type: 'json' });
   if (!o || o.test) return null;
   if (o.memberId === m.phone) return o;
-  if (!o.memberId && typeof edit === 'string' && edit.length >= 20 && edit === o.edit) { o.memberId = m.phone; await orders().setJSON(o.id, o); return o; }
+  if (!o.memberId && typeof edit === 'string' && edit.length >= 20 && edit === o.edit) { const before=JSON.stringify(o); o.memberId=m.phone; return await orders().compareJSON(o.id,before,o)?o:null; }
   return null;
 }
 
@@ -22,11 +22,9 @@ export default async (req) => {
     const m = await memberFrom(req);
     const mine = [], songs = [];
     if (m) {
-      const { blobs } = await promos().list();
-      for (const b of blobs) { const p = await promos().get(b.key, { type: 'json' }); if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, tag: p.tag, text: p.kind === 'note' ? p.text : undefined, status: p.status, at: p.at }); }
+      for (const [,p] of await promos().entriesJSON()) { if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, tag: p.tag, text: p.kind === 'note' ? p.text : undefined, status: p.status, at: p.at }); }
       // Songs this member ordered while logged in, so they show on any phone.
-      const ob = (await orders().list()).blobs;
-      for (const b of ob) { const o = await orders().get(b.key, { type: 'json' }); if (o?.memberId === m.phone && !o.test) songs.push({ id: o.id, title: o.title, name: o.name, status: o.status, at: o.paidAt || o.created }); }
+      for (const [,o] of await orders().entriesJSON()) { if (o?.memberId === m.phone && !o.test) songs.push({ id: o.id, title: o.title, name: o.name, status: o.status, at: o.paidAt || o.created }); }
       songs.sort((a, b) => b.at - a.at);
     }
     const slang = await settings().get('slang', { type: 'json' }).catch(() => null);
@@ -40,6 +38,7 @@ export default async (req) => {
     if (!phone) return json({ error: 'Type your phone number, like 17 12 34 56.' }, 400);
     if (!PIN_RE.test(pin)) return json({ error: 'Your PIN is 4 to 6 numbers.' }, 400);
     let m = await members().get(phone, { type: 'json' });
+    const prior=m?JSON.stringify(m):null;
     if (b.action === 'join') {
       const name = str(b.name, 30);
       if (!name) return json({ error: 'Type your name.' }, 400);
@@ -51,13 +50,13 @@ export default async (req) => {
       if (m.lockUntil > Date.now()) return json({ error: 'Too many wrong PINs. Try again in 15 minutes.' }, 429);
       if (!pinOk(m, pin)) {
         m.fails = (m.fails || 0) + 1; if (m.fails >= 5) { m.fails = 0; m.lockUntil = Date.now() + 15 * 60 * 1000; }
-        await members().setJSON(phone, m);
+        if(!await members().compareJSON(phone,prior,m)) return json({error:'Account changed. Please try again.'},409);
         return json({ error: 'Wrong PIN.' }, 401);
       }
       m.fails = 0;
     }
     const token = newToken(m);
-    await members().setJSON(phone, m);
+    if(!await members().compareJSON(phone,prior,m)) return json({error:'Account changed. Please try again.'},409);
     if (b.action === 'join') { try { await alertTeam(`New Lozey Dheytshen member: ${m.name}.`); } catch {} }
     return json({ token, member: memberView(m, r), quote: quote(m, r) }, b.action === 'join' ? 201 : 200);
   }
@@ -66,8 +65,9 @@ export default async (req) => {
   if (!m) return json({ error: 'Log in to Lozey Dheytshen first.' }, 401);
 
   if (b.action === 'logout') {
+    const before=JSON.stringify(m);
     m.tokens = (m.tokens || []).filter(t => t !== req.headers.get('x-member'));
-    await members().setJSON(m.phone, m);
+    if(!await members().compareJSON(m.phone,before,m)) return json({error:'Account changed. Please log out again.'},409);
     return json({ ok: true });
   }
 
@@ -78,9 +78,7 @@ export default async (req) => {
     if (pic && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pic) || pic.length > 700000)) return json({ error: 'That picture is too big or not a picture.' }, 400);
     if (!text && !pic) return json({ error: 'Write something or add a picture.' }, 400);
     if (text && blocked(text)) return json({ error: 'Keep it kind, please.' }, 422);
-    const { blobs } = await promos().list({ prefix: 'note:' });
-    let waiting = 0;
-    for (const x of blobs) { const p = await promos().get(x.key, { type: 'json' }); if (p?.phone === m.phone && p.status === 'pending') waiting++; }
+    const waiting=(await promos().entriesJSON()).filter(([,p])=>p.kind==='note' && p.phone===m.phone && p.status==='pending').length;
     if (waiting >= 10) return json({ error: 'You have 10 posts waiting for the team. Try again once they check them.' }, 429);
     const id = randomBytes(5).toString('hex'), key = `note:${id}`;
     if (pic) await pics().set(id, pic);
@@ -110,7 +108,7 @@ export default async (req) => {
       if (blocked(p.caption)) return json({ error: 'Keep the caption kind, please.' }, 422);
       p.likes = 0; p.id = randomBytes(5).toString('hex');
     }
-    await promos().setJSON(key, p);
+    if(!await promos().compareJSON(key,null,p)) return json({error:'Already submitted.'},409);
     const what = { share: `a share screenshot (Nu ${r.share} credit)`, feedback: `feedback, ${p.stars} stars`, post: 'a song for the Wall' }[b.action];
     try { await alertTeam(`${m.name} sent ${what} for ${o.id}. Check it in Admin > Promos.`); } catch {}
     return json({ ok: true, status: 'pending' }, 201);
