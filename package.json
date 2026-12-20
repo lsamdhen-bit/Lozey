@@ -1,5 +1,8 @@
 {
   "name": "lozey",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
 }

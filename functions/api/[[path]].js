@@ -1,4 +1,4 @@
-// Cloudflare Pages: every /api/... request lands here and goes to the matching handler in server/functions.
+// Cloudflare (Worker in src/worker.js, or Pages): every /api/... request lands here and goes to the matching handler in server/functions.
 // Needs, in the Cloudflare project: a D1 database bound as DB, the nodejs_compat flag, and the secrets
 // (ADMIN_PASSWORD and the ADMIN_PASSWORD_<NAME> ones, GEMINI_API_KEY, DEEPINFRA_API_KEY, TELEGRAM_BOT_TOKEN).
 import admin from '../../server/functions/admin.mjs';
@@ -27,12 +27,21 @@ async function mondayDigest() {
   await digest();
 }
 
-export async function onRequest(ctx) {
+function setup(cfEnv, waitUntil) {
   const env = {};
-  for (const [k, v] of Object.entries(ctx.env || {})) if (typeof v === 'string') env[k] = v;
+  for (const [k, v] of Object.entries(cfEnv || {})) if (typeof v === 'string') env[k] = v;
   globalThis.__LOZEY_ENV = env;
-  globalThis.__LOZEY_DB = ctx.env.DB;
-  globalThis.__waitUntil = p => ctx.waitUntil(p);
+  globalThis.__LOZEY_DB = cfEnv?.DB;
+  globalThis.__waitUntil = waitUntil;
+}
+// For the Worker's Monday timer.
+export async function mondayDigestNow(cfEnv) {
+  setup(cfEnv, null);
+  await mondayDigest().catch(e => console.log('digest', String(e).slice(0, 120)));
+}
+
+export async function onRequest(ctx) {
+  setup(ctx.env, p => ctx.waitUntil(p));
   const name = (ctx.params.path || [])[0];
   const h = routes[name];
   if (!h) return Response.json({ error: 'not found' }, { status: 404 });
