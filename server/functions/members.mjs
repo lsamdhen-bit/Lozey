@@ -90,6 +90,7 @@ export default async (req) => {
   }
 
   if (b.action === 'share' || b.action === 'feedback' || b.action === 'post') {
+    if (b.action === 'share' && !r.share) return json({ error: 'Share rewards are paused. You can still share your song link.' }, 409);
     const o = await ownOrder(m, b.id, b.edit);
     if (!o) return json({ error: 'That song is not yours, or it is from before you joined and not on this phone.' }, 403);
     if (o.status !== 'ready') return json({ error: 'Wait until the song is ready.' }, 409);
@@ -110,7 +111,7 @@ export default async (req) => {
       p.likes = 0; p.id = randomBytes(5).toString('hex');
     }
     await promos().setJSON(key, p);
-    const what = { share: `a share screenshot (Nu ${r.share} credit)`, feedback: `feedback, ${p.stars} stars (Nu ${r.feedback} off)`, post: 'a song for the Wall' }[b.action];
+    const what = { share: `a share screenshot (Nu ${r.share} credit)`, feedback: `feedback, ${p.stars} stars`, post: 'a song for the Wall' }[b.action];
     try { await alertTeam(`${m.name} sent ${what} for ${o.id}. Check it in Admin > Promos.`); } catch {}
     return json({ ok: true, status: 'pending' }, 201);
   }

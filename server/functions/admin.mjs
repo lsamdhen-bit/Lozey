@@ -141,7 +141,7 @@ export default async (req) => {
 
   if (b.action === 'rules') {
     const r = await setRules(b);
-    try { await alertTeam(`${me} changed Lozey prices and rewards: guest Nu ${r.guest}, member Nu ${r.member}, a free song every ${r.freeEvery || 'never'}, share Nu ${r.share}, feedback Nu ${r.feedback}.`); } catch {}
+    try { await alertTeam(`${me} changed Lozey prices and rewards: guest Nu ${r.guest}, member Nu ${r.member}, promotional rewards paused`); } catch {}
     return json({ rules: r });
   }
 
@@ -153,7 +153,7 @@ export default async (req) => {
     const r = await rules();
     if (b.action === 'promo-ok') {
       p.status = 'ok'; p.okAt = Date.now(); p.by = me;
-      if (p.kind === 'share' || p.kind === 'feedback') {
+      if ((p.kind === 'share' && r.share) || (p.kind === 'feedback' && r.feedback)) {
         const m = await members().get(p.phone, { type: 'json' });
         if (!m) return json({ error: 'member not found' }, 404);
         p.nu = p.kind === 'share' ? r.share : r.feedback;
