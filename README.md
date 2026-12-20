@@ -2,8 +2,8 @@
 PRank app to create songs
 
 
-Mobile web app: a buyer writes a roast brief, gets free lyrics, pays Nu 49 to Samdhen's mBoB QR and
-uploads the screenshot. Samdhen checks it in the Admin tab and approves; a song maker sings it and the
+Mobile web app: a buyer writes a roast brief, gets free lyrics, pays Nu 49 by bank QR and
+uploads the screenshot. The team checks it in the Admin tab and approves; a song maker sings it and the
 buyer gets a link to share.
 
 ## Song makers (pick one in Admin; each needs its own key)
@@ -28,7 +28,7 @@ Optional SONG_MAKER=lyria|acestep|fal sets the default. Lyria and ACE-Step run i
 - `netlify/lib/shared.mjs` style prompts for each music style, the "too mean" word list, fal calls.
 - `mbob-qr.png`: your mBoB QR (account number masked). The live page shows it instead of the sample.
 
-## Settings Samdhen adds himself in Netlify (Site configuration > Environment variables, scope: Functions)
+## Settings the owner adds in Netlify (Site configuration > Environment variables, scope: Functions)
 - `ADMIN_PASSWORD` a long password only you know. Without it Admin stays locked.
 - At least one song maker key: `GEMINI_API_KEY`, `DEEPINFRA_API_KEY` or `FAL_KEY`. Without any, approving marks an order ready with only the demo beat.
 - `ANTHROPIC_API_KEY` optional, for better lyrics.
@@ -51,7 +51,7 @@ Each teammate gets their own password as a Netlify environment variable named `A
 
 Each teammate logs in with their own `ADMIN_PASSWORD_<NAME>` and sees only the Admin tabs for their role:
 
-- **Samdhen** (`ADMIN_PASSWORD`): everything.
+- **Owner** (`ADMIN_PASSWORD`): everything.
 - **Visi** (strategy): Overview (sales, club numbers, money, song credits) and Settings (prices and rewards).
 - **Sus, Phuntsho** (finance): Overview and Orders (check payments, approve, reject, CSV).
 - **Deku, Yeshi** (promos): Overview and Promos (share and feedback rewards, Wall posts, members).

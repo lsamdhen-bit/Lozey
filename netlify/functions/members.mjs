@@ -1,5 +1,5 @@
 // Lozey Club: join, log in, see credit and rewards, claim share and feedback rewards, post to the Wall.
-import { orders, json, ID_RE, alertTeam, blocked } from '../lib/shared.mjs';
+import { orders, json, ID_RE, alertTeam, blocked, settings } from '../lib/shared.mjs';
 import { members, promos, rules, phoneKey, newMember, pinOk, newToken, memberFrom, memberView, quote } from '../lib/club.mjs';
 import { randomBytes } from 'node:crypto';
 
@@ -25,7 +25,8 @@ export default async (req) => {
       const { blobs } = await promos().list();
       for (const b of blobs) { const p = await promos().get(b.key, { type: 'json' }); if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, status: p.status, at: p.at }); }
     }
-    return json({ rules: r, member: m ? memberView(m, r) : null, quote: quote(m, r), claims: mine });
+    const slang = await settings().get('slang', { type: 'json' }).catch(() => null);
+    return json({ rules: r, member: m ? memberView(m, r) : null, quote: quote(m, r), claims: mine, slang: slang?.text || null });
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
   let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }

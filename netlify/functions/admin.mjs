@@ -1,7 +1,7 @@
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
-import { orders, json, ID_RE, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { orders, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 import { members, promos, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
 
 // Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
@@ -73,7 +73,7 @@ export default async (req) => {
     const { blobs } = await orders().list();
     const list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean);
     list.sort((a, b) => (b.paidAt || b.created) - (a.paidAt || a.created));
-    const out = { me, role, areas: areasFor(role), rules: await rules() };
+    const out = { me, role, areas: areasFor(role), rules: await rules(), slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
     if (can(role, 'orders')) out.orders = await Promise.all(list.map(async o => o.status === 'checking' ? { ...o, shot: await shots().get(o.id) } : o));
     else if (can(role, 'money')) out.orders = list.map(STRIP);
     if (can(role, 'credits')) out.credits = await creditState(list).catch(() => []);
@@ -102,8 +102,17 @@ export default async (req) => {
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
-  const need = { telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos' }[b.action] || 'orders';
+  const need = { telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
   if (!can(role, need)) return json({ error: `Your login (${role}) can't do that. Ask Samdhen.` }, 403);
+
+  if (b.action === 'slang') {
+    // The slang list the lyric writer uses: one "word = meaning" per line. Empty text goes back to the starter list.
+    const text = typeof b.text === 'string' ? b.text.split('\n').map(l => l.trim()).filter(l => l && l.length <= 80).slice(0, 80).join('\n') : '';
+    if (text && blocked(text)) return json({ error: 'One of those words is on the too-mean list. Take it out and save again.' }, 422);
+    const v = text ? { text, by: me, at: Date.now() } : null;
+    if (v) await settings().setJSON('slang', v); else await settings().delete?.('slang');
+    return json({ slang: v });
+  }
 
   if (b.action === 'rules') {
     const r = await setRules(b);
