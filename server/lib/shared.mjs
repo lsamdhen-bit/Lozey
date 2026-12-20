@@ -54,8 +54,8 @@ function adminList() {
   const out = [];
   if (all.ADMIN_PASSWORD) out.push(['randombhutanese', all.ADMIN_PASSWORD]); // Samdhen's login
   for (const [k, v] of Object.entries(all)) {
-    const m = /^ADMIN_PASSWORD_([A-Z0-9]+)$/.exec(k);
-    if (m && v) out.push([m[1][0] + m[1].slice(1).toLowerCase(), v]);
+    const m = /^ADMIN_PASSWORD_([A-Za-z0-9]+)$/.exec(k);
+    if (m && v) out.push([m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), v]);
   }
   return out;
 }
