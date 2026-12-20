@@ -29,7 +29,7 @@ export async function setRules(b) {
 const ROLES0 = { Visi: 'strategy', Sus: 'finance', Susmita: 'finance', Phuntsho: 'finance', Deku: 'promos', Yeshi: 'promos' };
 export function roleOf(name) {
   if (!name) return null;
-  if (name === 'Samdhen') return 'owner';
+  if (name === 'randombhutanese' || name === 'Samdhen') return 'owner'; // Samdhen's own login shows as randombhutanese
   const extra = Object.fromEntries(String(env('LOZEY_ROLES')).split(',').map(x => x.split(':').map(s => s.trim())).filter(x => x[0] && x[1]));
   const key = Object.keys(extra).find(k => k.toLowerCase() === name.toLowerCase());
   const r = key ? extra[key].toLowerCase() : ROLES0[name];

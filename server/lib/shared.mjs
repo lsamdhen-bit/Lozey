@@ -52,7 +52,7 @@ export const publicView = o => ({ // never includes wa (the buyer's number) or e
 function adminList() {
   const all = { ...(globalThis.process?.env || {}), ...(globalThis.__LOZEY_ENV || {}) };
   const out = [];
-  if (all.ADMIN_PASSWORD) out.push(['Samdhen', all.ADMIN_PASSWORD]);
+  if (all.ADMIN_PASSWORD) out.push(['randombhutanese', all.ADMIN_PASSWORD]); // Samdhen's login
   for (const [k, v] of Object.entries(all)) {
     const m = /^ADMIN_PASSWORD_([A-Z0-9]+)$/.exec(k);
     if (m && v) out.push([m[1][0] + m[1].slice(1).toLowerCase(), v]);

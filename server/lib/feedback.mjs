@@ -8,7 +8,8 @@ import { randomBytes } from 'node:crypto';
 import { promos } from './club.mjs';
 
 export const ideas = () => getStore({ name: 'lozey-ideas', consistency: 'strong' });
-export const APPROVERS = ['Samdhen', 'Visi'];
+export const OWNER = 'randombhutanese';
+export const APPROVERS = [OWNER, 'Visi'];
 export const PRIO = { 1: 'Fix now', 2: 'Soon', 3: 'Later' };
 const BROKEN = /\b(not work|doesn'?t work|didn'?t (get|work|come)|can'?t|cannot|broken|bug|error|crash|stuck|wrong|never (got|came)|no song|paid but|refund|slow|lost|missing|fail)/i;
 
