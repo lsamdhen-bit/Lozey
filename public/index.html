@@ -51,7 +51,7 @@ main{max-width:720px;margin:auto;padding:20px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 label small{font-weight:400;color:var(--mute)}
-input[type=text],textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:not([type]),input[type=text],input[type=tel],input[type=password],input[type=number],textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:96px;resize:vertical}
 input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
