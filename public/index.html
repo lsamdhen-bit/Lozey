@@ -38,6 +38,8 @@ header{background:var(--maroon);color:var(--onM)}
 .logo{font:800 20px Unbounded,system-ui,sans-serif;letter-spacing:-.02em;color:var(--onM);text-decoration:none;display:inline-flex;align-items:center;gap:8px}.logo img{border-radius:50%;display:block}
 .byrb{display:flex;align-items:center;gap:10px;margin-top:14px}.byrb img{width:44px;height:44px;border-radius:50%}
 .logo b{color:var(--saffron)}
+.logo .lw{display:flex;flex-direction:column;line-height:1}.logo .by{font:600 10px Inter,system-ui,sans-serif;letter-spacing:.02em;opacity:.75;margin-top:3px}
+@media(max-width:420px){nav a{padding:8px 7px;font-size:13px}.logo{font-size:18px}}
 nav{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:var(--onM);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:999px}
 nav a.on{background:#ffffff22}
@@ -204,8 +206,8 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
 </head>
 <body>
 <header><div class="bar">
-  <a class="logo" href="#make"><img src="rb.svg" alt="" width="30" height="30"><span>Lo<b>zey</b></span></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
+  <a class="logo" href="#make"><img src="rb.svg" alt="" width="34" height="34"><span class="lw"><span>Lo<b>zey</b></span><small class="by">by randombhutanese</small></span></a>
+  <nav><a href="#make" id="n-make">Make</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">Orders</a><a href="#admin" id="n-admin">Team</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
@@ -863,7 +865,7 @@ $('rGo').addEventListener('click', async () => {
   done();
 });
 const ENG_NAME = {lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'}, ENG_WHERE = {lyria:'Google AI Studio',acestep:'DeepInfra',fal:'fal'};
-try { adPass = sessionStorage.getItem('lozey.admin'); if (localStorage.getItem('lozey.isAdmin')) $('n-admin').classList.remove('hidden'); } catch (e) {}
+try { adPass = sessionStorage.getItem('lozey.admin'); } catch (e) {}
 const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
 async function adLoad(){
   if (!API) return;
@@ -914,7 +916,7 @@ $('testSong').addEventListener('click', async () => {
   done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard','slangCard','ideaCard','fbBox'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard','slangCard','ideaCard','fbBox'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 const songLink = id => location.href.split('#')[0] + '#song-' + id;
