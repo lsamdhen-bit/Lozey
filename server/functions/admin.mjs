@@ -182,7 +182,7 @@ export default async (req) => {
       const o = await r.json().catch(() => null); if (!o || o.id !== id) { missing.push(id); continue; }
       if (o.audio) {
         const a = await fetch(`${OLD}/api/audio?id=${id}`).catch(() => null);
-        if (a && a.ok) await songs().set(id, await a.arrayBuffer());
+        if (a && a.ok) { await songs().set(id, await a.arrayBuffer()); o.hasAudio = true; }
       }
       delete o.audio;
       await orders().setJSON(id, { ...o, imported: 'old site', approvedBy: o.status === 'ready' ? 'Old site' : undefined, counted: true });
