@@ -7,22 +7,22 @@
 <meta name="description" content="Make a cheeky roast song for a friend's birthday, farewell or just because, in English and Bhutanese slang. Lyrics free, songs from Nu 39 by bank QR.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lozey">
-<meta property="og:url" content="https://lozey.netlify.app/">
+<meta property="og:url" content="https://lozey.urna.works/">
 <meta property="og:title" content="Lozey · AI roast songs for your friends">
 <meta property="og:description" content="Pick the chilli level, add your inside jokes and get a funny song sung by AI. Lyrics free, songs from Nu 39.">
-<meta property="og:image" content="https://lozey.netlify.app/og.png">
+<meta property="og:image" content="https://lozey.samdhen.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Lozey: AI roast songs for your friends. Make a song.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://lozey.netlify.app/og.png">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="twitter:image" content="https://lozey.samdhen.workers.dev/og.png">
+<meta name="theme-color" content="#151515">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="claude:search" content="A mobile web app prototype for ordering a short, funny AI birthday song that playfully roasts a friend. You type the friend's name and inside jokes, preview the lyrics, pay a fixed price by bank QR and upload a payment screenshot, and an admin view approves orders and shares a song link. Black and acid lime look with a cassette tape illustration.">
 <meta name="theme-color" content="#111111"><!-- build 2026-12-19b -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8ec,#170709);--ink:light-dark(#22080c,#fbeee0);--mute:light-dark(#6e4b50,#c9a9a3);
@@ -30,15 +30,15 @@
 --line:light-dark(#ecdcc6,#3b201d);--ok:light-dark(#1f7a3a,#6fd28f);--bad:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque","Bricolage Grotesque",system-ui,sans-serif;line-height:1.08;margin:0}
 a{color:inherit}
 header{background:var(--maroon);color:var(--onM)}
 .bar{max-width:720px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.logo{font:800 20px Unbounded,system-ui,sans-serif;letter-spacing:-.02em;color:var(--onM);text-decoration:none;display:inline-flex;align-items:center;gap:8px}.logo img{border-radius:50%;display:block}
+.logo{font:800 20px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;color:var(--onM);text-decoration:none;display:inline-flex;align-items:center;gap:8px}.logo img{border-radius:50%;display:block}
 .byrb{display:flex;align-items:center;gap:10px;margin-top:14px}.byrb img{width:44px;height:44px;border-radius:50%}
 .logo b{color:var(--saffron)}
-.logo .lw{display:flex;flex-direction:column;line-height:1}.logo .by{font:600 10px Inter,system-ui,sans-serif;letter-spacing:.02em;opacity:.75;margin-top:3px}
+.logo .lw{display:flex;flex-direction:column;line-height:1}.logo .by{font:600 10px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.02em;opacity:.75;margin-top:3px}
 @media(max-width:420px){nav a{padding:8px 7px;font-size:13px}.logo{font-size:18px}}
 nav{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:var(--onM);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:999px}
@@ -53,17 +53,17 @@ main{max-width:720px;margin:auto;padding:20px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 label small{font-weight:400;color:var(--mute)}
-input:not([type]),input[type=text],input[type=tel],input[type=password],input[type=number],textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:not([type]),input[type=text],input[type=tel],input[type=password],input[type=number],textarea,select{width:100%;font:16px "Bricolage Grotesque",system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:96px;resize:vertical}
 input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:var(--onM)}
 input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;border:0;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;border:0;font:600 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .go{background:var(--saffron);color:var(--onS);width:100%;margin-top:18px}
 .go:disabled{opacity:.6;cursor:wait}
 .ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
@@ -80,36 +80,36 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 .ckNone{text-align:center;padding:30px 0;color:var(--muted,#777)}
 .ckFind{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 8px;align-items:baseline;font-size:15px}.ckFind b{font-size:22px}
 .ckBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ckBtns .btn{min-height:60px;font-size:19px}
-.ogroup{margin:0 0 12px}.ogroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font:700 17px Inter,system-ui,sans-serif;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ogroup{margin:0 0 12px}.ogroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font:700 17px "Bricolage Grotesque",system-ui,sans-serif;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .ogroup>summary::-webkit-details-marker{display:none}.ogroup>summary::after{content:'▾';margin-left:auto}.ogroup:not([open])>summary::after{content:'▸'}
 .ogroup .cnt{background:#111;color:#c6ff00;border-radius:99px;padding:1px 9px;font-size:13px}.ogroup[open]>.card{margin-top:10px}
 .dlrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dlrow .btn{text-align:center;text-decoration:none}
 .dlrow .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .poster{display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:18px}
-.lyrics .tag{display:block;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px}
+.lyrics .tag{display:block;font:600 12px "Bricolage Grotesque",system-ui,sans-serif;color:var(--mute);margin-top:10px}
 .lyrics .ln{display:block;border-radius:6px;padding:0 4px;transition:background .2s}
 .lyrics .ln.now{background:var(--saffron);color:var(--onS)}
 .pay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:520px){.pay{grid-template-columns:1fr}.qr{max-width:220px;margin:auto}}
 .qr{background:#fff;border-radius:14px;padding:10px;border:1px solid var(--line);position:relative}
 .jcard{background:#111;color:#f2f2ec;border-radius:20px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:rotate(-1.2deg)}
-.jtop{display:flex;justify-content:space-between;align-items:center;background:#c6ff00;color:#111;border-radius:10px;padding:7px 12px;font:800 12px Unbounded,system-ui,sans-serif;letter-spacing:.06em}
+.jtop{display:flex;justify-content:space-between;align-items:center;background:#c6ff00;color:#111;border-radius:10px;padding:7px 12px;font:800 12px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.06em}
 .jqr{background:#fff;border-radius:12px;margin:10px 0;padding:4px;transform:rotate(1.2deg)}
 .jqr svg{display:block;width:100%;height:auto}
 .jtape{display:flex;align-items:center;gap:10px;background:#2e2e2e;border-radius:12px;padding:8px 12px}
 .jtape svg{flex:0 0 74px}
 .jtape .reel{transform-box:fill-box;transform-origin:center;animation:s 2.4s linear infinite}
 .jtape p{margin:0;font-size:13px;line-height:1.35;color:#bdbdb2}
-.jtape p b{display:block;font:800 20px Unbounded,system-ui,sans-serif;color:#c6ff00}
+.jtape p b{display:block;font:800 20px "Bricolage Grotesque",system-ui,sans-serif;color:#c6ff00}
 .jfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;letter-spacing:.04em;color:#bdbdb2}
 .jfoot b{color:#f2f2ec}
-.jfoot #jRemark{color:#c6ff00;font-family:Unbounded,system-ui,sans-serif}
+.jfoot #jRemark{color:#c6ff00;font-family:"Bricolage Grotesque",system-ui,sans-serif}
 .pay2{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:560px){.pay2{grid-template-columns:1fr}.jwrap{max-width:290px;margin:auto;width:100%}}
 .jwrap .btns{margin-top:16px}
 .plain{display:block;text-align:center;font-size:13px;color:var(--mute);margin-top:8px}
 .smps{display:grid;gap:8px;margin-top:10px}
-.smp{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:14px Inter,system-ui,sans-serif;cursor:pointer}
+.smp{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:14px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
 .smp b{display:block;font-weight:600}.smp small{color:var(--mute)}
 .smpPlay{flex:0 0 36px;height:36px;border-radius:50%;background:var(--maroon);color:var(--saffron);display:grid;place-items:center;font-size:14px}
 .smp.on{border-color:var(--maroon)}.smp.on .smpPlay{background:var(--saffron);color:var(--onS)}
@@ -124,14 +124,14 @@ code{font-size:13px;background:var(--line);padding:1px 6px;border-radius:6px}
 .qr span{position:absolute;inset:auto 8px 8px 8px;background:var(--maroon);color:var(--onM);font-size:11px;text-align:center;border-radius:8px;padding:4px}
 ol.steps{padding-inline-start:20px;margin:6px 0}
 ol.steps li{margin:6px 0}
-.code{font:800 22px Unbounded,system-ui,sans-serif;letter-spacing:.04em;color:var(--maroon2)}
+.code{font:800 22px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.04em;color:var(--maroon2)}
 :root[data-theme=dark] .code{color:var(--saffron)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .code{color:var(--saffron)}}
 .shot{max-width:180px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--maroon);color:var(--onM);border-radius:14px;padding:12px}
-.stat b{display:block;font:800 22px Unbounded,system-ui,sans-serif}
+.stat b{display:block;font:800 22px "Bricolage Grotesque",system-ui,sans-serif}
 .stat small{color:var(--onM2)}
 .order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--line)}
@@ -142,38 +142,38 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:8px;min
 .songhead p{margin:8px 0 0;color:var(--onM2)}
 .check{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--maroon)}
-input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input[type=date]{width:100%;font:16px "Bricolage Grotesque",system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 .bdcard{background:var(--saffron);color:var(--onS);border-radius:18px;padding:22px 18px;margin-bottom:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 .bdcard h2{font-size:clamp(24px,6vw,36px);color:var(--onS)}
 .bdcard p{margin:6px 0 0}
 .cal{background:#fff;border-radius:14px;width:86px;text-align:center;overflow:hidden;border:2px solid var(--onS)}
 .cal small{display:block;background:var(--maroon);color:var(--onM);font-weight:600;font-size:13px;padding:4px 0}
-.cal b{display:block;font:800 34px Unbounded,system-ui,sans-serif;padding:4px 0 6px}
+.cal b{display:block;font:800 34px "Bricolage Grotesque",system-ui,sans-serif;padding:4px 0 6px}
 .locked{text-align:center;padding:28px 16px}
-.locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
+.locked b{display:block;font:800 48px "Bricolage Grotesque",system-ui,sans-serif;color:var(--maroon2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 .spice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.spice button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 6px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
-.spice button span{font-size:22px;line-height:1.2}.spice button small{font:500 11px Inter,system-ui,sans-serif;opacity:.7}
+.spice button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 6px;font:700 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
+.spice button span{font-size:22px;line-height:1.2}.spice button small{font:500 11px "Bricolage Grotesque",system-ui,sans-serif;opacity:.7}
 .spice button[aria-pressed="true"]{border-color:#c6ff00;background:#111;color:#c6ff00}.spice button:active{transform:scale(.96)}
 details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600}
 .perks{margin:8px 0 14px;padding-left:20px}.perks li{margin:4px 0}
-.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin:4px 0 6px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin:4px 0 6px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font:600 15px "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .bar2{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:#c6ff00;border-radius:99px;transition:width .4s}
 .stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:30px;cursor:pointer;padding:2px;filter:grayscale(1);opacity:.5}.stars button.on{filter:none;opacity:1}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .wcard{background:#111;color:#f2f2ec;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .wface{position:relative;background:#c6ff00;color:#111;border-radius:14px;padding:18px 12px;text-align:center;min-height:170px;overflow:hidden}
-.wface small{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em}.wface b{display:block;font:800 22px Unbounded,system-ui,sans-serif;margin:8px 0 6px;line-height:1.15;word-break:break-word}.wface i{font-size:13px}
-.wface .s{position:absolute;font-size:24px;transform:translate(-50%,-50%) rotate(var(--r))}.wface .s.chip{font:700 10px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;padding:3px 7px;border-radius:99px}
+.wface small{font:700 11px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.08em}.wface b{display:block;font:800 22px "Bricolage Grotesque",system-ui,sans-serif;margin:8px 0 6px;line-height:1.15;word-break:break-word}.wface i{font-size:13px}
+.wface .s{position:absolute;font-size:24px;transform:translate(-50%,-50%) rotate(var(--r))}.wface .s.chip{font:700 10px "Bricolage Grotesque",system-ui,sans-serif;background:#111;color:#c6ff00;padding:3px 7px;border-radius:99px}
 .wrow{display:flex;gap:8px;align-items:center}.wrow .btn{min-height:40px;padding:8px 12px;font-size:14px;flex:1}.wcap{font-size:14px;margin:0}
 .like.on{background:#c6ff00;color:#111}
 .ncard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.ncard .tag{align-self:flex-start;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#111;color:#c6ff00;border-radius:99px;padding:3px 9px}
+.ncard .tag{align-self:flex-start;font:700 11px "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#111;color:#c6ff00;border-radius:99px;padding:3px 9px}
 .ncard p{margin:0;font-size:16px;white-space:pre-wrap}.ncard img{width:100%;border-radius:14px;display:block}
 .tags{margin:8px 0}
-.adtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.adtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.adtabs button.on{background:var(--ink);color:var(--bg)}
+.adtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.adtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}.adtabs button.on{background:var(--ink);color:var(--bg)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.rgrid label{margin:0;font-size:13px}.rgrid input{margin-top:4px}
 .prow{border-bottom:1px solid rgba(127,127,127,.25);padding:10px 0}.prow:last-child{border:0}.prow img{max-width:100%;max-height:320px;border-radius:10px;margin-top:8px;display:block}
 .crow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25);font-size:14px}.crow b{font-size:16px}.crow .low{color:#ff5470}
@@ -197,78 +197,156 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
 
 .bdcard{position:relative;overflow:hidden;min-height:190px;touch-action:none}
 .stk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:34px;line-height:1;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2}
-.stk.chip{font:700 13px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.stk.chip{font:700 13px "Bricolage Grotesque",system-ui,sans-serif;background:#111;color:#c6ff00;padding:6px 10px;border-radius:999px;white-space:nowrap}
 .stk.drag{cursor:grabbing;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .tray{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tray button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font-size:22px;line-height:1.1;cursor:pointer}
-.tray button.chip{font:700 13px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;border-color:#111}
+.tray button.chip{font:700 13px "Bricolage Grotesque",system-ui,sans-serif;background:#111;color:#c6ff00;border-color:#111}
+/* Night lime look (Dec 20) */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;
+--bg:#f4f2ec;--ink:#151515;--mute:#6b6a62;--maroon:#151515;--onM:#fffdf5;--onM2:#cfcfc2;--onS:#151515;--deep:#151515;--deep2:#0b0b0b;--maroon2:#151515;--saffron:#c8f31d;--card:#fdfdf8;--line:#e2ded2;--ok:#1f7a3a;--bad:#b3261e;--lime:#c8f31d}
+body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+header{background:#151515;border-bottom:1px solid #2e2e2a}
+.bar{padding:14px 20px}
+.logo{font:800 26px "Bricolage Grotesque",system-ui,sans-serif;color:#fffdf5;gap:10px}.logo .wave{width:26px;height:26px;flex:0 0 26px}
+.logo .by{font:500 11px "Bricolage Grotesque",system-ui,sans-serif;color:#c8f31d;opacity:.85;margin-top:2px}
+nav{gap:2px}
+nav a{color:#d6d6ca;font-weight:600;font-size:15px;padding:8px 9px;border-radius:0;border-bottom:2px solid transparent}
+nav a.on{background:none;color:#c8f31d;border-bottom-color:#c8f31d}
+@media(max-width:420px){nav a{padding:8px 5px;font-size:13.5px}.logo{font-size:22px}.logo .by{font-size:9.5px}}
+.hero{background:#151515;color:#fffdf5;padding:22px 20px 30px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"txt tape" "p p" "meta meta";gap:6px 10px;align-items:center}
+.htxt{grid-area:txt;position:relative;z-index:1}.tape{grid-area:tape;width:100%;max-width:330px;justify-self:end;margin:-10px -8px -8px 0}
+.kick{display:flex;align-items:center;gap:10px;font:700 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d6d6ca;margin-bottom:14px}
+.kick i{display:inline-block;width:26px;height:11px;background:repeating-linear-gradient(-55deg,#c8f31d 0 3px,transparent 3px 6px)}
+.hero h1{font-size:clamp(34px,8.4vw,58px);line-height:1.02;color:#fffdf5;white-space:nowrap}.hero h1 em{font-style:normal;color:#c8f31d}
+.hero p.hp{grid-area:p;margin:14px 0 0;color:#d6d6ca;font-size:16px;max-width:42ch}
+.hero .meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;font-weight:600;font-size:14.5px}
+.hero .meta>*+*::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#77776c;margin-right:14px;vertical-align:middle}
+.hero .meta .lime{color:#c8f31d}.hero .meta a{color:#fffdf5;text-underline-offset:4px}
+@media(max-width:560px){.hero .in{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}.tape{margin:-6px -20px -20px -30px;max-width:none;width:calc(100% + 50px)}}
+@media(max-width:380px){.hero h1{font-size:31px}}
+.tape .reel{transform-box:fill-box;transform-origin:center}
+main{padding:20px 20px 40px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px}
+#samples .shead{display:flex;justify-content:space-between;align-items:center}#samples h2{font-size:24px}.wv{width:56px;height:28px}
+.smps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.smp{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:0;border:0;background:none;border-radius:0;font:14px "Bricolage Grotesque",system-ui,sans-serif}
+.smp .art{position:relative;display:grid;place-items:center;width:100%;height:56px;border-radius:12px;margin-bottom:8px}
+.smp .art svg{height:48px;width:auto}.art.lime{background:#c8f31d}.art.peach{background:#fbb9a1}.art.lilac{background:#c6b9ff}
+.smpPlay{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:24px;height:24px;flex:none;border-radius:50%;background:#2b2b28;color:#fff;font-size:10px;border:1.5px solid #fffdf5;display:grid;place-items:center;padding-left:1px}
+.smp b{font-weight:700;font-size:15px;line-height:1.2}.smp small{color:var(--mute);font-size:13px}
+.smp.on .art{outline:2.5px solid #151515;outline-offset:2px}.smp.on .smpPlay{background:#151515;color:#c8f31d}
+@media(max-width:340px){.smps{grid-template-columns:1fr}}
+.step{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.step span{flex:0 0 32px;height:32px;border-radius:50%;background:#c8f31d;display:grid;place-items:center;font:700 12px "JetBrains Mono",ui-monospace,monospace}.step h2{font-size:22px}
+hr.dash{border:0;border-top:1.5px dashed #cfcbbd;margin:22px 0 18px}
+label{font-weight:700;font-size:14.5px}
+input:not([type]),input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],textarea,select{background:#fbfaf5;border:1.5px solid #d9d5c8;border-radius:14px;min-height:52px;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+textarea{min-height:104px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #151515;outline-offset:2px}
+.jchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.jchips button{border:0;background:#ebe8df;color:var(--ink);border-radius:10px;padding:8px 10px;font:700 12.5px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;min-height:36px}
+.spice{gap:10px}.spice button{background:#fbfaf5;border:1.5px solid #d9d5c8;border-radius:16px;padding:14px 6px 12px;font:700 15px "Bricolage Grotesque",system-ui,sans-serif}
+.spice button span{display:flex;gap:1px;height:24px}.spice button span svg{width:20px;height:20px}
+.spice button[aria-pressed="true"]{border:2px solid #151515;background:#eef8c8;color:#151515}
+.check{font-weight:500}.check input{accent-color:#151515}
+.btn{border-radius:14px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700}
+.go{background:#c8f31d;color:#151515;border:1.5px solid #a9cf10;min-height:56px;font-size:17px}
+#write{justify-content:space-between;padding:12px 18px}#write::after{content:'↗';font-size:20px}
+.dark{background:#151515;color:#fffdf5}
+.ghost{border-color:#d9d5c8}
+.stat{background:#151515}.stat b{color:#c8f31d}
+.songhead{background:#151515}.songhead h2{color:#c8f31d}
+.pill.wait{background:#c8f31d;color:#151515}
+.lyrics .ln.now{background:#c8f31d;color:#151515}
+footer{padding:4px 20px 40px}
+footer .help{border-top:1.5px solid var(--line);padding-top:18px}footer .help summary{font:600 16px "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);margin:0 0 14px}
+footer .help .card{margin-top:10px}
+.byrb{margin-top:16px;font-size:14px;color:var(--mute)}.byrb b{color:var(--ink)}.byrb img{width:34px;height:34px}
+.toast{background:#151515;color:#fffdf5}
+
 </style>
 </head>
 <body>
 <header><div class="bar">
-  <a class="logo" href="#make"><img src="rb.svg" alt="" width="34" height="34"><span class="lw"><span>Lo<b>zey</b></span><small class="by">by randombhutanese</small></span></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">Orders</a><a href="#admin" id="n-admin">Team</a></nav>
+  <a class="logo" href="#make" aria-label="Lozey home, an app by randombhutanese"><svg class="wave" viewBox="0 0 28 28" aria-hidden="true"><g fill="#c8f31d"><rect x="1" y="10" width="3.4" height="8" rx="1.7"/><rect x="6.6" y="4" width="3.4" height="20" rx="1.7"/><rect x="12.2" y="8" width="3.4" height="12" rx="1.7"/><rect x="17.8" y="1" width="3.4" height="26" rx="1.7"/><rect x="23.4" y="9" width="3.4" height="10" rx="1.7"/></g></svg><span class="lw"><span>Lozey</span><small class="by">by randombhutanese</small></span></a>
+  <nav aria-label="Main"><a href="#make" id="n-make">Make</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin">Team</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
-  <div>
-    <h1>A roast song for your friend's birthday</h1>
-    <p>Tell us their name and your inside jokes. We write a cheeky song in English and Dzongkha, sung by AI.</p>
-    <span class="price">Lyrics free · song Nu 49 by bank QR · Nu 39 in the free <a href="#club" style="color:inherit">Lozey Dheytshen</a></span>
+  <div class="htxt">
+    <div class="kick"><i aria-hidden="true"></i>Made in Thimphu</div>
+    <h1>Roast a friend.<br><em>Make it sing.</em></h1>
   </div>
-  <svg class="tape" id="tape" viewBox="0 0 320 200" role="img" aria-label="Cassette tape with the friend's name on the label">
-    <rect x="6" y="10" width="308" height="180" rx="18" style="fill:var(--deep)"/>
-    <rect x="22" y="24" width="276" height="96" rx="10" style="fill:var(--saffron)"/>
-    <rect x="22" y="24" width="276" height="22" rx="10" fill="#ffffff" opacity=".9"/>
-    <text x="160" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" style="fill:var(--maroon)">SIDE A · BIRTHDAY ROAST</text>
-    <text id="tapeName" x="160" y="74" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" style="fill:var(--onS)">Your friend</text>
-    <text id="tapeSub" x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" style="fill:var(--maroon)">Medium roast</text>
-    <rect x="70" y="132" width="180" height="44" rx="22" style="fill:var(--deep2)"/>
-    <g class="reel"><circle cx="104" cy="154" r="17" style="fill:var(--onM)"/><circle cx="104" cy="154" r="6" style="fill:var(--deep2)"/><rect x="102" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
-    <g class="reel"><circle cx="216" cy="154" r="17" style="fill:var(--onM)"/><circle cx="216" cy="154" r="6" style="fill:var(--deep2)"/><rect x="214" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
-    <rect x="130" y="146" width="60" height="16" rx="3" style="fill:var(--maroon)"/>
+  <svg class="tape" id="tape" viewBox="0 0 360 250" role="img" aria-label="Lime cassette tape with the friend's name on the label">
+    <defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#3b4614"/></pattern></defs>
+    <circle cx="190" cy="118" r="104" fill="url(#dots)"/>
+    <path d="M40 60c-30 40 10 90-6 130s30 50 60 30" fill="none" stroke="#f4f2ec" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M300 150c40 10 60 50 30 70" fill="none" stroke="#f4f2ec" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#c8f31d"><rect x="318" y="20" width="16" height="4" rx="2" transform="rotate(-35 326 22)"/><rect x="322" y="38" width="18" height="4" rx="2" transform="rotate(-12 331 40)"/><rect x="304" y="10" width="4" height="16" rx="2" transform="rotate(20 306 18)"/><rect x="26" y="96" width="18" height="4" rx="2" transform="rotate(20 35 98)"/><rect x="24" y="116" width="18" height="4" rx="2"/></g>
+    <g transform="rotate(-8 190 125)">
+      <rect x="62" y="40" width="250" height="168" rx="14" fill="#c8f31d" stroke="#151515" stroke-width="4"/>
+      <g fill="#151515"><circle cx="76" cy="54" r="4"/><circle cx="298" cy="54" r="4"/><circle cx="76" cy="194" r="4"/><circle cx="298" cy="194" r="4"/></g>
+      <g fill="#151515"><rect x="74" y="98" width="26" height="4"/><rect x="74" y="106" width="20" height="4"/><rect x="276" y="98" width="26" height="4"/><rect x="282" y="106" width="20" height="4"/></g>
+      <rect x="84" y="54" width="206" height="44" rx="5" fill="#f7f3e6" stroke="#151515" stroke-width="3"/>
+      <rect x="92" y="62" width="22" height="28" rx="3" fill="#151515"/><text x="103" y="82" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="16" fill="#f7f3e6">A</text>
+      <line x1="122" y1="90" x2="282" y2="90" stroke="#151515" stroke-width="1.5" opacity=".4"/>
+      <text id="tapeName" x="202" y="84" text-anchor="middle" font-family="Permanent Marker,cursive" font-size="19" fill="#151515">YOUR FRIEND</text>
+      <rect x="112" y="108" width="150" height="46" rx="23" fill="#151515"/>
+      <rect x="160" y="120" width="54" height="22" rx="3" fill="#6b5a46"/><rect x="164" y="124" width="46" height="14" rx="2" fill="#8c7458"/>
+      <g class="reel"><circle cx="138" cy="131" r="15" fill="#f7f3e6"/><circle cx="138" cy="131" r="6" fill="#151515"/><g stroke="#151515" stroke-width="3"><line x1="138" y1="117" x2="138" y2="122"/><line x1="138" y1="140" x2="138" y2="145"/><line x1="124" y1="131" x2="129" y2="131"/><line x1="147" y1="131" x2="152" y2="131"/></g></g>
+      <g class="reel"><circle cx="236" cy="131" r="15" fill="#f7f3e6"/><circle cx="236" cy="131" r="6" fill="#151515"/><g stroke="#151515" stroke-width="3"><line x1="236" y1="117" x2="236" y2="122"/><line x1="236" y1="140" x2="236" y2="145"/><line x1="222" y1="131" x2="227" y2="131"/><line x1="245" y1="131" x2="250" y2="131"/></g></g>
+      <text x="88" y="152" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12" fill="#151515">LZ</text><text x="272" y="140" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12" fill="#151515">60</text>
+      <path d="M112 208l14-34h122l14 34z" fill="#c8f31d" stroke="#151515" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="140" cy="196" r="5" fill="#151515"/><circle cx="234" cy="196" r="5" fill="#151515"/><rect x="160" y="182" width="8" height="8" fill="#151515"/><rect x="206" y="182" width="8" height="8" fill="#151515"/>
+      <text id="tapeSub" x="187" y="190" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="8" fill="#151515">Medium roast</text>
+      <text x="187" y="202" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="8" letter-spacing="1.5" fill="#151515">LOZEY</text>
+    </g>
+    <g transform="translate(262 168) rotate(-24)"><path d="M0 22c30 6 62-4 78-26 4-6 0-12-6-10-18 16-44 22-72 20-8 0-10 14 0 16z" fill="#e8392b" stroke="#151515" stroke-width="3" stroke-linejoin="round"/><path d="M8 20c20 2 40-2 54-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M70-6c4-6 10-8 16-6l-2 8c4 0 8 2 8 6-6 2-12 2-16-2z" fill="#3a9a3a" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/></g>
+    <g fill="#fffdf5"><path d="M90 18l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path d="M318 72l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M270 214l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
   </svg>
+  <p class="hp">Turn your inside jokes into a custom AI song in English, Dzongkha or a mix of both.</p>
+  <div class="meta"><span class="lime">✦ Free lyrics</span><span>Nu 49 a song</span><a href="#club">Nu 39 for members</a></div>
 </div></section>
 
 <main>
 <!-- MAKE -->
 <section id="v-make">
   <div class="card" id="samples">
-    <h2 style="font-size:20px">Hear some roasts first</h2>
-    <p class="note" style="margin-top:4px">Made-up friends, real Lozey songs.</p>
-    <div class="smps"><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_1de03657-d5f4-4f49-ae94-62f912c1b1b3.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Kinley: "Just five minutes la"</b><small>Always 2 hours late · Medium roast</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_4d51ce0c-c722-4d90-bd40-bb45a148dcc6.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Dorji: Ema datshi king</b><small>Cries at the chilli, orders more · Mild roast</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_09f2bbda-9b8c-4645-b61c-367e46996e59.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Pema: Recharge la!</b><small>Lives on everyone's hotspot · Ema datshi roast</small></span></button></div>
+    <div class="shead"><h2>Hear a roast</h2><svg class="wv" viewBox="0 0 64 32" aria-hidden="true"><g fill="#151515"><rect x="2" y="12" width="2.6" height="8" rx="1.3"/><rect x="7" y="8" width="2.6" height="16" rx="1.3"/><rect x="12" y="4" width="2.6" height="24" rx="1.3"/><rect x="17" y="10" width="2.6" height="12" rx="1.3"/><rect x="22" y="2" width="2.6" height="28" rx="1.3"/><rect x="27" y="6" width="2.6" height="20" rx="1.3"/><rect x="32" y="11" width="2.6" height="10" rx="1.3"/><rect x="37" y="5" width="2.6" height="22" rx="1.3"/><rect x="42" y="1" width="2.6" height="30" rx="1.3"/><rect x="47" y="9" width="2.6" height="14" rx="1.3"/><rect x="52" y="7" width="2.6" height="18" rx="1.3"/><rect x="57" y="12" width="2.6" height="8" rx="1.3"/></g></svg></div>
+    <div class="smps"><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_1de03657-d5f4-4f49-ae94-62f912c1b1b3.mp3" aria-label="Play or pause Just five minutes la"><span class="art lime"><span class="smpPlay" aria-hidden="true">▶</span><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M14 10l8-6 4 6zM50 10l-8-6-4 6z" fill="#f26b4f" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="30" r="19" fill="#fbf5df" stroke="#151515" stroke-width="3"/><path d="M32 30V18M32 30l9 7" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/><path d="M18 46l-4 6M46 46l4 6" stroke="#151515" stroke-width="3" stroke-linecap="round"/><path d="M8 20h4M10 18v4M56 44h4M58 42v4" stroke="#151515" stroke-width="2"/></svg></span><b>Just five minutes la</b><small>Kinley · Medium</small></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_4d51ce0c-c722-4d90-bd40-bb45a148dcc6.mp3" aria-label="Play or pause Ema datshi king"><span class="art peach"><span class="smpPlay" aria-hidden="true">▶</span><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M10 48c20 4 36-10 40-30 1-5 6-6 7-1 2 24-18 40-46 37-6-1-6-6-1-6z" fill="#e8392b" stroke="#151515" stroke-width="3" stroke-linejoin="round"/><path d="M16 46c14 0 26-8 32-20" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/><path d="M50 16c0-6 4-10 9-10l-1 6c3 1 4 4 3 7-5 1-9 0-11-3z" fill="#3a9a3a" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 10h4M24 8v4M50 40h4M52 38v4" stroke="#151515" stroke-width="2"/></svg></span><b>Ema datshi king</b><small>Dorji · Mild</small></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_09f2bbda-9b8c-4645-b61c-367e46996e59.mp3" aria-label="Play or pause Recharge la!"><span class="art lilac"><span class="smpPlay" aria-hidden="true">▶</span><svg viewBox="0 0 64 56" aria-hidden="true"><rect x="20" y="4" width="26" height="46" rx="5" fill="#151515" transform="rotate(10 33 27)"/><rect x="24" y="10" width="18" height="32" rx="2" fill="#d6f25a" transform="rotate(10 33 27)"/><g transform="rotate(10 33 27)" fill="none" stroke="#151515" stroke-width="2.6" stroke-linecap="round"><path d="M27 22a9 9 0 0 1 12 0"/><path d="M29.5 26a5 5 0 0 1 7 0"/></g><circle cx="32.6" cy="30.8" r="1.8" fill="#151515"/><path d="M10 12h4M12 10v4M52 44h4M54 42v4" stroke="#151515" stroke-width="2"/></svg></span><b>Recharge la!</b><small>Pema · Hot</small></button></div>
     <audio id="smpAud" preload="none"></audio>
   </div>
   <form class="card" id="f">
-    <h2 style="font-size:22px">Who's getting roasted?</h2>
+    <div class="step"><span>01</span><h2>Who’s getting roasted?</h2></div>
     <div class="row">
       <div><label for="name">Friend's name</label><input type="text" id="name" maxlength="30" placeholder="Pema" autocomplete="off" required></div>
-      <div><label for="nick">Nickname <small>(optional)</small></label><input type="text" id="nick" maxlength="30" placeholder="Momo Queen" autocomplete="off"></div>
+      <div><label for="nick">Nickname <small>(optional)</small></label><input type="text" id="nick" maxlength="30" placeholder="Momo" autocomplete="off"></div>
     </div>
-    <label for="jokes">Inside jokes <small>(habits and stories, not looks)</small></label>
-    <textarea id="jokes" maxlength="400" placeholder="Always 30 minutes late. Says 'just 5 minutes' and sleeps for 2 hours. Ordered ema datshi and cried at the chilli."></textarea>
-    <label id="spiceLbl">How spicy?</label>
+    <label for="jokes">Inside jokes <small>· Stick to habits and stories</small></label>
+    <textarea id="jokes" maxlength="400" placeholder="Says “five minutes la” while still in bed. Arrives two hours later."></textarea>
+    <div class="jchips" id="jchips" aria-label="Add a joke"><button type="button" data-j="Always late, says five minutes la and arrives two hours later.">+ Always late</button><button type="button" data-j="Orders ema datshi, cries at the chilli, orders more.">+ Chilli tears</button><button type="button" data-j="Lives on everyone else's hotspot.">+ Wi-Fi thief</button></div>
+    <hr class="dash"><div class="step"><span>02</span><h2 id="spiceLbl">How spicy?</h2></div>
     <div class="spice" id="spice" role="group" aria-labelledby="spiceLbl">
-      <button type="button" data-v="1" aria-pressed="false"><span>🌶️</span>Mild<small>gentle teasing</small></button>
-      <button type="button" data-v="3" aria-pressed="true"><span>🌶️🌶️</span>Medium<small>a proper roast</small></button>
-      <button type="button" data-v="5" aria-pressed="false"><span>🌶️🌶️🌶️</span>Ema datshi<small>no mercy, still kind</small></button>
+      <button type="button" data-v="1" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg></span>Mild<small>gentle teasing</small></button>
+      <button type="button" data-v="3" aria-pressed="true"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg></span>Medium<small>a proper roast</small></button>
+      <button type="button" data-v="5" aria-pressed="false"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c8 2 14-3 16-10 1-2 3-2 3 0 0 9-8 15-18 13-2 0-3-3-1-3z" fill="#e8392b" stroke="#151515" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 7c0-2 1-4 3-4v2" fill="none" stroke="#3a9a3a" stroke-width="2" stroke-linecap="round"/></svg></span>Ema datshi<small>no mercy, still kind</small></button>
     </div>
     <input type="hidden" id="vibe" value="3">
-    <label for="occ">What's it for?</label>
+    <hr class="dash"><div class="step"><span>03</span><h2>Set the occasion</h2></div>
+    <label for="occ">Occasion</label>
     <select id="occ"><option>Birthday</option><option>Farewell</option><option>Graduation</option><option>Just because</option></select>
     <div id="bdayBox">
       <div class="row">
-        <div><label for="bday">Their birthday</label><input type="date" id="bday"></div>
+        <div><label for="bday">Birthday date <small>(optional)</small></label><input type="date" id="bday"></div>
         <div><label for="age">Turning <small>(optional)</small></label><input type="text" id="age" inputmode="numeric" maxlength="3" placeholder="21" autocomplete="off"></div>
       </div>
-      <label class="check"><input type="checkbox" id="lock" checked> Keep it a surprise: the song link opens on their birthday</label>
+      <label class="check"><input type="checkbox" id="lock" checked> Open the song link on their birthday</label>
     </div>
-    <details class="more"><summary>More options</summary>
-      <label for="lang">Language</label>
-      <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select>
-    </details>
+    <label for="lang">Language</label>
+    <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select>
     <div id="guardMsg" class="err hidden" role="alert"></div>
-    <button class="btn go" id="write" type="submit">Make a song</button>
+    <button class="btn go" id="write" type="submit">Write my lyrics for free</button>
     <p class="note">Lyrics are free. Pay only to get them sung.</p>
   </form>
 
@@ -486,15 +564,16 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
   </div>
 </section>
 </main>
-<footer id="foot"><div class="card">
+<footer id="foot"><details class="help"><summary>Order help, refunds and privacy</summary><div class="card">
   <h3>Questions or a problem with your order?</h3>
   <p>Message @randombhutanese with your order code and we'll sort it out.</p>
   <h3>Refunds</h3>
   <p>If we can't match your payment or can't make your song, we send your Nu 49 back to the account you paid from.</p>
   <h3>Your friend's info</h3>
   <p>We only use the names and jokes you type to write and sing this song. They're kept with your order so the song link works. We never post them anywhere. Keep jokes to habits and stories, nothing about looks, and nothing your friend would really be hurt by.</p>
+</div></details>
   <div class="byrb"><img src="rb.svg" alt="The randombhutanese mascot: a Bhutanese guy with a bob cut and glasses"><p style="margin:0">Lozey · an app by <b>randombhutanese</b>, made in Thimphu · <a href="#admin">Team login</a></p></div>
-</div></footer>
+</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -664,8 +743,9 @@ async function makeLyrics(){
     $('pSrc').textContent = r.src==='offline' ? 'Written by the offline demo writer. With the AI writer switched on, the lyrics use your jokes much better.' : 'Written by AI. You can rewrite it as many times as you like.';
     $('preview').classList.remove('hidden');
     $('preview').scrollIntoView({behavior:'smooth', block:'start'});
-  } finally { b.disabled=false; b.textContent = cur ? 'Write it again' : 'Write the lyrics, free'; }
+  } finally { b.disabled=false; b.textContent = cur ? 'Write it again' : 'Write my lyrics for free'; }
 }
+$('jchips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = $('jokes'); const add = b.dataset.j; if (!t.value.includes(add)) t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + add; t.focus(); });
 $('f').addEventListener('submit', e => { e.preventDefault(); soft = 0; makeLyrics(); });
 $('again').addEventListener('click', () => makeLyrics());
 $('softer').addEventListener('click', () => { soft = Math.min(soft+1, 3); $('vibe').value = Math.max(1, +$('vibe').value - 1); tapeLabel(); makeLyrics(); });
@@ -686,12 +766,12 @@ $('saveQR').addEventListener('click', async () => {
   const g = c.getContext('2d');
   g.fillStyle = '#111'; g.fillRect(0,0,S,1350);
   g.fillStyle = '#c6ff00'; g.beginPath(); g.roundRect(60,60,S-120,110,24); g.fill();
-  g.fillStyle = '#111'; g.font = '800 44px Unbounded, Inter, sans-serif'; g.textBaseline = 'middle';
+  g.fillStyle = '#111'; g.font = '800 44px "Bricolage Grotesque", Inter, sans-serif'; g.textBaseline = 'middle';
   g.fillText('LOZEY', 100, 116); g.textAlign = 'right'; g.fillText('SCAN TO PAY', S-100, 116); g.textAlign = 'left';
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(60,200,S-120,S-120,28); g.fill();
   const img = new Image(); img.src = true ? 'mbob-qr.png' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((() => { const k = $('qr').cloneNode(true); k.setAttribute('width', 570); k.setAttribute('height', 570); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); return new XMLSerializer().serializeToString(k); })());
   await img.decode(); { const box = S-200, k = Math.min(box/img.naturalWidth, box/img.naturalHeight), w = img.naturalWidth*k, h = img.naturalHeight*k; g.drawImage(img, 100 + (box-w)/2, 240 + (box-h)/2, w, h); } // keep the QR's shape so mBoB can read it
-  g.fillStyle = '#c6ff00'; g.font = '800 64px Unbounded, Inter, sans-serif'; g.fillText('Nu ' + payPrice, 60, 1215);
+  g.fillStyle = '#c6ff00'; g.font = '800 64px "Bricolage Grotesque", Inter, sans-serif'; g.fillText('Nu ' + payPrice, 60, 1215);
   g.fillStyle = '#f2f2ec'; g.font = '600 34px Inter, sans-serif'; g.textAlign = 'right';
   g.fillText('Remark: ' + (cur?.id || ''), S-60, 1195); g.fillStyle = '#bdbdb2'; g.font = '400 28px Inter, sans-serif';
   g.fillText('Lozey · an app by randombhutanese', S-60, 1245);
@@ -1121,7 +1201,7 @@ async function makePoster(song){
     g.fillStyle = '#111'; g.font = '700 26px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('ROAST · ' + '🌶️'.repeat(song.spice<=2?1:song.spice<=3||!song.spice?2:3), 0, 9); g.restore();
     g.fillStyle = '#111'; g.textAlign = 'center';
     g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS',['Just because']:'JUST BECAUSE'})[song.occ]||'FOR YOU', 540, 330);
-    g.font = '800 120px Unbounded, system-ui, sans-serif'; let y = wrap(g, song.nick || song.name, 540, 480, 820, 130);
+    g.font = '800 120px "Bricolage Grotesque", system-ui, sans-serif'; let y = wrap(g, song.nick || song.name, 540, 480, 820, 130);
     g.font = '600 44px Inter, system-ui, sans-serif'; y = wrap(g, `"${song.title}"`, 540, Math.max(y+10, 640), 820, 56);
     // two lines from the chorus
     const ls = String(song.lyrics||'').split('\n'), ci = ls.findIndex(l=>/^\[chorus/i.test(l.trim()));
@@ -1144,7 +1224,7 @@ async function makePoster(song){
       const q = document.createElement('canvas'); await QR.toCanvas(q, link, {width:420, margin:2, color:{dark:'#111111', light:'#ffffff'}});
       g.fillStyle = '#fff'; g.beginPath(); g.roundRect(310,1300,460,460,32); g.fill(); g.drawImage(q, 330, 1320, 420, 420);
     } catch (e) { g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(link.replace(/^https?:\/\//,''), 540, 1420); }
-    g.fillStyle = '#c6ff00'; g.font = '800 56px Unbounded, system-ui, sans-serif'; g.fillText('Lozey', 540, 1850);
+    g.fillStyle = '#c6ff00'; g.font = '800 56px "Bricolage Grotesque", system-ui, sans-serif'; g.fillText('Lozey', 540, 1850);
     return await new Promise(r => c.toBlob(r, 'image/png'));
   }
 }
@@ -1213,7 +1293,7 @@ Happy birthday, Pema, ong ong, okay
 [Outro]
 Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
-const demoShot = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400"><rect width="320" height="400" rx="18" fill="#f4f4f0"/><rect width="320" height="70" rx="18" fill="#2e2e2e"/><text x="160" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#c6ff00">PRETEND PAYMENT</text><text x="160" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="#55554f">Demo only, no money moved</text><text x="160" y="205" text-anchor="middle" font-family="Inter,sans-serif" font-size="44" font-weight="800" fill="#111">Nu 49</text><text x="160" y="250" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="#111">Remark: ${id}</text><text x="160" y="330" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#55554f">Not a real bank screenshot</text></svg>`);
+const demoShot = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400"><rect width="320" height="400" rx="18" fill="#f4f4f0"/><rect width="320" height="70" rx="18" fill="#2e2e2e"/><text x="160" y="44" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="18" font-weight="700" fill="#c6ff00">PRETEND PAYMENT</text><text x="160" y="140" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="15" fill="#55554f">Demo only, no money moved</text><text x="160" y="205" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="44" font-weight="800" fill="#111">Nu 49</text><text x="160" y="250" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="15" fill="#111">Remark: ${id}</text><text x="160" y="330" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="13" fill="#55554f">Not a real bank screenshot</text></svg>`);
 function addDemoPaid(){
   const t = today0(), pad = n => String(n).padStart(2,'0');
   const id = code();
