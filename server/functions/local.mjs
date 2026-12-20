@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { env, json, orders, songSeconds, singable, STYLE_PROMPT, saveSong, alertTeam, makeWithAceStep, ID_RE } from '../lib/shared.mjs';
+import { env, json, orders, songSeconds, singable, STYLE_PROMPT, saveSong, alertTeam, ID_RE } from '../lib/shared.mjs';
 
 export const localMode = () => env('LOZEY_LOCAL') === '1';
 const key = role => env('LOZEY_' + role.toUpperCase() + '_KEY');
@@ -54,17 +54,73 @@ async function finish(o,mp3) {
   try {await alertTeam('Lozey '+o.id+' '+o.status+'. Check Admin.')} catch {}
   return json({status:o.status});
 }
-// Owner must request a single paid attempt explicitly after local exhaustion.
-export async function backup(o) {
-  if(!localMode() || env('LOZEY_PAID')!=='1' || !env('DEEPINFRA_API_KEY')) return json({error:'Backup disabled'},403);
-  if(o.engine!=='local'||o.status!=='failed'||o.backupAttempt||o.hasAudio) return conflict();
+// Always reserve the maximum Lozey song length at $0.001/s, even on errors.
+// One atomic SQLite statement enforces both the Bhutan day and per-order lock.
+const reserveMills=120, dailyMills=2000;
+const dayOf=ms=>new Date(ms+21600000).toISOString().slice(0,10);
+const enabled=()=>localMode() && env('LOZEY_PAID')==='1' && !!env('DEEPINFRA_API_KEY');
+async function reserve(id,now) {
+  await db().prepare("CREATE TABLE IF NOT EXISTS lozey_backup (id TEXT PRIMARY KEY, day TEXT NOT NULL, mills INTEGER NOT NULL)").run();
+  const day=dayOf(now);
+  const result=await db().prepare("INSERT OR IGNORE INTO lozey_backup(id,day,mills) SELECT ?,?,? WHERE (SELECT COALESCE(SUM(mills),0) FROM lozey_backup WHERE day=?) + ? <= ?")
+    .bind(id,day,reserveMills,day,reserveMills,dailyMills).run();
+  return result.meta.changes===1;
+}
+async function failOrder(o,message,status) {
   const before=JSON.stringify(o);
-  o.costNu=5.5; o.backupAttempt=Date.now(); o.local={hold:true}; o.approvedAt=Date.now(); o.status='making';
+  o.status='failed'; o.error=message;
   if(!await swap(before,o)) return conflict();
+  try { await alertTeam('Lozey '+o.id+' paused. '+message); } catch {}
+  return json({error:message},status);
+}
+function exhausted(o,now) {
+  const l=o.local;
+  if(!l || l.hold || l.until>now || o.status!=='making') return false;
+  return !!l.pc || (l.mac && !configured('pc')) || now-o.approvedAt >= (l.mac ? 360000 : 120000);
+}
+async function attempt(o,automatic) {
+  if(!enabled()) return json({error:'Backup disabled'},403);
+  const now=Date.now();
+  if(o.engine!=='local'||o.test||o.backupAttempt||o.hasAudio||!o.approvedAt||!ID_RE.test(o.id)||
+    (automatic ? !exhausted(o,now) : o.status!=='failed')) return conflict();
+  const before=JSON.stringify(o);
+  o.local={hold:true}; o.approvedAt=now; o.status='making';
+  o.backupLock=crypto.randomUUID();
+  if(!await swap(before,o)) return conflict();
+  if(!await reserve(o.id,now)) return failOrder(o,'Daily budget reached or order already reserved. Check Admin.',429);
+  const pending=JSON.stringify(o);
+  o.backupAttempt=now; o.reservedMills=reserveMills;
+  if(!await swap(pending,o)) return conflict();
+  if(dayOf(Date.now())!==dayOf(now)) return failOrder(o,'Bhutan day changed during reservation.',409);
   let audio;
-  try { audio=await makeWithAceStep(o); }
-  catch { const pending=JSON.stringify(o); o.status='failed'; o.error='Check DeepInfra usage before further action'; await swap(pending,o); return json({error:o.error},502); }
+  try {
+    const body={prompt:STYLE_PROMPT[o.sound]||STYLE_PROMPT[o.style]||STYLE_PROMPT['Rigsar pop'],lyrics:singable(o.lyrics),duration:Math.min(120,songSeconds(o.lyrics)),response_format:'mp3'};
+    const r=await fetch('https://api.deepinfra.com/v1/inference/ACE-Step/acestep-v15-xl-sft',{
+      method:'POST',redirect:'error',headers:{authorization:'Bearer '+env('DEEPINFRA_API_KEY'),'content-type':'application/json'},body:JSON.stringify(body)
+    });
+    if(!r.ok) return failOrder(o,'DeepInfra HTTP '+r.status+'. Check billing and access. No automatic retry.',502);
+    const data=await r.json();
+    if(typeof data.audio!=='string') throw Error();
+    let bytes;
+    if(data.audio.startsWith('https://')){
+      const res=await fetch(data.audio,{redirect:'error'});
+      if(!res.ok) throw Error();
+      bytes=new Uint8Array(await res.arrayBuffer());
+    } else bytes=Buffer.from(data.audio.replace(/^data:[^,]*,/,''),'base64');
+    if(bytes.length<16000||bytes.length>12000000||!(bytes[0]===73&&bytes[1]===68&&bytes[2]===51||bytes[0]===255&&(bytes[1]&224)===224)) throw Error();
+    audio=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+  } catch {return failOrder(o,'Check DeepInfra and usage. No automatic retry.',502);}
   return finish(o,audio);
+}
+export const backup=o=>attempt(o,false);
+export async function tick() {
+  if(!enabled()) return;
+  await read('init');
+  const rows=await db().prepare("SELECT v FROM kv WHERE s='lozey-orders' AND json_extract(v,'$.engine')='local' AND json_extract(v,'$.status')='making' AND json_extract(v,'$.approvedAt')>? AND json_extract(v,'$.local.hold') IS NOT 1 AND json_extract(v,'$.test') IS NOT 1 AND json_extract(v,'$.backupAttempt') IS NULL ORDER BY json_extract(v,'$.approvedAt')").bind(Date.now()-600000).all();
+  for(const {v} of rows.results) {
+    const o=JSON.parse(v);
+    if(exhausted(o,Date.now())) {await attempt(o,true);break;}
+  }
 }
 export async function runner(req,action) {
   const token=req.headers.get('authorization')||'';
@@ -79,7 +135,7 @@ export async function runner(req,action) {
   const before=JSON.stringify(o);
   if(action==='fail'){
     delete l.lease; l.until=0;
-    if(role==='pc'||!configured('pc')) {o.status='failed';o.error='Local generation failed';}
+    if((role==='pc'||!configured('pc')) && (!enabled() || o.test || o.backupAttempt)) {o.status='failed';o.error='Local generation failed';}
     return await swap(before,o)?json({status:o.status}):conflict();
   }
   const size=Number(req.headers.get('content-length'));
