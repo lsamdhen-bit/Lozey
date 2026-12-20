@@ -155,6 +155,10 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
 .wface .s{position:absolute;font-size:24px;transform:translate(-50%,-50%) rotate(var(--r))}.wface .s.chip{font:700 10px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;padding:3px 7px;border-radius:99px}
 .wrow{display:flex;gap:8px;align-items:center}.wrow .btn{min-height:40px;padding:8px 12px;font-size:14px;flex:1}.wcap{font-size:14px;margin:0}
 .like.on{background:#c6ff00;color:#111}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ncard .tag{align-self:flex-start;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#111;color:#c6ff00;border-radius:99px;padding:3px 9px}
+.ncard p{margin:0;font-size:16px;white-space:pre-wrap}.ncard img{width:100%;border-radius:14px;display:block}
+.tags{margin:8px 0}
 .adtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.adtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.adtabs button.on{background:var(--ink);color:var(--bg)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.rgrid label{margin:0;font-size:13px}.rgrid input{margin-top:4px}
 .prow{border-bottom:1px solid rgba(127,127,127,.25);padding:10px 0}.prow:last-child{border:0}.prow img{max-width:100%;max-height:320px;border-radius:10px;margin-top:8px;display:block}
@@ -188,8 +192,8 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
 </head>
 <body>
 <header><div class="bar">
-  <a class="logo" href="#make"><img src="rb.svg" alt="" width="30" height="30">Lo<b>zey</b></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#wall" id="n-wall">Wall</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
+  <a class="logo" href="#make"><img src="rb.svg" alt="" width="30" height="30"><span>Lo<b>zey</b></span></a>
+  <nav><a href="#make" id="n-make">Make</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
@@ -251,7 +255,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
     </details>
     <div id="guardMsg" class="err hidden" role="alert"></div>
     <button class="btn go" id="write" type="submit">Make a song</button>
-    <p class="note">The lyrics are free. You only pay when you like them and want them sung.</p>
+    <p class="note">Lyrics are free. Pay only to get them sung.</p>
   </form>
 
   <div class="card hidden" id="preview">
@@ -289,29 +293,21 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
         <p style="margin:0">Your order code</p>
         <div class="code" id="payCode"></div>
         <ol class="steps">
-          <li>Open your bank app (mBoB, mPay, T-Pay or another that scans Bhutan QR) and scan the QR. On this phone? Save it, then pick it from your photos in the app's scanner.</li>
-          <li id="payStep2">Type Nu 49, put the order code in the remarks and pay.</li>
-          <li>Take a screenshot of the success screen.</li>
-          <li>Upload it below.</li>
+          <li>Scan the QR in any bank app. On this phone? Save it and pick it from photos.</li>
+          <li id="payStep2">Pay Nu 49 with the code in remarks.</li>
+          <li>Upload the success screenshot below.</li>
         </ol>
       </div>
     </div>
     <label for="wa">Your WhatsApp number <span class="note">(optional)</span></label>
     <input id="wa" type="tel" inputmode="tel" maxlength="16" placeholder="17 12 34 56" autocomplete="tel">
-    <p class="note" style="margin:4px 0 0">We send your song there when it's ready. Only the Lozey team sees it.</p>
+    <p class="note" style="margin:4px 0 0">We send the song there.</p>
     <label for="shot" id="shotLabel">Payment screenshot</label>
     <input type="file" id="shot" accept="image/*">
     <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
     <button class="btn go" id="send" type="button" disabled>Send for checking</button>
-    <p class="note">Your song is made once the payment is checked, usually within a few hours.</p>
+    <p class="note">Ready within a few hours.</p>
   </div>
-</section>
-
-<!-- WALL -->
-<section id="v-wall" class="hidden">
-  <h2 style="font-size:24px;margin-bottom:6px">The Wall</h2>
-  <p class="note" style="margin:0 0 14px">Roast songs people chose to show off. Tap play, give it a 💚. Want yours here? Post it from <a href="#club">Dheytshen</a>.</p>
-  <div id="wallList" class="wall"></div>
 </section>
 
 <!-- CLUB -->
@@ -340,6 +336,15 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
     <p class="note" style="margin:0 0 10px">Rewards land as credit after the team checks them. Credit comes off your next song.</p>
     <div id="cSongs"></div>
   </div>
+  <div class="card hidden" id="compose" style="margin-top:14px">
+    <h3 style="font-size:18px">Post to Dheytshen</h3>
+    <div class="chips tags" id="cTags" role="group" aria-label="What are you posting?"></div>
+    <textarea id="cText" maxlength="280" rows="3" placeholder="Tell us a joke"></textarea>
+    <label for="cPic">Picture <span class="note">(optional)</span></label><input type="file" id="cPic" accept="image/*">
+    <img id="cPicPrev" class="shot hidden" alt="Your picture">
+    <button class="btn go" type="button" id="cPost">Post</button>
+    <p class="note" style="margin:6px 0 0">Shows once the team says ok.</p>
+  </div>
   <div class="card hidden" id="claimBox" style="margin-top:14px">
     <h3 style="font-size:18px" id="claimH"></h3>
     <div id="claimShare">
@@ -352,11 +357,13 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
       <label for="claimText">Tell us more</label><textarea id="claimText" maxlength="600" rows="3" placeholder="The chorus killed me, my friend loved it..."></textarea>
     </div>
     <div id="claimPost">
-      <p class="note" style="margin:6px 0 0">Your card and song show on the Wall for everyone once the team says ok. Only post songs your friend would laugh at too.</p>
+      <p class="note" style="margin:6px 0 0">Your card and song show in Dheytshen for everyone once the team says ok. Only post songs your friend would laugh at too.</p>
       <label for="claimCap">Caption <span class="note">(optional)</span></label><input id="claimCap" maxlength="140" placeholder="Happy birthday Pema, still late 💀">
     </div>
     <div class="btns" style="margin-top:12px"><button class="btn go" type="button" id="claimGo">Send</button><button class="btn ghost" type="button" id="claimX">Cancel</button></div>
   </div>
+  <h3 style="font-size:20px;margin:22px 0 4px">What's happening in Dheytshen</h3>
+  <div id="wallList" class="wall"></div>
 </section>
 
 <!-- ORDERS -->
@@ -406,7 +413,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
   </div>
   <div id="adList"></div>
   <div class="hidden" id="promoBox">
-    <div class="card" style="margin-bottom:14px"><label style="margin-top:0">Waiting for you</label><p class="note" style="margin:0 0 6px">Share screenshots, feedback and Wall posts from members. Ok gives the credit, or puts the song on the Wall. Only ok songs that the friend would laugh at too.</p><div id="promoList"></div></div>
+    <div class="card" style="margin-bottom:14px"><label style="margin-top:0">Waiting for you</label><p class="note" style="margin:0 0 6px">Share screenshots, feedback and Dheytshen posts from members. Ok gives the credit, or shows the post in Dheytshen. Only ok songs that the friend would laugh at too.</p><div id="promoList"></div></div>
     <details class="card" style="margin-bottom:14px"><summary><b>Done</b> (last 60)</summary><div id="promoDone"></div></details>
     <details class="card" style="margin-bottom:14px"><summary><b>Members</b></summary><div id="memberList"></div></details>
   </div>
@@ -718,7 +725,7 @@ async function refreshMine(){
   const open = orders.filter(o=>['checking','making'].includes(o.status));
   let changed = false;
   await Promise.all(open.map(async o => { try { const r = await fetch(API+'/orders?id='+o.id); if (!r.ok) return; const s = await r.json(); if (s.status!==o.status || s.audio!==o.audio) { o.status = s.status; o.audio = s.audio; changed = true; } } catch(e) {} }));
-  if (changed) { save(); if (location.hash==='#orders') myList(); }
+  if (changed) { save(); if (location.hash==='#orders') myList(); if (location.hash==='#club') clubRender(); }
   clearTimeout(refreshMine.t);
   if (location.hash==='#orders' && orders.some(o=>['checking','making'].includes(o.status))) refreshMine.t = setTimeout(refreshMine, 15000);
 }
@@ -734,7 +741,7 @@ function myList(){
 }
 let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [], areas = [], adRole = null, adTab = null, adData = {};
 const TABS = {overview:'Overview', orders:'Orders', promos:'Promos', settings:'Settings'};
-const ROLE_NAME = {owner:'everything', strategy:'strategy: overview, credits and prices', finance:'finance: orders, approvals and money', promos:'promos: Wall posts, rewards and members'};
+const ROLE_NAME = {owner:'everything', strategy:'strategy: overview, credits and prices', finance:'finance: orders, approvals and money', promos:'promos: Dheytshen posts, rewards and members'};
 function showTab(t){
   const tabs = Object.keys(TABS).filter(k => k==='settings' ? (areas.includes('settings')||areas.includes('tools')) : areas.includes(k));
   if (!tabs.includes(t)) t = adRole==='finance' ? 'orders' : adRole==='promos' ? 'promos' : tabs[0];
@@ -751,15 +758,16 @@ function showTab(t){
 $('adTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 function renderClub(){
   const c = adData.club || {};
-  $('clubStats').innerHTML = [['Members', c.members||0], ['Joined this week', c.week||0], ['Waiting in Promos', c.pending||0], ['On the Wall', c.onWall||0]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('clubStats').innerHTML = [['Members', c.members||0], ['Joined this week', c.week||0], ['Waiting in Promos', c.pending||0], ['Showing in Dheytshen', c.onWall||0]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   const r = adData.rules; if (r) { $('rGuest').value = r.guest; $('rMember').value = r.member; $('rFree').value = r.freeEvery; $('rShare').value = r.share; $('rFb').value = r.feedback; }
-  const ps = adData.promos || [], KIND = {share:'Share', feedback:'Feedback', post:'Wall post'};
-  const row = (p, act) => `<div class="prow"><b>${KIND[p.kind]}</b> · ${esc(p.name)} · ${esc(p.orderId)} · ${ago(p.at)}
+  const ps = adData.promos || [], KIND = {share:'Share', feedback:'Feedback', post:'Song post', note:'Dheytshen post'}, TAGN = {joke:'joke', slang:'slang idea', feedback:'feedback', pic:'picture', other:'post'};
+  const row = (p, act) => `<div class="prow"><b>${KIND[p.kind]}</b>${p.kind==='note'?` (${TAGN[p.tag]||'post'})`:''} · ${esc(p.name)}${p.orderId?` · ${esc(p.orderId)}`:''} · ${ago(p.at)}
+    ${p.kind==='note'?`${p.text?`<p style="margin:4px 0 0">${esc(p.text)}</p>`:''}${p.pic?`<img src="${esc(p.pic)}" alt="Picture from ${esc(p.name)}">`:''}`:''}
     ${p.kind==='share'?`<br><small class="note">Shared on ${esc(p.where||'not said')}</small>${p.shot?`<img src="${esc(p.shot)}" alt="Share screenshot from ${esc(p.name)}">`:''}`:''}
     ${p.kind==='feedback'?`<br>${'⭐'.repeat(p.stars||0)}<p style="margin:4px 0 0">${esc(p.text)}</p>`:''}
     ${p.kind==='post'?`<br><small class="note">${p.caption?'Caption: '+esc(p.caption):'No caption'} · <a href="#peek-${esc(p.orderId)}">open the song</a></small>`:''}
-    ${act?`<div class="btns" style="margin-top:8px"><button class="btn dark" type="button" data-pok="${esc(p.key)}">${p.kind==='post'?'Put on the Wall':`Ok, give Nu ${p.kind==='share'?adData.rules.share:adData.rules.feedback}`}</button><button class="btn ghost" type="button" data-pno="${esc(p.key)}">${p.kind==='post'?'Keep it off':'Not ok'}</button></div>`
-      : `<br><small class="note">${p.status==='ok'?`Ok${p.nu?`, Nu ${p.nu} given`:''}`:'Not ok'} by ${esc(p.by||'')}</small>${p.kind==='post'&&p.status==='ok'?` <button class="btn ghost" type="button" data-pno="${esc(p.key)}" style="min-height:34px;padding:4px 10px;font-size:13px">Take off the Wall</button>`:''}`}</div>`;
+    ${act?`<div class="btns" style="margin-top:8px"><button class="btn dark" type="button" data-pok="${esc(p.key)}">${p.kind==='post'||p.kind==='note'?'Show it in Dheytshen':`Ok, give Nu ${p.kind==='share'?adData.rules.share:adData.rules.feedback}`}</button>${p.kind==='note'&&p.tag==='slang'&&p.text?`<button class="btn dark" type="button" data-pok="${esc(p.key)}" data-addslang="1">Show it + add to slang</button>`:''}<button class="btn ghost" type="button" data-pno="${esc(p.key)}">${p.kind==='post'||p.kind==='note'?'Keep it off':'Not ok'}</button></div>`
+      : `<br><small class="note">${p.status==='ok'?`Ok${p.nu?`, Nu ${p.nu} given`:''}`:'Not ok'} by ${esc(p.by||'')}</small>${(p.kind==='post'||p.kind==='note')&&p.status==='ok'?` <button class="btn ghost" type="button" data-pno="${esc(p.key)}" style="min-height:34px;padding:4px 10px;font-size:13px">Take it down</button>`:''}`}</div>`;
   const wait = ps.filter(p=>p.status==='pending'), done = ps.filter(p=>p.status!=='pending').slice(0,60);
   $('promoList').innerHTML = wait.length ? wait.map(p=>row(p,true)).join('') : '<p class="note" style="margin:0">Nothing waiting. 🎉</p>';
   $('promoDone').innerHTML = done.length ? done.map(p=>row(p,false)).join('') : '<p class="note">Nothing yet.</p>';
@@ -771,7 +779,12 @@ $('promoBox').addEventListener('click', async e => {
   const done = press(b, ok ? 'Saving…' : 'Saving…');
   try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: ok?'promo-ok':'promo-no', key: b.dataset.pok || b.dataset.pno})}); const d = await r.json();
     if (!r.ok) { toast(d.error||'That did not work.', 1); done(); return; }
-    toast(ok ? (d.kind==='post' ? 'On the Wall now.' : `Done. ${d.name} got Nu ${d.nu} credit.`) : (d.kind==='post' ? 'Kept off the Wall.' : 'Marked not ok.')); }
+    const shown = d.kind==='post' || d.kind==='note';
+    if (ok && b.dataset.addslang && d.text) {
+      const cur = (adData.slang?.text || SLANG0).trim(), line = d.text.replace(/\s+/g,' ').trim().slice(0,80);
+      const r2 = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'slang', text: cur + '\n' + line})}); const d2 = await r2.json();
+      if (!r2.ok) toast('It shows in Dheytshen, but the slang list did not save: ' + (d2.error||'try again'), 1); else { slang = d2.slang?.text || slang; toast('Showing in Dheytshen and added to the slang list.'); }
+    } else toast(ok ? (shown ? 'Showing in Dheytshen now.' : `Done. ${d.name} got Nu ${d.nu} credit.`) : (shown ? 'Kept out of Dheytshen.' : 'Marked not ok.')); }
   catch (err) { toast('Could not reach the server.', 1); done(); return; }
   adLoad();
 });
@@ -1070,7 +1083,7 @@ function showSong(song, peek){
   if (locked) { $('lockDays').textContent = `${wait} day${wait>1?'s':''}`; $('lockOn').textContent = `Come back on ${nb.getDate()} ${MON[nb.getMonth()]}.`; }
   curSong = song; $('demoWarn').classList.toggle('hidden', !!song.audio);
   $('sTitle').textContent = song.title;
-  $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${SPICE(song.spice||3)}.`;
+  $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${SPICE(song.spice||3)}${song.sound?` · ${song.sound}`:''}.`;
   renderLyrics($('sLyrics'), song.lyrics);
   $('tapeName').textContent = song.name.slice(0,14); $('tapeSub').textContent = isB ? 'Birthday special' : SPICE(song.spice||3).replace(/^\S+ /,'') + ' roast';
 }
@@ -1116,7 +1129,7 @@ async function clubLoad(){
   if (!API) return;
   try { const r = await fetch(API+'/members', {headers: clubHead()}); if (!r.ok) return; const d = await r.json();
     club.rules = d.rules || club.rules; club.member = d.member; club.quote = d.quote; club.claims = d.claims || [];
-    if (d.slang) slang = d.slang;
+    if (d.slang) slang = d.slang; club.songs = d.songs || [];
     if (club.token && !d.member) { club.token = null; try { localStorage.removeItem(CLUB_KEY); } catch (e) {} }
   } catch (e) {}
   showPay();
@@ -1130,7 +1143,7 @@ function showPay(){
   $('payBox').classList.toggle('hidden', payPrice === 0);
   $('qr').classList.toggle('hidden', !pre); $('qrPlain').classList.toggle('hidden', pre);
   $('tapeP').innerHTML = pre ? '<b>Nu 49</b>already filled in when you scan' : `<b>Nu ${payPrice}</b>type this amount in your bank app`;
-  $('payStep2').textContent = pre ? 'Nu 49 is already filled in. Put the order code in the remarks and pay.' : `Type Nu ${payPrice}, put the order code in the remarks and pay.`;
+  $('payStep2').textContent = pre ? 'Pay with the code in remarks.' : `Pay Nu ${payPrice} with the code in remarks.`;
   const msg = q.free ? 'This is your free Dheytshen song. Just tap Send.' : q.member ? `Dheytshen price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Lozey Dheytshen members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
   $('payClub').innerHTML = msg; $('payClub').classList.toggle('hidden', !msg);
   $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
@@ -1139,10 +1152,10 @@ function showPay(){
 }
 
 let joinMode = true;
-const perks = () => { const r = club.rules; return [`Songs for Nu ${r.member} instead of Nu ${r.guest}`, r.freeEvery ? `A free song after every ${r.freeEvery} you buy` : '', `Nu ${r.share} credit when you share your song (send a screenshot)`, `Nu ${r.feedback} off your next song when you send feedback`, 'Post your song card to the Wall'].filter(Boolean); };
+const perks = () => { const r = club.rules; return [`Songs for Nu ${r.member} instead of Nu ${r.guest}`, r.freeEvery ? `A free song after every ${r.freeEvery} you buy` : '', `Nu ${r.share} credit when you share your song (send a screenshot)`, `Nu ${r.feedback} off your next song when you send feedback`, 'Post songs, jokes, slang ideas and pictures to the group'].filter(Boolean); };
 function clubRender(){
   const m = club.member;
-  $('clubOut').classList.toggle('hidden', !!m); $('clubIn').classList.toggle('hidden', !m);
+  $('clubOut').classList.toggle('hidden', !!m); $('clubIn').classList.toggle('hidden', !m); $('compose').classList.toggle('hidden', !m);
   $('perks').innerHTML = perks().map(t=>`<li>${esc(t)}</li>`).join('');
   if (!API) { $('cHint').textContent = 'Lozey Dheytshen opens on the live site.'; return; }
   if (!m) return;
@@ -1151,14 +1164,37 @@ function clubRender(){
   $('cPrice').textContent = club.quote?.price ?? club.rules.member;
   if (m.freeEvery) { const done = m.freeEvery - m.toFree; $('cBar').style.width = Math.round(done/m.freeEvery*100)+'%'; $('cToFree').textContent = m.free ? `You have ${m.free} free song${m.free>1?'s':''} waiting. Your next song is free.` : `${m.toFree} more paid song${m.toFree>1?'s':''} to a free one.`; }
   else { $('cBar').style.width = '0'; $('cToFree').textContent = ''; }
-  const mine = orders.filter(o=>o.status==='ready' && !o.test);
+  const mine = orders.filter(o=>o.status==='ready' && !o.test).map(o=>({id:o.id, title:o.title, name:o.name}));
+  for (const x of (club.songs||[])) if (x.status==='ready' && !mine.some(o=>o.id===x.id)) mine.push(x);
+  $('compose').classList.remove('hidden');
   const st = (k,id) => club.claims.find(c=>c.kind===k && c.orderId===id)?.status;
   const lab = {pending:'sent, waiting for the team', ok:'done', no:'not accepted'};
   const btn = (k,id,label) => { const x = st(k,id); return x ? `<button class="btn ghost" type="button" disabled>${esc(label.split(' ·')[0])} · ${lab[x]}</button>` : `<button class="btn ${k==='post'?'ghost':'dark'}" type="button" data-claim="${k}" data-id="${esc(id)}">${esc(label)}</button>`; };
   $('cSongs').innerHTML = mine.length ? mine.map(o=>`<div class="card" style="margin-bottom:10px"><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)}</small>
-    <div class="btns" style="margin-top:8px">${btn('share',o.id,`Shared it · +Nu ${club.rules.share}`)}${btn('feedback',o.id,`Feedback · Nu ${club.rules.feedback} off`)}${btn('post',o.id,'Post to the Wall')}</div></div>`).join('')
-    : '<p class="empty">Songs you make on this phone show here once they are ready.</p>';
+    <div class="btns" style="margin-top:8px">${btn('share',o.id,`Shared it · +Nu ${club.rules.share}`)}${btn('feedback',o.id,`Feedback · Nu ${club.rules.feedback} off`)}${btn('post',o.id,'Post to Dheytshen')}</div></div>`).join('')
+    : '<p class="empty">Your songs show here once they are ready. Songs you made before joining show on the phone you made them on.</p>';
 }
+const TAGS = [['joke','😂 Joke'],['slang','🗣️ Slang idea'],['feedback','💬 Feedback'],['pic','📸 Picture'],['other','✨ Anything']];
+let cTag = 'joke', cPicData = null;
+$('cTags').innerHTML = TAGS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${k===cTag}">${l}</button>`).join('');
+$('cTags').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cTag = b.dataset.t; for (const x of $('cTags').children) x.setAttribute('aria-pressed', x===b);
+  $('cText').placeholder = {joke:'Tell us a joke', slang:'Word = what it means, like "zhim bay = tasty"', feedback:'What should we make better?', pic:'Say something about your picture', other:'Anything fun'}[cTag]; });
+$('cPic').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try { const img = await createImageBitmap(f); const k = Math.min(1, 900/Math.max(img.width,img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cPicData = c.toDataURL('image/jpeg', .7);
+    $('cPicPrev').src = cPicData; $('cPicPrev').classList.remove('hidden'); }
+  catch (err) { toast('That file did not open as a picture.', 1); }
+});
+$('cPost').addEventListener('click', async () => {
+  const text = $('cText').value.trim(); if (!text && !cPicData) return toast('Write something or add a picture.', 1);
+  const done = press($('cPost'), 'Posting…');
+  try { const r = await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify({action:'note', tag:cTag, text, pic:cPicData||undefined})}); const d = await r.json();
+    if (!r.ok) toast(d.error || 'That did not work.', 1);
+    else { toast('Posted. It shows here once the team says ok.'); $('cText').value=''; $('cPic').value=''; cPicData=null; $('cPicPrev').classList.add('hidden'); }
+  } catch (e) { toast('Could not reach the server.', 1); }
+  done();
+});
 const setMode = j => { joinMode = j; $('cJoinT').classList.toggle('on', j); $('cLogT').classList.toggle('on', !j); $('cJoinT').setAttribute('aria-pressed', j); $('cLogT').setAttribute('aria-pressed', !j);
   $('cNameRow').classList.toggle('hidden', !j); $('cGo').textContent = j ? 'Join Dheytshen' : 'Log in'; $('cPin').autocomplete = j ? 'new-password' : 'current-password'; };
 $('cJoinT').addEventListener('click', () => setMode(true)); $('cLogT').addEventListener('click', () => setMode(false));
@@ -1188,7 +1224,7 @@ $('cSongs').addEventListener('click', e => {
   const b = e.target.closest('[data-claim]'); if (!b) return;
   claim = {kind: b.dataset.claim, id: b.dataset.id}; claimShot = null; claimStars = 5; drawStars();
   ['claimWhere','claimShot','claimText','claimCap'].forEach(i => $(i).value = '');
-  $('claimH').textContent = {share:`Shared it? Get Nu ${club.rules.share} credit`, feedback:`Feedback for Nu ${club.rules.feedback} off`, post:'Post your song to the Wall'}[claim.kind];
+  $('claimH').textContent = {share:`Shared it? Get Nu ${club.rules.share} credit`, feedback:`Feedback for Nu ${club.rules.feedback} off`, post:'Post your song to Dheytshen'}[claim.kind];
   $('claimShare').classList.toggle('hidden', claim.kind!=='share'); $('claimFb').classList.toggle('hidden', claim.kind!=='feedback'); $('claimPost').classList.toggle('hidden', claim.kind!=='post');
   $('claimBox').classList.remove('hidden'); $('claimBox').scrollIntoView({behavior:'smooth', block:'center'});
 });
@@ -1209,7 +1245,7 @@ $('claimGo').addEventListener('click', async () => {
   const done = press($('claimGo'), 'Sending…');
   try { const r = await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify(body)}); const d = await r.json();
     if (!r.ok) toast(d.error || 'That did not work.', 1);
-    else { toast(claim.kind==='post' ? 'Sent. It shows on the Wall once the team says ok.' : 'Sent. Your credit lands once the team checks it.'); club.claims.push({kind: claim.kind, orderId: claim.id, status:'pending'}); claim = null; $('claimBox').classList.add('hidden'); clubRender(); } }
+    else { toast(claim.kind==='post' ? 'Sent. It shows in Dheytshen once the team says ok.' : 'Sent. Your credit lands once the team checks it.'); club.claims.push({kind: claim.kind, orderId: claim.id, status:'pending'}); claim = null; $('claimBox').classList.add('hidden'); clubRender(); } }
   catch (e) { toast('Could not reach the server.', 1); }
   done();
 });
@@ -1217,16 +1253,18 @@ $('claimGo').addEventListener('click', async () => {
 let liked = {}; try { liked = JSON.parse(localStorage.getItem('lozey.liked') || '{}'); } catch (e) {}
 let wallAud = null;
 async function wallLoad(){
-  if (!API) { $('wallList').innerHTML = '<p class="empty">The Wall opens on the live site.</p>'; return; }
-  $('wallList').innerHTML = '<p class="making">Loading the Wall…</p>';
+  if (!API) { $('wallList').innerHTML = '<p class="empty">The group feed opens on the live site.</p>'; return; }
+  $('wallList').innerHTML = '<p class="making">Loading…</p>';
   try { const r = await fetch(API+'/wall'); const d = await r.json(); const ps = d.posts || [];
-    $('wallList').innerHTML = ps.length ? ps.map(p=>`<div class="wcard">
+    const TAGL = {joke:'😂 Joke', slang:'🗣️ Slang', feedback:'💬 Feedback', pic:'📸 Picture', other:'✨ Post'};
+    $('wallList').innerHTML = ps.length ? ps.map(p=> p.type==='note' ? `<div class="ncard"><span class="tag">${TAGL[p.tag]||'Post'}</span>${p.pic?`<img src="${esc(p.pic)}" alt="Picture posted by ${esc(p.by||'a member')}" loading="lazy">`:''}${p.text?`<p>${esc(p.text)}</p>`:''}
+      <div class="wrow"><small class="note" style="flex:1">by ${esc(p.by||'a member')}</small><button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}" style="flex:0 0 auto">💚 <span>${p.likes}</span></button></div></div>` : `<div class="wcard">
       <div class="wface"><small>${esc(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS'})[p.occ]||'FOR YOU')}</small><b>${esc(p.nick)}</b><i>"${esc(p.title)}"</i>
         ${(p.stickers||[]).slice(0,8).map(t=>`<span class="s${isChip(t.k)?' chip':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r||0}deg">${esc(STK[t.k]||'')}</span>`).join('')}</div>
       ${p.caption?`<p class="wcap">${esc(p.caption)}</p>`:''}<small class="note" style="color:#bdbdb2">by ${esc(p.by||'a member')} · ${SPICE(p.spice||3)}</small>
       <div class="wrow">${p.audio?`<button class="btn go" type="button" data-play="${esc(p.audio)}">▶ Play</button>`:''}<button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}">💚 <span>${p.likes}</span></button><a class="btn ghost" href="#song-${esc(p.orderId)}">Open</a></div></div>`).join('')
-      : '<p class="empty">Nothing on the Wall yet. Be the first: post your song from <a href="#club">Dheytshen</a>.</p>'; }
-  catch (e) { $('wallList').innerHTML = '<p class="empty">Could not load the Wall. Check your internet.</p>'; }
+      : '<p class="empty">Nothing here yet. Join and be the first to post.</p>'; }
+  catch (e) { $('wallList').innerHTML = '<p class="empty">Could not load the group feed. Check your internet.</p>'; }
 }
 $('wallList').addEventListener('click', async e => {
   const pl = e.target.closest('[data-play]'), lk = e.target.closest('[data-like]');
@@ -1257,14 +1295,13 @@ function route(){
     }).catch(()=>toast('Could not load the song. Check your internet.'));
     song = null;
   }
-  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : (['make','pay','orders','admin','wall','club'].includes(h) ? h : 'make');
-  for (const v of ['make','pay','orders','admin','song','wall','club']) $('v-'+v).classList.toggle('hidden', v!==view);
-  for (const n of ['make','orders','admin','wall','club']) $('n-'+n).classList.toggle('on', n===view);
-  if (view!=='wall') wallAud?.pause();
+  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : h==='wall' ? 'club' : (['make','pay','orders','admin','club'].includes(h) ? h : 'make');
+  for (const v of ['make','pay','orders','admin','song','club']) $('v-'+v).classList.toggle('hidden', v!==view);
+  for (const n of ['make','orders','admin','club']) $('n-'+n).classList.toggle('on', n===view);
+  if (view!=='club') wallAud?.pause();
   $('hero').classList.toggle('hidden', !(view==='make'||view==='song'));
   if (view==='pay') { $('payCode').textContent = $('jRemark').textContent = cur.id; showPay(); clubLoad(); }
-  if (view==='club') { clubRender(); clubLoad(); }
-  if (view==='wall') wallLoad();
+  if (view==='club') { clubRender(); clubLoad(); wallLoad(); refreshMine(); }
   if (view==='orders') { myList(); refreshMine(); }
   if (view==='admin') { adList(); adLoad(); }
   if (view==='song') showSong(song, h.startsWith('peek-'));

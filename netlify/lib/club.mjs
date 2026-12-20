@@ -5,6 +5,8 @@ import { settings, PRICE, env } from './shared.mjs';
 
 export const members = () => getStore({ name: 'lozey-members', consistency: 'strong' });
 export const promos = () => getStore({ name: 'lozey-promos', consistency: 'strong' });
+export const pics = () => getStore({ name: 'lozey-pics', consistency: 'strong' });
+export const NOTE_TAGS = ['joke', 'slang', 'feedback', 'pic', 'other'];
 
 // ---------- rules the team can change in Admin > Settings ----------
 export const RULES0 = { guest: PRICE, member: 39, freeEvery: 5, share: 5, feedback: 10 };

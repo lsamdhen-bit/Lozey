@@ -13,6 +13,11 @@ export const STYLE_PROMPT = {
   'Rap': 'Playful hip hop roast track, bouncy boom bap beat, cheeky confident rap verses, shouted group hook in the chorus, light and funny, party vibe, about one minute long.',
   'Boedra folk': 'Gentle Bhutanese boedra-style folk song with a playful twist, plucked dranyen lute, soft hand drum, warm singing voice with a teasing smile, sing-along chorus, about one minute long.',
   'Acoustic': 'Light acoustic guitar song, warm and teasing, simple strummed chords, friendly solo vocal, clap-along chorus, cosy birthday party feel, about one minute long.',
+  'Lo-fi': 'Chill lo-fi hip hop song, dusty drums, warm keys, soft sung vocal with a smile, playful teasing lyrics, relaxed bedroom pop feel, clear words, about one minute long.',
+  'Pop punk': 'Fast fun pop punk song, bright electric guitars, energetic drums, shouty sing-along chorus, cheeky teasing vocal, party energy, clear words, about one minute long.',
+  'Reggae': 'Sunny reggae song, offbeat guitar skank, bouncy bass, laid-back cheeky vocal, sing-along chorus, happy summer party feel, clear words, about one minute long.',
+  'Trap': 'Hard-hitting trap beat, booming 808 bass, fast hi-hats, confident playful rap vocal roasting a friend, catchy chanted hook, funny not mean, clear words, about one minute long.',
+  'EDM': 'Upbeat EDM dance-pop track, big synth drops, four-on-the-floor kick, bright energetic vocal, catchy chant chorus, club party vibe, clear words, about one minute long.',
 };
 
 // Same starter blocklist as the page, checked again on the server.
@@ -39,7 +44,7 @@ export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','
 export const publicView = o => ({ // never includes wa (the buyer's number) or edit
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
-  price: o.price ?? PRICE, member: !!o.memberId, spice: o.spice || 3, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
+  price: o.price ?? PRICE, member: !!o.memberId, spice: o.spice || 3, sound: o.sound || null, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
 // Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own variable in Netlify,
@@ -81,7 +86,19 @@ export const defaultEngine = () => {
   const want = env('SONG_MAKER'), ready = enginesReady();
   return ready.includes(want) ? want : ready[0] || null;
 };
-const prompt = o => STYLE_PROMPT[o.style] || STYLE_PROMPT['Rigsar pop'];
+// Each song gets its own sound, picked from the chilli level so a mild roast sounds sweet and a hot one hits hard.
+// Older orders keep the style they were made with.
+export const SOUNDS = {
+  mild: ['Acoustic', 'Boedra folk', 'Lo-fi'],
+  medium: ['Rigsar pop', 'Pop punk', 'Reggae'],
+  hot: ['Rap', 'Trap', 'EDM'],
+};
+export function pickSound(spice, id) {
+  const pool = spice <= 2 ? SOUNDS.mild : spice <= 3 ? SOUNDS.medium : SOUNDS.hot;
+  const h = [...String(id || Math.random())].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+  return pool[h % pool.length];
+}
+const prompt = o => STYLE_PROMPT[o.sound] || STYLE_PROMPT[o.style] || STYLE_PROMPT['Rigsar pop'];
 
 async function falClient() {
   const key = env('FAL_KEY');

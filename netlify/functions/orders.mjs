@@ -1,5 +1,5 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
-import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE, STICKERS } from '../lib/shared.mjs';
+import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE, STICKERS, pickSound } from '../lib/shared.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { members, rules, quote, memberFrom } from '../lib/club.mjs';
 
@@ -57,6 +57,7 @@ export default async (req) => {
   // Price: Nu 49 for guests, less for club members, after their free songs and credit.
   const m = await memberFrom(req), q = quote(m, await rules());
   Object.assign(o, { price: q.price, memberId: m?.phone || null, creditUsed: q.credit, freeUsed: q.free });
+  o.sound = pickSound(o.spice, id);
   if (!ID_RE.test(id)) return json({ error: 'bad id' }, 400);
   if (!o.name || !o.title || o.lyrics.length < 20) return json({ error: 'missing name, title or lyrics' }, 400);
   if (blocked(`${o.name} ${o.nick} ${o.title} ${o.lyrics}`)) return json({ error: 'too mean' }, 422);

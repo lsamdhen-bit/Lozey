@@ -1,6 +1,6 @@
 // Lozey Club: join, log in, see credit and rewards, claim share and feedback rewards, post to the Wall.
 import { orders, json, ID_RE, alertTeam, blocked, settings } from '../lib/shared.mjs';
-import { members, promos, rules, phoneKey, newMember, pinOk, newToken, memberFrom, memberView, quote } from '../lib/club.mjs';
+import { members, promos, pics, NOTE_TAGS, rules, phoneKey, newMember, pinOk, newToken, memberFrom, memberView, quote } from '../lib/club.mjs';
 import { randomBytes } from 'node:crypto';
 
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
@@ -20,13 +20,17 @@ export default async (req) => {
   const r = await rules();
   if (req.method === 'GET') {
     const m = await memberFrom(req);
-    const mine = [];
+    const mine = [], songs = [];
     if (m) {
       const { blobs } = await promos().list();
-      for (const b of blobs) { const p = await promos().get(b.key, { type: 'json' }); if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, status: p.status, at: p.at }); }
+      for (const b of blobs) { const p = await promos().get(b.key, { type: 'json' }); if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, tag: p.tag, text: p.kind === 'note' ? p.text : undefined, status: p.status, at: p.at }); }
+      // Songs this member ordered while logged in, so they show on any phone.
+      const ob = (await orders().list()).blobs;
+      for (const b of ob) { const o = await orders().get(b.key, { type: 'json' }); if (o?.memberId === m.phone && !o.test) songs.push({ id: o.id, title: o.title, name: o.name, status: o.status, at: o.paidAt || o.created }); }
+      songs.sort((a, b) => b.at - a.at);
     }
     const slang = await settings().get('slang', { type: 'json' }).catch(() => null);
-    return json({ rules: r, member: m ? memberView(m, r) : null, quote: quote(m, r), claims: mine, slang: slang?.text || null });
+    return json({ rules: r, member: m ? memberView(m, r) : null, quote: quote(m, r), claims: mine, songs, slang: slang?.text || null });
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
   let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
@@ -65,6 +69,24 @@ export default async (req) => {
     m.tokens = (m.tokens || []).filter(t => t !== req.headers.get('x-member'));
     await members().setJSON(m.phone, m);
     return json({ ok: true });
+  }
+
+  if (b.action === 'note') {
+    // A post for the Dheytshen feed: a joke, a slang idea, feedback, a picture or anything. The promos team checks it first.
+    const tag = NOTE_TAGS.includes(b.tag) ? b.tag : 'other', text = str(b.text, 280);
+    const pic = typeof b.pic === 'string' ? b.pic : '';
+    if (pic && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pic) || pic.length > 700000)) return json({ error: 'That picture is too big or not a picture.' }, 400);
+    if (!text && !pic) return json({ error: 'Write something or add a picture.' }, 400);
+    if (text && blocked(text)) return json({ error: 'Keep it kind, please.' }, 422);
+    const { blobs } = await promos().list({ prefix: 'note:' });
+    let waiting = 0;
+    for (const x of blobs) { const p = await promos().get(x.key, { type: 'json' }); if (p?.phone === m.phone && p.status === 'pending') waiting++; }
+    if (waiting >= 10) return json({ error: 'You have 10 posts waiting for the team. Try again once they check them.' }, 429);
+    const id = randomBytes(5).toString('hex'), key = `note:${id}`;
+    if (pic) await pics().set(id, pic);
+    await promos().setJSON(key, { key, id, kind: 'note', tag, text, hasPic: !!pic, phone: m.phone, name: m.name, status: 'pending', at: Date.now(), likes: 0 });
+    try { await alertTeam(`${m.name} posted ${tag === 'pic' ? 'a picture' : tag === 'slang' ? 'a slang idea' : 'a ' + tag} for Dheytshen. Check it in Admin > Promos.`); } catch {}
+    return json({ ok: true, status: 'pending' }, 201);
   }
 
   if (b.action === 'share' || b.action === 'feedback' || b.action === 'post') {

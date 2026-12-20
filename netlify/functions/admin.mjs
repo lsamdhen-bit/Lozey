@@ -2,7 +2,7 @@
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
 import { orders, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
-import { members, promos, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
+import { members, promos, pics, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
 
 // Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
 async function countForMember(o) {
@@ -91,9 +91,10 @@ export default async (req) => {
     const pb = (await promos().list()).blobs;
     const ps = (await Promise.all(pb.map(b => promos().get(b.key, { type: 'json' })))).filter(Boolean).sort((a, b) => b.at - a.at);
     out.club.pending = ps.filter(p => p.status === 'pending').length;
-    out.club.onWall = ps.filter(p => p.kind === 'post' && p.status === 'ok').length;
+    out.club.onWall = ps.filter(p => (p.kind === 'post' || p.kind === 'note') && p.status === 'ok').length;
     if (can(role, 'promos')) {
-      out.promos = ps.slice(0, 120).map(p => ({ ...p, shot: p.status === 'pending' ? p.shot : undefined }));
+      out.promos = await Promise.all(ps.slice(0, 120).map(async p => ({ ...p, shot: p.status === 'pending' ? p.shot : undefined,
+        pic: p.kind === 'note' && p.hasPic ? (p.status === 'pending' ? await pics().get(p.id) : `/api/wall?pic=${p.id}`) : undefined })));
       out.memberList = ms.sort((a, b) => b.joined - a.joined).slice(0, 200).map(m => ({ name: m.name, credit: m.credit, paid: m.paid, free: m.free, songs: m.songs, joined: m.joined }));
     }
     return json(out);
@@ -121,14 +122,14 @@ export default async (req) => {
   }
 
   if (b.action === 'promo-ok' || b.action === 'promo-no') {
-    if (!/^(share|feedback|post):LZ[A-Z0-9]{4}$/.test(b.key || '')) return json({ error: 'bad key' }, 400);
+    if (!/^((share|feedback|post):LZ[A-Z0-9]{4}|note:[0-9a-f]{10})$/.test(b.key || '')) return json({ error: 'bad key' }, 400);
     const p = await promos().get(b.key, { type: 'json' });
     if (!p) return json({ error: 'not found' }, 404);
-    if (p.status !== 'pending' && !(p.kind === 'post' && b.action === 'promo-no')) return json({ error: `already ${p.status}` }, 409);
+    if (p.status !== 'pending' && !((p.kind === 'post' || p.kind === 'note') && b.action === 'promo-no')) return json({ error: `already ${p.status}` }, 409);
     const r = await rules();
     if (b.action === 'promo-ok') {
       p.status = 'ok'; p.okAt = Date.now(); p.by = me;
-      if (p.kind !== 'post') {
+      if (p.kind === 'share' || p.kind === 'feedback') {
         const m = await members().get(p.phone, { type: 'json' });
         if (!m) return json({ error: 'member not found' }, 404);
         p.nu = p.kind === 'share' ? r.share : r.feedback;
