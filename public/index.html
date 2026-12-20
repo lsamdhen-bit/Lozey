@@ -888,16 +888,20 @@ $('csv').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
 });
-const GROUPS = [
-  ['checking', 'Check payment', o => !o.test && o.status==='checking'],
-  ['failed', 'Song problem', o => !o.test && o.status==='failed'],
-  ['making', 'Making', o => !o.test && o.status==='making'],
-  ['ready', 'Ready to send', o => !o.test && o.status==='ready'],
-  ['rejected', 'Payment not found', o => !o.test && o.status==='rejected'],
-  ['other', 'Other', o => !o.test && !['checking','failed','making','ready','rejected'].includes(o.status)],
-  ['test', 'Tests', o => !!o.test],
-];
-const GROUP_OPEN = ['checking','failed','making'], grpOpen = {};
+// Orders grouped by the team member who checked them. New payments wait at the top for anyone.
+const whoOf = o => o.approvedBy || o.rejectedBy || '';
+const WHO = w => w==='unset' || w==='' ? 'Before team logins' : w;
+function orderGroups(l){
+  const g = [['checking', 'Check payment', l.filter(o => !o.test && o.status==='checking')]];
+  const done = l.filter(o => !o.test && o.status!=='checking'), names = {};
+  for (const o of done) { const w = WHO(whoOf(o)); (names[w] = names[w] || []).push(o); }
+  const me = adData?.me || null;
+  Object.keys(names).sort((a,b) => (b===me)-(a===me) || (a==='Before team logins')-(b==='Before team logins') || a.localeCompare(b))
+    .forEach(w => g.push(['who:'+w, w === me ? `${w} (you)` : w, names[w]]));
+  g.push(['test', 'Tests', l.filter(o => !!o.test)]);
+  return g;
+}
+const GROUP_OPEN = ['checking'], grpOpen = {};
 document.addEventListener('toggle', e => { const d = e.target; if (d.classList?.contains('ogroup')) grpOpen[d.dataset.g] = d.open; }, true);
 function adList(){
   const all = API ? (srv||[]) : orders;
@@ -919,8 +923,8 @@ function adList(){
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
   </div>`;
   const when = o => o.paidAt || o.created || 0;
-  const groups = GROUPS.map(([k,label,test]) => [k, label, l.filter(o => test(o)).sort((a,b)=>when(b)-when(a))]).filter(g => g[2].length);
-  $('adList').innerHTML = groups.length ? groups.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k))?' open':''}><summary>${label} <span class="cnt">${os.length}</span></summary>${os.map(card).join('')}</details>`).join('')
+  const groups = orderGroups(l).map(([k,label,os]) => [k, label, os.sort((a,b)=>when(b)-when(a))]).filter(g => g[2].length);
+  $('adList').innerHTML = groups.length ? groups.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('')
     : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
 }
