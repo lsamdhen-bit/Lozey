@@ -22,7 +22,7 @@ export default async (req) => {
   await orders().setJSON(id, o);
   try {
     await alertTeam(o.status === 'ready'
-      ? `Song ready for order ${id} (${o.name}) in ${Math.round(o.tookMs / 1000)} seconds.`
+      ? `Song ready for order ${id} (${o.name}). Send it to the buyer: Lozey > Orders > Send on WhatsApp. ${new URL(req.url).origin}/#admin`
       : `Song failed for order ${id} (${o.name}): ${o.error}. Try again in Admin.`);
   } catch {}
   if (o.status === 'ready') { try { await warnIfLow(o.engine); } catch (e) { console.log('credit check', String(e).slice(0, 120)); } }

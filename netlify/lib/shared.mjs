@@ -230,10 +230,32 @@ export async function telegramChat() {
 }
 
 // Admin: find the newest group (or chat) the bot has seen, save it, and send a hello there.
-export async function connectTelegram() {
+// Telegram buttons: Telegram calls /api/telegram when someone taps Paid or Not paid on an order alert.
+// The secret comes from the bot token, so no extra setting is needed, and only Telegram knows it.
+export const tgSecret = () => createHash('sha256').update('lozey-tg:' + env('TELEGRAM_BOT_TOKEN')).digest('hex').slice(0, 48);
+export async function ensureTgWebhook(origin, force) {
+  const token = env('TELEGRAM_BOT_TOKEN');
+  if (!token || !/^https:\/\//.test(origin || '')) return 'off';
+  const url = origin + '/api/telegram';
+  const s = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
+  const mark = createHash('sha256').update(url + tgSecret()).digest('hex').slice(0, 16);
+  if (!force && s.hook === mark) return 'ok';
+  const r = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url, secret_token: tgSecret(), allowed_updates: ['callback_query'] }) }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  if (d.ok) { await settings().setJSON('telegram', { ...s, hook: mark }); return 'set'; }
+  console.log('telegram webhook', r?.status, String(d.description || '').slice(0, 120));
+  return 'failed';
+}
+
+export async function connectTelegram(origin) {
   const token = env('TELEGRAM_BOT_TOKEN');
   if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Netlify first, then Trigger deploy.' };
   const base = `https://api.telegram.org/bot${token}`;
+  // The buttons use a webhook, and Telegram won't list new chats while one is set, so pause it while we look.
+  await fetch(`${base}/deleteWebhook`).catch(() => {});
+  const old = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
+  if (old.hook) { delete old.hook; await settings().setJSON('telegram', old).catch(() => {}); }
   const r = await fetch(`${base}/getUpdates`);
   const d = await r.json().catch(() => ({}));
   if (!d.ok) return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Netlify.' : 'Telegram did not answer. Try again in a minute.' };
@@ -247,7 +269,8 @@ export async function connectTelegram() {
   const title = pick.title || [pick.first_name, pick.last_name].filter(Boolean).join(' ') || 'your chat';
   await settings().setJSON('telegram', { chatId: String(pick.id), title, at: Date.now() });
   await fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: pick.id, text: 'Lozey is connected. New orders will show up here with the payment screenshot.' }) }).catch(() => {});
+    body: JSON.stringify({ chat_id: pick.id, text: 'Lozey is connected. New orders show up here with the payment screenshot and two buttons: Paid and Not paid.' }) }).catch(() => {});
+  if (origin) await ensureTgWebhook(origin, true).catch(() => {});
   return { title };
 }
 // Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (a person or a group, so a team can share it).
@@ -255,7 +278,9 @@ export async function connectTelegram() {
 // Alerts never block or break an order: they give up after 8 seconds and swallow errors.
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 
-export async function alertTeam(text, shotDataUrl) {
+// orderId: add Paid / Not paid buttons that check the payment from Telegram.
+export const tgButtons = id => ({ inline_keyboard: [[{ text: '\u2713 Paid', callback_data: 'ok:' + id }, { text: '\u2717 Not paid', callback_data: 'no:' + id }]] });
+export async function alertTeam(text, shotDataUrl, orderId) {
   const jobs = [];
   const token = env('TELEGRAM_BOT_TOKEN'), chat = await telegramChat();
   if (token && chat) {
@@ -266,9 +291,10 @@ export async function alertTeam(text, shotDataUrl) {
       fd.append('chat_id', chat);
       fd.append('caption', text.slice(0, 1000));
       fd.append('photo', new Blob([Buffer.from(m[2], 'base64')], { type: m[1] }), 'payment.' + m[1].split('/')[1]);
+      if (orderId) fd.append('reply_markup', JSON.stringify(tgButtons(orderId)));
       jobs.push(fetch(`${base}/sendPhoto`, { method: 'POST', body: fd }));
     } else {
-      jobs.push(fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text }) }));
+      jobs.push(fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text, ...(orderId ? { reply_markup: tgButtons(orderId) } : {}) }) }));
     }
   }
   const hook = env('ALERT_WEBHOOK_URL');

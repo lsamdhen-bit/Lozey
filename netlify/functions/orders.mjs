@@ -1,5 +1,5 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
-import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE, STICKERS, pickSound } from '../lib/shared.mjs';
+import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, ensureTgWebhook, PRICE, STICKERS, pickSound } from '../lib/shared.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { members, rules, quote, memberFrom } from '../lib/club.mjs';
 
@@ -70,7 +70,8 @@ export default async (req) => {
   if (m && (q.credit || q.free)) { m.credit -= q.credit; if (q.free) m.free -= 1; await members().setJSON(m.phone, m); }
   const admin = `${url.origin}/#admin`;
   try {
-    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot);
+    await ensureTgWebhook(url.origin).catch(() => {});
+    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot, id);
   } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
   return json({ ...publicView(o), edit: o.edit }, 201);
 };

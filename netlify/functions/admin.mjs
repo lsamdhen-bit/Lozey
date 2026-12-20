@@ -1,7 +1,15 @@
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
-import { orders, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { orders, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+
+// A tap on Paid / Not paid in the Telegram group reaches here from /api/telegram, which logs in as the owner
+// and names the person who tapped. Only the owner login can name someone else.
+function whoDid(req) {
+  let raw = req.headers.get('x-tg-by') || ''; try { raw = decodeURIComponent(raw); } catch { raw = ''; }
+  const me = adminWho(req), by = raw.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 40);
+  return by && roleOf(me) === 'owner' ? `${by} (Telegram)` : me;
+}
 import { members, promos, pics, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
 
 // Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
@@ -44,7 +52,7 @@ Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 
 async function begin(req, o, engine) {
-  o.approvedBy = adminWho(req) || null;
+  o.approvedBy = whoDid(req) || null;
   await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
@@ -70,6 +78,7 @@ export default async (req) => {
 
   const me = adminWho(req), role = roleOf(me);
   if (req.method === 'GET') {
+    await ensureTgWebhook(new URL(req.url).origin).catch(() => {});
     const { blobs } = await orders().list();
     const list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean);
     list.sort((a, b) => (b.paidAt || b.created) - (a.paidAt || a.created));
@@ -146,7 +155,7 @@ export default async (req) => {
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Netlify yet` }, 409);
 
   if (b.action === 'telegram') {
-    const t = await connectTelegram().catch(e => ({ error: String(e.message || e).slice(0, 160) }));
+    const t = await connectTelegram(new URL(req.url).origin).catch(e => ({ error: String(e.message || e).slice(0, 160) }));
     return json(t, t.error ? 409 : 200);
   }
 
@@ -174,7 +183,7 @@ export default async (req) => {
   if (!o) return json({ error: 'not found' }, 404);
 
   if (b.action === 'reject' && o.status === 'checking') {
-    o.status = 'rejected'; o.rejectedBy = adminWho(req) || null;
+    o.status = 'rejected'; o.rejectedBy = whoDid(req) || null;
     await refundMember(o).catch(e => console.log('refund', String(e).slice(0, 120)));
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
     return json(await begin(req, o, engine));
