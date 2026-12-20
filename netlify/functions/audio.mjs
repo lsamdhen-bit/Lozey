@@ -8,7 +8,9 @@ export default async (req) => {
   if (!o || o.status !== 'ready') return new Response('not ready', { status: 404 });
   const mp3 = await songs().get(id, { type: 'arrayBuffer' });
   if (!mp3) return new Response('no audio', { status: 404 });
-  return new Response(mp3, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=86400' } });
+  const h = { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=86400' };
+  if (new URL(req.url).searchParams.get('dl')) h['content-disposition'] = `attachment; filename="lozey-${id}.mp3"`;
+  return new Response(mp3, { headers: h });
 };
 
 export const config = { path: '/api/audio' };

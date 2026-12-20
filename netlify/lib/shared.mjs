@@ -143,9 +143,13 @@ export async function makeWithLyria(o) {
   return b64(data);
 }
 
+// The words shown on the song page are the words sent to the singer. Section tags go in
+// lower case, which is how ACE-Step reads them, and the song is long enough for every line.
+export const singable = t => String(t || '').slice(0, 3500).split('\n').map(l => l.trim()).map(l => /^\[[^\]]+\]$/.test(l) ? l.toLowerCase() : l).join('\n');
+export const songSeconds = t => { const n = String(t || '').split('\n').filter(l => l.trim() && !/^\[/.test(l.trim())).length; return Math.max(45, Math.min(120, 15 + n * 5)); };
 export async function makeWithAceStep(o) {
   const url = 'https://api.deepinfra.com/v1/inference/ACE-Step/acestep-v15-xl-sft';
-  const body = { prompt: prompt(o), lyrics: o.lyrics.slice(0, 3500), response_format: 'mp3', duration: 60 };
+  const body = { prompt: prompt(o), lyrics: singable(o.lyrics), response_format: 'mp3', duration: songSeconds(o.lyrics) };
   const call = b => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `bearer ${env('DEEPINFRA_API_KEY')}` }, body: JSON.stringify(b) });
   let r = await call(body);
   if (r.status === 422) { delete body.duration; r = await call(body); } // in case "duration" isn't a field there

@@ -72,6 +72,9 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 .warn{background:light-dark(#fff1d6,#3a2508);border:1px solid light-dark(#f0c36b,#7a5310);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .err{background:light-dark(#fde8e6,#3d1311);border:1px solid light-dark(#f3b0aa,#8a2a24);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .lyrics{white-space:pre-wrap;font-size:16px;line-height:1.7;margin-top:10px}
+.dlrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dlrow .btn{text-align:center;text-decoration:none}
+.dlrow .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.poster{display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:18px}
 .lyrics .tag{display:block;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px}
 .lyrics .ln{display:block;border-radius:6px;padding:0 4px;transition:background .2s}
 .lyrics .ln.now{background:var(--saffron);color:var(--onS)}
@@ -448,9 +451,14 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
   <div class="card" id="songBody">
     <div class="btns" style="margin-top:0">
       <button class="btn dark" id="play" type="button">Play</button>
-      <button class="btn ghost" id="copy" type="button">Copy song link</button>
-      <button class="btn ghost" id="story" type="button">Story picture</button>
+      <button class="btn ghost" id="copy" type="button">Copy link</button>
     </div>
+    <div class="dlrow" id="dlRow">
+      <a class="btn go" id="dlSong" href="#" download>⬇ Song</a>
+      <a class="btn go" id="dlPoster" href="#" download>⬇ Poster</a>
+    </div>
+    <img id="poster" class="poster hidden" alt="Poster for this song">
+    <p class="note hidden" id="posterWait">Making the poster…</p>
     <div class="warn" id="demoWarn">Demo beat only. In the real app the AI-sung song plays here.</div>
     <audio id="aud" preload="none"></audio>
     <div class="lyrics" id="sLyrics"></div>
@@ -555,7 +563,7 @@ Language: ${o.lang==='en'?'English only, with a little Gen Z slang.':o.lang==='m
 Slang list (word = meaning). Use only these for Bhutanese words, each in a way that fits its meaning:
 ${slang}
 Rules: Roast only habits, stories and the inside jokes. Never mention looks, body, weight, skin, caste, religion, ethnicity, region, disability, health, mental health, sexuality, family problems, money problems or death. No swear words or slurs. It must feel like love from a friend, and end with a warm wish.
-Shape: a title, then about 12 to 16 short singable lines with section tags [Verse], [Chorus], [Verse], [Chorus].
+Shape: a title, then exactly 12 short singable lines (6 to 9 words each) with section tags: [Verse] 4 lines, [Chorus] 4 lines, [Verse] 4 lines. No other tags, no extra lines.
 Reply with JSON only: {"title": string, "lyrics": string with \\n between lines, "too_mean": boolean}`;
 
 async function viaClaude(o){
@@ -1006,10 +1014,9 @@ $('stkSave').addEventListener('click', async () => {
 
 /* ---------- story picture (1080 x 1920) for Instagram and TikTok ---------- */
 function wrap(g, text, x, y, maxW, lh){ const words = String(text).split(' '); let line=''; for (const w of words){ const t = line?line+' '+w:w; if (g.measureText(t).width>maxW && line){ g.fillText(line,x,y); y+=lh; line=w; } else line=t; } if (line) g.fillText(line,x,y); return y+lh; }
-$('story').addEventListener('click', async () => {
-  const song = curSong; if (!song) return;
-  const b = $('story'); b.disabled = true; b.textContent = 'Making picture...';
-  try {
+let posterUrl = null, posterFor = null;
+async function makePoster(song){
+  {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
     try { await document.fonts.load('800 80px Unbounded'); } catch (e) {}
     g.fillStyle = '#0a0a0a'; g.fillRect(0,0,1080,1920);
@@ -1050,13 +1057,19 @@ $('story').addEventListener('click', async () => {
       g.fillStyle = '#fff'; g.beginPath(); g.roundRect(310,1300,460,460,32); g.fill(); g.drawImage(q, 330, 1320, 420, 420);
     } catch (e) { g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(link.replace(/^https?:\/\//,''), 540, 1420); }
     g.fillStyle = '#c6ff00'; g.font = '800 56px Unbounded, system-ui, sans-serif'; g.fillText('Lozey', 540, 1850);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    const file = new File([blob], `lozey-${song.id}.png`, {type:'image/png'});
-    if (navigator.canShare?.({files:[file]})) { try { await navigator.share({files:[file], title:'Lozey roast song'}); } catch (e) {} }
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); toast('Picture saved. Post it to your story.'); }
-  } catch (e) { toast('Could not make the picture on this phone.'); }
-  b.disabled = false; b.textContent = 'Story picture';
-});
+    return await new Promise(r => c.toBlob(r, 'image/png'));
+  }
+}
+async function showPoster(song){
+  if (posterFor === song.id && posterUrl) return;
+  posterFor = song.id; $('poster').classList.add('hidden'); $('posterWait').classList.remove('hidden');
+  const dl = $('dlPoster'); dl.setAttribute('aria-disabled','true');
+  try { const blob = await makePoster(song); if (posterFor !== song.id) return;
+    if (posterUrl) URL.revokeObjectURL(posterUrl); posterUrl = URL.createObjectURL(blob);
+    $('poster').src = posterUrl; $('poster').classList.remove('hidden'); dl.href = posterUrl; dl.download = `lozey-${song.id}.png`; dl.removeAttribute('aria-disabled'); }
+  catch (e) { $('poster').classList.add('hidden'); toast('Could not make the poster on this phone.', 1); }
+  $('posterWait').classList.add('hidden');
+}
 
 /* ---------- song page / birthday card ---------- */
 function showSong(song, peek){
@@ -1085,6 +1098,11 @@ function showSong(song, peek){
   $('sTitle').textContent = song.title;
   $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${SPICE(song.spice||3)}${song.sound?` · ${song.sound}`:''}.`;
   renderLyrics($('sLyrics'), song.lyrics);
+  const ds = $('dlSong');
+  if (song.audio && /^\/api\/audio/.test(song.audio)) { ds.href = song.audio + (song.audio.includes('?')?'&':'?') + 'dl=1'; ds.download = `lozey-${song.id}.mp3`; ds.removeAttribute('aria-disabled'); }
+  else if (song.audio) { ds.href = song.audio; ds.removeAttribute('aria-disabled'); }
+  else { ds.href = '#'; ds.setAttribute('aria-disabled','true'); }
+  if (!locked) showPoster(song);
   $('tapeName').textContent = song.name.slice(0,14); $('tapeSub').textContent = isB ? 'Birthday special' : SPICE(song.spice||3).replace(/^\S+ /,'') + ' roast';
 }
 
