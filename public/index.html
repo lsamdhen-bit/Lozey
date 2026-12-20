@@ -123,6 +123,11 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 .locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
+.btn{transition:transform .08s,filter .15s,opacity .15s}.btn:active:not([disabled]){transform:scale(.96);filter:brightness(.85)}.btn[disabled]{opacity:.65;cursor:progress}
+.btn.busy::before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast.bad{background:#ff5470;color:#fff}
+.making{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px}.making::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);border-right-color:transparent;animation:spin .8s linear infinite}
 .empty{color:var(--mute);text-align:center;padding:24px 8px}
 .hidden{display:none!important}
 .spin{width:18px;height:18px;border:3px solid color-mix(in srgb,var(--onS) 27%,transparent);border-top-color:var(--onS);border-radius:50%;animation:s 1s linear infinite}
@@ -383,7 +388,9 @@ let soft = 0;       // how many times "make it softer" was pressed
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const code = () => 'LZ' + Math.random().toString(36).slice(2,6).toUpperCase();
-let tt; const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2600); };
+let tt; const toast = (m, bad) => { const t=$('toast'); t.textContent=m; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'), bad ? 7000 : Math.max(2600, m.length*55)); };
+// Shows a button is working: spinner + label, disabled only while its own request runs.
+const press = (b, label) => { const old = b.innerHTML; b.disabled = true; b.classList.add('busy'); b.setAttribute('aria-busy','true'); if (label) b.textContent = label; return () => { b.disabled = false; b.classList.remove('busy'); b.removeAttribute('aria-busy'); b.innerHTML = old; }; };
 const today0 = () => { const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const nextBday = iso => { if (!iso) return null; const [y,m,d]=iso.split('-').map(Number); const t=today0(); let n=new Date(t.getFullYear(), m-1, d); if (n < t) n=new Date(t.getFullYear()+1, m-1, d); return n; };
 const daysTo = dt => Math.round((dt - today0())/86400000);
@@ -611,37 +618,38 @@ async function adLoad(){
   } catch (e) { toast('Could not load orders. Check your internet.'); }
   adList();
   clearInterval(poll);
-  if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 10000);
+  if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 5000);
 }
 async function adCheck(){
   if (location.hash!=='#admin') { clearInterval(poll); return; }
   for (const o of (srv||[]).filter(o=>o.status==='making')) {
     try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'check', id:o.id})}); if (r.ok) Object.assign(o, await r.json()); } catch(e) {}
     if (o.status==='ready') toast(o.id+' is ready. The buyer can open the song link.');
+    if (o.status==='failed') toast(o.id+': the song did not work. '+(o.error||''), 1);
   }
   if (!srv.some(o=>o.status==='making')) clearInterval(poll);
   adList();
 }
 $('engine').addEventListener('change', e => { engine = e.target.value; });
 $('tgGo').addEventListener('click', async () => {
-  const b = $('tgGo'); b.disabled = true;
+  const done = press($('tgGo'), 'Connecting…');
   try {
     const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'telegram'})});
-    const d = await r.json(); toast(r.ok ? `Connected to ${d.title}. Check the group for a hello message.` : (d.error||'That did not work.'));
-  } catch (err) { toast('Could not reach the server.'); }
-  b.disabled = false; adLoad();
+    const d = await r.json(); toast(r.ok ? `Connected to ${d.title}. Check the group for a hello message.` : (d.error||'That did not work.'), !r.ok);
+  } catch (err) { toast('Could not reach the server.', 1); }
+  done(); adLoad();
 });
 $('testSong').addEventListener('click', async () => {
-  const b = $('testSong'); b.disabled = true;
+  const done = press($('testSong'), 'Starting…');
   try {
     const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'test', engine})});
-    const d = await r.json(); toast(r.ok ? `Test song ${d.id} started with ${engines.find(e=>e.id===engine)?.name||'the song maker'}. It shows below when it's ready.` : (d.error||'That did not work.'));
-  } catch (err) { toast('Could not reach the server.'); }
-  b.disabled = false; adLoad();
+    const d = await r.json(); toast(r.ok ? `Test song ${d.id} started with ${engines.find(e=>e.id===engine)?.name||'the song maker'}. It shows below when it's ready.` : (d.error||'That did not work.'), !r.ok);
+  } catch (err) { toast('Could not reach the server.', 1); }
+  done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
 $('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
-$('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} adLoad(); });
+$('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 function adList(){
   const all = API ? (srv||[]) : orders;
@@ -658,6 +666,7 @@ function adList(){
     ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
     ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a></div>${API&&!o.hasAudio?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
     ${o.status==='failed'?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">Try the song again</button></div>`:''}
+    ${o.status==='making'?`<p class="making">Making the song… usually 1 to 3 minutes. This updates by itself.</p>`:''}
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
   </div>`).join('') : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
@@ -666,12 +675,12 @@ $('adList').addEventListener('click', async e => {
   const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), re = e.target.closest('[data-retry]');
   if (API) {
     const id = ok?.dataset.ok || no?.dataset.no || re?.dataset.retry; if (!id) return;
-    const btn = ok || no || re; btn.disabled = true;
+    const btn = ok || no || re, done = press(btn, no ? 'Saving…' : 'Starting the song…');
     try {
       const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: no?'reject':re?'retry':'approve', id, engine})});
-      const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.'); btn.disabled=false; return; }
-      toast(d.status==='making' ? id+': song is being made. It shows here when ready.' : d.status==='ready' ? id+' is ready.' : d.status==='rejected' ? id+' marked as payment not found.' : id+': '+(d.error||d.status));
-    } catch (err) { toast('Could not reach the server.'); btn.disabled=false; return; }
+      const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.', 1); done(); return; }
+      toast(d.status==='making' ? id+': making the song now with '+(engines.find(e=>e.id===engine)?.name||'the song maker')+'. Keep this page open.' : d.status==='ready' ? id+' is ready.' : d.status==='rejected' ? id+' marked as payment not found.' : id+': '+(d.error||d.status), d.status==='failed');
+    } catch (err) { toast('Could not reach the server.', 1); done(); return; }
     adLoad(); return;
   }
   const o = orders.find(x=>x.id===(ok?.dataset.ok||no?.dataset.no)); if (!o) return;
