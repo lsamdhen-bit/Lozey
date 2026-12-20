@@ -42,7 +42,7 @@ export async function collect() {
 export async function addIdea(from, text) {
   const key = 'team:' + randomBytes(5).toString('hex');
   const d = { from, text, at: Date.now(), auto: autoPrio(text, 0, 0), yes: {} };
-  if(!await ideas().compareJSON(key,before,d)) return {error:'Another teammate updated this idea. Refresh and review it.',status:409};
+  if(!await ideas().compareJSON(key,null,d)) throw Error("Could not save idea. Please try again.");
   return key;
 }
 
@@ -64,6 +64,6 @@ export async function decide(key, who, act, b = {}) {
   else if (act === 'built') { if (stateOf(d) !== 'approved') return { error: 'Both Samdhen and Visi need to say yes first.', status: 409 }; d.built = { by: who, at: Date.now() }; }
   else if (act === 'reopen') { d.no = null; d.built = null; d.yes = {}; }
   else return { error: 'unknown', status: 400 };
-  await ideas().setJSON(key, d);
+  if(!await ideas().compareJSON(key,before,d)) return {error:'Another teammate updated this idea. Refresh and review it.',status:409};
   return { state: stateOf(d) };
 }
