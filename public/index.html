@@ -287,6 +287,13 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
   <div class="card">
     <h2 style="font-size:22px" id="payH">Pay Nu 49 with your bank app</h2>
     <p class="note hidden" id="payClub" style="margin:6px 0 0"></p>
+    <div id="checkout" style="margin-top:14px">
+      <p style="margin:0" id="coFor"></p>
+      <div class="lyrics" id="coLyrics" style="margin-top:10px"></div>
+      <div class="btns"><button class="btn ghost" type="button" id="coBack">Change the lyrics</button></div>
+      <button class="btn go" type="button" id="payNow">Pay Nu 49</button>
+    </div>
+    <div id="payStep" class="hidden">
     <div class="pay2" id="payBox" style="margin-top:16px">
       <div class="jwrap">
         <div class="jcard" id="jcard">
@@ -319,6 +326,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
     <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
     <button class="btn go" id="send" type="button" disabled>Send for checking</button>
     <p class="note">Ready within a few hours.</p>
+    </div>
   </div>
 </section>
 
@@ -531,6 +539,7 @@ let orders = [];
 try { orders = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { orders = []; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) { toast('Could not save on this phone, the demo still works until you close it.'); } };
 let cur = null;     // order being made
+let payOpen = false; // checkout: QR hidden until they tap Pay
 let style = STYLES[0];
 let soft = 0;       // how many times "make it softer" was pressed
 
@@ -656,7 +665,7 @@ async function makeLyrics(){
 $('f').addEventListener('submit', e => { e.preventDefault(); soft = 0; makeLyrics(); });
 $('again').addEventListener('click', () => makeLyrics());
 $('softer').addEventListener('click', () => { soft = Math.min(soft+1, 3); $('vibe').value = Math.max(1, +$('vibe').value - 1); tapeLabel(); makeLyrics(); });
-$('toPay').addEventListener('click', () => { if (cur) location.hash = 'pay'; });
+$('toPay').addEventListener('click', () => { if (cur) { payOpen = false; location.hash = 'pay'; } });
 
 /* ---------- pay ---------- */
 { const a = $('smpAud'); let on = null;
@@ -1203,7 +1212,14 @@ function showPay(){
   $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
   $('send').disabled = !shotData && payPrice > 0;
   $('toPay').textContent = payPrice > 0 ? `Sing it, Nu ${payPrice}` : 'Sing it, free';
+  // Checkout: the order and its lyrics first; the bank QR only shows once they tap Pay.
+  $('payNow').textContent = payPrice > 0 ? `Pay Nu ${payPrice}` : 'Get it sung, free';
+  if (cur) { $('coFor').innerHTML = `<b>${esc(cur.title || 'Your song')}</b> for ${esc(cur.name || '')}`;
+    $('coLyrics').textContent = String(cur.lyrics || '').split('\n').filter(l => l.trim() && !/^\[/.test(l.trim())).slice(0, 4).join('\n') + '\n…'; }
+  $('checkout').classList.toggle('hidden', payOpen); $('payStep').classList.toggle('hidden', !payOpen);
 }
+$('payNow').addEventListener('click', () => { payOpen = true; showPay(); $('payStep').scrollIntoView({behavior:'smooth', block:'start'}); });
+$('coBack').addEventListener('click', () => { location.hash = 'make'; });
 
 let joinMode = true;
 const perks = () => { const r = club.rules; return [`Songs for Nu ${r.member} instead of Nu ${r.guest}`, r.freeEvery ? `A free song after every ${r.freeEvery} you buy` : '', `Nu ${r.share} credit when you share your song (send a screenshot)`, `Nu ${r.feedback} off your next song when you send feedback`, 'Post songs, jokes, slang ideas and pictures to the group'].filter(Boolean); };
