@@ -2,14 +2,14 @@
 // Keys are secrets set in the Cloudflare dashboard, never here.
 {
   "name": "lozey",
-  "main": "src/worker.js",
+  "main": "lozey-worker.mjs",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // Wrangler makes this database on the first deploy and keeps using it after.
   "d1_databases": [{ "binding": "DB", "database_name": "lozey" }],
   // Mondays 03:00 UTC = 9 AM in Thimphu: the feedback list for the Telegram group.
-  "triggers": { "crons": ["0 3 * * 1"] },
+  "triggers": { "crons": ["0 3 * * 1", "* * * * *"] },
   // Keep variables added in the dashboard when a new version deploys.
   "keep_vars": true,
   "workers_dev": true,
