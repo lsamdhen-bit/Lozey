@@ -1,8 +1,9 @@
+import { can, roleOf } from '../lib/club.mjs';
 import { runner } from './local.mjs';
 // Makes a song with Google Lyria or ACE-Step (both can take a while). On Cloudflare this runs after the
 // approve answer has gone back (waitUntil). If it gets cut off, the start time is old and Admin restarts it.
 // Never throws, so nothing pays twice by accident.
-import { orders, json, ID_RE, adminOk, makeWithLyria, makeWithAceStep, saveSong, alertTeam, warnIfLow } from '../lib/shared.mjs';
+import { orders, json, ID_RE, adminOk, adminWho, makeWithLyria, makeWithAceStep, saveSong, alertTeam, warnIfLow } from '../lib/shared.mjs';
 
 export const STALE_MS = 3 * 60 * 1000; // a start older than this counts as cut off
 
@@ -10,8 +11,9 @@ export async function makeSong(id, origin) {
   const o = await orders().get(id, { type: 'json' });
   if (!o || o.engine === "local" || o.status !== 'making') return;
   if (o.startedAt && Date.now() - o.startedAt < STALE_MS) return; // someone is already on it
+  const before=JSON.stringify(o);
   o.startedAt = Date.now(); o.tries = (o.tries || 0) + 1;
-  await orders().setJSON(id, o);
+  if(!await orders().compareJSON(id,before,o)) return;
   try {
     const mp3 = o.engine === 'lyria' ? await makeWithLyria(o) : o.engine === 'acestep' ? await makeWithAceStep(o) : null;
     if (!mp3) throw new Error('unknown song maker ' + o.engine);
@@ -35,6 +37,7 @@ export default async (req) => {
   if (action === 'version' && req.method === 'GET') return json({runnerProtocol:1});
   if (action) return runner(req,action);
   if (adminOk(req) !== 'ok') return json({ error: 'no' }, 401);
+  if (!can(roleOf(adminWho(req)), 'orders')) return json({error:'Order access required'},403);
   let id;
   try { ({ id } = await req.json()); } catch { return json({ error: 'bad json' }, 400); }
   if (!ID_RE.test(id || '')) return json({ error: 'bad id' }, 400);

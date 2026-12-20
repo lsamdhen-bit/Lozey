@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { localMode, enqueue, backup } from './local.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
@@ -33,7 +34,7 @@ async function refundMember(o) {
   o.refunded = true;
   await members().setJSON(m.phone, m);
 }
-const STRIP = ({ shot, wa, lyrics, edit, ...rest }) => rest;
+const STRIP = ({ shot, wa, lyrics, edit, local, backupLock, ...rest }) => rest;
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -54,9 +55,16 @@ Happy birthday, Pema, ong ong, okay
 Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 
+const changed=()=>json({error:'Another teammate updated this item. Review the latest status.'},409);
 async function begin(req, o, engine) {
   if (localMode()) return enqueue(o, whoDid(req), countForMember);
-  o.approvedBy = whoDid(req) || null;
+  const before=JSON.stringify(o);
+  const actor=whoDid(req) || null;
+  if(o.status==='failed') o.retriedBy=actor;
+  o.approvedBy ||= actor;
+  const original=o.test && o.status==='checking' ? null : before;
+  o.status='making'; o.approvedAt=Date.now(); o.engine=engine; o.startedAt=o.approvedAt;
+  if(!await orders().compareJSON(o.id,original,o)) return changed();
   await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
@@ -80,12 +88,23 @@ export default async (req) => {
 
   const me = adminWho(req), role = roleOf(me);
   if (req.method === 'GET') {
+    const url = new URL(req.url);
+    const scopes=['lozey-members','lozey-promos','lozey-settings'];
+    if(can(role,'money') || can(role,'orders')) scopes.push('lozey-orders');
+    if(can(role,'feedback')) scopes.push('lozey-ideas');
+    const teamRules=await rules();
+    const stamps=await globalThis.__LOZEY_DB.prepare('SELECT s,k,at FROM kv WHERE s IN ('+scopes.map(()=>'?').join(',')+') ORDER BY s,k').bind(...scopes).all();
+    const revision=createHash('sha256').update(JSON.stringify([me,role,stamps.results])).digest('hex');
+    if(url.searchParams.get('since')===revision) return new Response(null,{status:304,headers:{'Cache-Control':'private, no-store'}});
     await ensureTgWebhook(new URL(req.url).origin).catch(() => {});
-    const { blobs } = await orders().list();
-    const list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean);
+    const list = can(role,'money') || can(role,'orders') ? (await orders().entriesJSON()).map(([,o])=>o) : [];
     list.sort((a, b) => (b.paidAt || b.created) - (a.paidAt || a.created));
-    const out = { me, role, areas: areasFor(role), rules: await rules(), slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
-    if (can(role, 'orders')) out.orders = await Promise.all(list.map(async o => o.status === 'checking' ? { ...o, shot: await shots().get(o.id) } : o));
+    const out = { revision, me, role, areas: areasFor(role), rules: teamRules, slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
+    if (can(role,'orders')) {
+      const first=list.filter(o=>!o.test && o.status==='checking').sort((a,b)=>(a.paidAt||a.created)-(b.paidAt||b.created))[0];
+      out.orders=list.map(({edit,local,backupLock,...o})=>o);
+      if(first) out.orders.find(o=>o.id===first.id).shot=await shots().get(first.id);
+    }
     else if (can(role, 'money')) out.orders = list.map(STRIP);
     if (can(role, 'credits')) out.credits = await creditState(list).catch(() => []);
     if (can(role, 'orders') || can(role, 'tools')) {
@@ -99,11 +118,9 @@ export default async (req) => {
       const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
       out.telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Cloudflare' : (tg?.title || null) };
     }
-    const mb = (await members().list()).blobs;
-    const ms = (await Promise.all(mb.map(b => members().get(b.key, { type: 'json' })))).filter(Boolean);
+    const ms = (await members().entriesJSON()).map(([,m])=>m);
     out.club = { members: ms.length, week: ms.filter(m => Date.now() - m.joined < 7 * 864e5).length };
-    const pb = (await promos().list()).blobs;
-    const ps = (await Promise.all(pb.map(b => promos().get(b.key, { type: 'json' })))).filter(Boolean).sort((a, b) => b.at - a.at);
+    const ps = (await promos().entriesJSON()).map(([,p])=>p).sort((a, b) => b.at - a.at);
     out.club.pending = ps.filter(p => p.status === 'pending').length;
     out.club.onWall = ps.filter(p => (p.kind === 'post' || p.kind === 'note') && p.status === 'ok').length;
     if (can(role, 'promos')) {
@@ -112,7 +129,7 @@ export default async (req) => {
       out.memberList = ms.sort((a, b) => b.joined - a.joined).slice(0, 200).map(m => ({ name: m.name, credit: m.credit, paid: m.paid, free: m.free, songs: m.songs, joined: m.joined }));
     }
     if (can(role, 'feedback')) out.feedback = await collect().catch(e => { console.log('feedback', String(e).slice(0, 120)); return []; });
-    return json(out);
+    return Response.json(out,{headers:{'Cache-Control':'private, no-store'}});
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
@@ -154,6 +171,8 @@ export default async (req) => {
     if (!/^((share|feedback|post):LZ[A-Z0-9]{4}|note:[0-9a-f]{10})$/.test(b.key || '')) return json({ error: 'bad key' }, 400);
     const p = await promos().get(b.key, { type: 'json' });
     if (!p) return json({ error: 'not found' }, 404);
+    const prior=JSON.stringify(p);
+    let rewarded;
     if (p.status !== 'pending' && !((p.kind === 'post' || p.kind === 'note') && b.action === 'promo-no')) return json({ error: `already ${p.status}` }, 409);
     const r = await rules();
     if (b.action === 'promo-ok') {
@@ -163,11 +182,12 @@ export default async (req) => {
         if (!m) return json({ error: 'member not found' }, 404);
         p.nu = p.kind === 'share' ? r.share : r.feedback;
         m.credit = (m.credit || 0) + p.nu;
-        await members().setJSON(m.phone, m);
+        rewarded=m;
       }
     } else { p.status = 'no'; p.by = me; p.why = typeof b.why === 'string' ? b.why.slice(0, 120) : ''; }
     delete p.shot;
-    await promos().setJSON(b.key, p);
+    if(!await promos().compareJSON(b.key,prior,p)) return changed();
+    if(rewarded) await members().setJSON(rewarded.phone,rewarded);
     return json(p);
   }
 
@@ -226,7 +246,9 @@ export default async (req) => {
 
   if (b.action === 'backup' && role === 'owner') return backup(o);
   if (b.action === 'reject' && o.status === 'checking') {
+    const before=JSON.stringify(o);
     o.status = 'rejected'; o.rejectedBy = whoDid(req) || null;
+    if(!await orders().compareJSON(o.id,before,o)) return changed();
     await refundMember(o).catch(e => console.log('refund', String(e).slice(0, 120)));
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
     return begin(req, o, engine);

@@ -16,6 +16,7 @@ export async function enqueue(o,by,count) {
   if (!configured('mac')) return json({error:'Configure a distinct Mac key first'},503);
   const before = JSON.stringify(o);
   if (o.approvedAt) o.previousApproval = o.previousApproval || o.approvedAt;
+  if(o.status==='failed') o.retriedBy=by;
   o.approvedBy ||= by;
   Object.assign(o,{engine:'local',approvedAt:Date.now(),status:'making',costNu:0,local:{hold:true}});
   delete o.error; delete o.falId; delete o.startedAt;

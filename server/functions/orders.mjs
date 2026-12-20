@@ -35,8 +35,9 @@ export default async (req) => {
     if (!o || !o.edit || got.length !== want.length || !timingSafeEqual(got, want)) return json({ error: 'not yours' }, 403);
     const list = Array.isArray(b.stickers) ? b.stickers.slice(0, 12) : [];
     const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
+    const before=JSON.stringify(o);
     o.stickers = list.filter(t => STICKERS.includes(t?.k)).map(t => ({ k: t.k, x: num(t.x, 0, 100), y: num(t.y, 0, 100), r: num(t.r, -25, 25) }));
-    await orders().setJSON(o.id, o);
+    if(!await orders().compareJSON(o.id,before,o)) return json({error:'Order just changed. Please save again.'},409);
     return json(publicView(o));
   }
   if (req.method !== 'POST') return json({ error: 'GET, POST or PUT only' }, 405);
