@@ -42,3 +42,7 @@ Optional SONG_MAKER=lyria|acestep|fal sets the default. Lyria and ACE-Step run i
 1. Make a bot with @BotFather and put its token in Netlify as `TELEGRAM_BOT_TOKEN`.
 2. Add the bot to your team group and send `/start` there.
 3. In Lozey's Admin, tap **Connect Telegram group**. New orders then arrive in the group with the payment screenshot.
+
+## Team logins
+
+Each teammate gets their own password as a Netlify environment variable named `ADMIN_PASSWORD_<NAME>` (for example `ADMIN_PASSWORD_VISI`). They log in through the **Team login** link at the bottom of the page, and Admin shows who approved or rejected each order. Redeploy after adding or changing one.
