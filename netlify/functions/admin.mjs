@@ -1,6 +1,6 @@
 // Samdhen only: list orders, approve (starts the song), reject, check, retry, and make a test song.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD, which he sets in Netlify's settings.
-import { orders, json, ID_RE, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env } from '../lib/shared.mjs';
+import { orders, json, ID_RE, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -54,7 +54,8 @@ export default async (req) => {
     const ready = enginesReady();
     const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
     const telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
-    return json({ me: adminWho(req), telegram, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+    const credits = await creditState(list).catch(() => []);
+    return json({ me: adminWho(req), telegram, credits, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
@@ -66,6 +67,16 @@ export default async (req) => {
   if (b.action === 'telegram') {
     const t = await connectTelegram().catch(e => ({ error: String(e.message || e).slice(0, 160) }));
     return json(t, t.error ? 409 : 200);
+  }
+
+  if (b.action === 'credits') {
+    // Any admin types the balance they see on the song maker's billing page (in US dollars).
+    const e = ENGINES[b.engine] ? b.engine : null, usd = Number(b.usd);
+    if (!e || !(usd >= 0 && usd < 10000)) return json({ error: 'pick a song maker and type the dollars you see, like 9.50' }, 400);
+    const who = adminWho(req) || 'An admin';
+    await setCredit(e, Math.round(usd * 100) / 100, who);
+    try { await alertTeam(`${who} set ${ENGINES[e].name} credit to $${usd.toFixed(2)} (about ${Math.floor(usd / ENGINES[e].usd)} songs).`); } catch {}
+    return json({ credits: await creditState() });
   }
 
   if (b.action === 'test') {

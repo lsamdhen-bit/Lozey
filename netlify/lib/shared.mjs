@@ -36,7 +36,7 @@ export const ID_RE = /^LZ[A-Z0-9]{4}$/;
 export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','crown','dead','heart','cap','hills','ongong','kuzu','zhim','nocap','fivemin','tashi'];
 
 // What a buyer or a friend with the link may see. No screenshot, no fal ids.
-export const publicView = o => ({
+export const publicView = o => ({ // never includes wa (the buyer's number) or edit
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
   created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
@@ -71,9 +71,9 @@ export function adminOk(req) {
 // ---------- song makers ----------
 // fal = MiniMax Music 2.6 ($0.15), lyria = Google Lyria 3.5 ($0.08), acestep = ACE-Step 1.5 on DeepInfra (~$0.001/s).
 export const ENGINES = {
-  lyria:   { name: 'Google Lyria', key: 'GEMINI_API_KEY', costNu: 7.5 },
-  acestep: { name: 'ACE-Step', key: 'DEEPINFRA_API_KEY', costNu: 5.5 },
-  fal:     { name: 'MiniMax on fal', key: 'FAL_KEY', costNu: 14 },
+  lyria:   { name: 'Google Lyria', key: 'GEMINI_API_KEY', costNu: 7.5, usd: 0.08, where: 'Google AI Studio' },
+  acestep: { name: 'ACE-Step', key: 'DEEPINFRA_API_KEY', costNu: 5.5, usd: 0.065, where: 'DeepInfra' },
+  fal:     { name: 'MiniMax on fal', key: 'FAL_KEY', costNu: 14, usd: 0.16, where: 'fal' },
 };
 export const enginesReady = () => Object.keys(ENGINES).filter(e => env(ENGINES[e].key));
 // SONG_MAKER (optional) picks the default; otherwise the first one with a key, in the order above.
@@ -140,6 +140,31 @@ export async function makeWithAceStep(o) {
 }
 
 // Mark an order ready with its mp3 kept in Blobs.
+// Song credits. An admin types the balance they see on DeepInfra / Google; Lozey takes off
+// an estimate for each song made since then, and warns the team when it gets low.
+export const LOW_SONGS = 15;
+export async function creditState(list) {
+  const c = (await settings().get('credits', { type: 'json' }).catch(() => null)) || {};
+  if (!list) { const { blobs } = await orders().list(); list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean); }
+  return Object.keys(ENGINES).filter(e => c[e]).map(e => {
+    const s = c[e], made = list.filter(o => o.engine === e && o.hasAudio && (o.readyAt || 0) > s.at).length;
+    const left = Math.max(0, s.usd - made * ENGINES[e].usd);
+    return { id: e, name: ENGINES[e].name, where: ENGINES[e].where, set: s.usd, at: s.at, by: s.by, made, left: +left.toFixed(2), songsLeft: Math.floor(left / ENGINES[e].usd + 1e-9), low: Math.floor(left / ENGINES[e].usd + 1e-9) <= LOW_SONGS, warned: s.warned || 0 };
+  });
+}
+export async function setCredit(engine, usd, by) {
+  const c = (await settings().get('credits', { type: 'json' }).catch(() => null)) || {};
+  c[engine] = { usd, at: Date.now(), by: by || null };
+  await settings().setJSON('credits', c);
+}
+// After a song: if that engine's credit is low and nobody was told since it was last set, tell the team once.
+export async function warnIfLow(engine) {
+  const st = (await creditState()).find(x => x.id === engine);
+  if (!st || !st.low || st.warned) return;
+  const c = (await settings().get('credits', { type: 'json' })) || {};
+  if (c[engine]) { c[engine].warned = Date.now(); await settings().setJSON('credits', c); }
+  await alertTeam(`Song credits are low: ${st.name} on ${st.where} has about $${st.left.toFixed(2)} left, about ${st.songsLeft} songs. Please tell Samdhen to top up, then type the new balance in Admin.`);
+}
 export async function saveSong(o, mp3) {
   await songs().set(o.id, mp3);
   o.hasAudio = true; o.status = 'ready'; o.readyAt = Date.now(); delete o.error;

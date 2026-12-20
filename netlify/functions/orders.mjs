@@ -4,6 +4,13 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 
+// Optional WhatsApp number so the team can send the song. 8-digit Bhutan numbers get 975 in front.
+function waNumber(v) {
+  const d = String(v || '').replace(/\D/g, '').slice(0, 15);
+  if (/^[1-9]\d{7}$/.test(d)) return '975' + d;
+  return /^\d{10,15}$/.test(d) ? d : '';
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   if (req.method === 'GET') {
@@ -42,6 +49,7 @@ export default async (req) => {
     occ: OCCS.includes(b.occ) ? b.occ : 'Just because', style: STYLES.includes(b.style) ? b.style : STYLES[0],
     lang: ['en', 'mix', 'dz'].includes(b.lang) ? b.lang : 'mix',
     bday: /^\d{4}-\d{2}-\d{2}$/.test(b.bday || '') ? b.bday : '', age: str(String(b.age ?? ''), 3), lock: !!b.lock,
+    wa: waNumber(b.wa),
     status: 'checking', created: Date.now(), paidAt: Date.now(), edit: randomBytes(12).toString('hex'), stickers: [],
   };
   const shot = typeof b.shot === 'string' ? b.shot : '';
@@ -55,7 +63,7 @@ export default async (req) => {
   await orders().setJSON(id, o);
   const admin = `${url.origin}/#admin`;
   try {
-    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${PRICE}.\nCheck the mBoB payment in this screenshot, then approve it in Admin: ${admin}`, shot);
+    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${PRICE}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\nCheck the mBoB payment in this screenshot, then approve it in Admin: ${admin}`, shot);
   } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
   return json({ ...publicView(o), edit: o.edit }, 201);
 };

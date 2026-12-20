@@ -123,6 +123,8 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 .locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
+.crow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25);font-size:14px}.crow b{font-size:16px}.crow .low{color:#ff5470}
+#credEng{flex:0 0 auto;width:auto}
 .btn{transition:transform .08s,filter .15s,opacity .15s}.btn:active:not([disabled]){transform:scale(.96);filter:brightness(.85)}.btn[disabled]{opacity:.65;cursor:progress}
 .btn.busy::before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:0 0 auto}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -256,6 +258,9 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
         </ol>
       </div>
     </div>
+    <label for="wa">Your WhatsApp number <span class="note">(optional)</span></label>
+    <input id="wa" type="tel" inputmode="tel" maxlength="16" placeholder="17 12 34 56" autocomplete="tel">
+    <p class="note" style="margin:4px 0 0">We send your song there when it's ready. Only the Lozey team sees it.</p>
     <label for="shot">Payment screenshot</label>
     <input type="file" id="shot" accept="image/*">
     <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
@@ -297,6 +302,15 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
   <div class="stats" id="stats"></div>
+  <div class="card hidden" id="moneyCard" style="margin-bottom:14px">
+    <label style="margin-top:0">Song credits</label>
+    <p class="note" style="margin:0 0 8px">Type the balance you see on the billing page. Lozey takes off about the cost of each song and warns the Telegram group when about 15 songs are left.</p>
+    <div id="credList"></div>
+    <div class="pw" style="margin-top:8px"><select id="credEng" aria-label="Song maker"></select><input id="credUsd" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Balance in $, like 10" aria-label="Balance in dollars"><button class="btn dark" type="button" id="credGo">Save</button></div>
+    <label>Who approved what</label>
+    <div id="byAdmin"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="csv">Download orders (CSV)</button></div>
+  </div>
   <div id="adList"></div>
   <p class="note">Check each screenshot against your mBoB statement before you approve. Approving makes the song and gives the buyer a link.</p>
   <div class="card" style="margin-top:16px">
@@ -555,7 +569,7 @@ $('send').addEventListener('click', async () => {
   if (API) {
     $('send').disabled = true; $('send').textContent = 'Sending...';
     try {
-      const r = await fetch(API+'/orders', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({...cur, shot:shotData})});
+      const r = await fetch(API+'/orders', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({...cur, shot:shotData, wa:$('wa').value})});
       if (r.status === 409) { cur.id = code(); $('payCode').textContent = $('jRemark').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your mBoB remark.'); return; }
       if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
       if (!r.ok) { toast('Could not send just now. Check your internet and try again.'); return; }
@@ -597,7 +611,8 @@ function myList(){
     ${o.status==='rejected'?`<p class="note" style="grid-column:1/-1">We couldn't match this payment. Message us with your order code.</p>`:''}
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
-let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null;
+let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [];
+const ENG_NAME = {lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'}, ENG_WHERE = {lyria:'Google AI Studio',acestep:'DeepInfra',fal:'fal'};
 try { adPass = sessionStorage.getItem('lozey.admin'); if (localStorage.getItem('lozey.isAdmin')) $('n-admin').classList.remove('hidden'); } catch (e) {}
 const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
 async function adLoad(){
@@ -608,7 +623,7 @@ async function adLoad(){
     const r = await fetch(API+'/admin', {headers: adHead()});
     if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
       $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
-    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
+    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders; credits = d.credits || []; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     $('engCard').classList.toggle('hidden', !engines.length);
     const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
@@ -648,15 +663,43 @@ $('testSong').addEventListener('click', async () => {
   done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
+const songLink = id => location.href.split('#')[0] + '#song-' + id;
+const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
+function moneyCard(all){
+  $('moneyCard').classList.remove('hidden');
+  $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
+  $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
+    : '<p class="note" style="margin:0">No balance typed yet.</p>';
+  const by = {}; for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0}; by[k].n++; } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0}; by[o.rejectedBy].rej++; } }
+  const rows = Object.entries(by);
+  $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.n*PRICE}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
+}
+$('credGo').addEventListener('click', async () => {
+  const usd = parseFloat($('credUsd').value); if (!(usd >= 0)) return toast('Type the dollars you see on the billing page, like 10.', 1);
+  const done = press($('credGo'), 'Saving…');
+  try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'credits', engine:$('credEng').value, usd})});
+    const d = await r.json(); if (!r.ok) toast(d.error||'That did not work.', 1); else { credits = d.credits||credits; $('credUsd').value=''; toast('Saved. The Telegram group got a note.'); adList(); } }
+  catch (e) { toast('Could not reach the server.', 1); }
+  done();
+});
+$('csv').addEventListener('click', () => {
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','test'];
+  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, (!o.test&&(o.status==='ready'||o.status==='making'))?PRICE:0, o.test?'yes':''].map(q).join(','));
+  const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('Orders saved as a spreadsheet file.');
+});
 function adList(){
   const all = API ? (srv||[]) : orders;
   const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'));
   const rev = paid.length*PRICE, cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
   $('stats').innerHTML = [['To check', all.filter(o=>o.status==='checking').length],['Paid songs', paid.length],['Takings', 'Nu '+rev],['After music cost','Nu '+(rev-cost)]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  if (API && srv && adPass) moneyCard(all);
   const l = all.filter(o=>o.status!=='draft');
   $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
     <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+PRICE}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
@@ -664,7 +707,7 @@ function adList(){
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
     ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
-    ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a></div>${API&&!o.hasAudio?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
+    ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a>${o.test?'':o.wa?`<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${esc(o.wa)}?text=${encodeURIComponent(sendText(o))}">Send on WhatsApp</a>`:`<button class="btn dark" type="button" data-send="${esc(o.id)}">Send to buyer</button>`}</div>${o.wa&&!o.test?`<p class="note">Buyer's WhatsApp: +${esc(o.wa)}. WhatsApp opens with the message ready; you tap send.</p>`:''}${API&&!o.hasAudio?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
     ${o.status==='failed'?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">Try the song again</button></div>`:''}
     ${o.status==='making'?`<p class="making">Making the song… usually 1 to 3 minutes. This updates by itself.</p>`:''}
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
@@ -672,6 +715,12 @@ function adList(){
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
 }
 $('adList').addEventListener('click', async e => {
+  const sb = e.target.closest('[data-send]');
+  if (sb) { const o = (srv||[]).find(x=>x.id===sb.dataset.send); if (!o) return;
+    const text = sendText(o);
+    if (navigator.share) { try { await navigator.share({text}); } catch (err) {} }
+    else { try { await navigator.clipboard.writeText(text); toast('Message copied. Paste it to the buyer.'); } catch (err) { toast(text); } }
+    return; }
   const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), re = e.target.closest('[data-retry]');
   if (API) {
     const id = ok?.dataset.ok || no?.dataset.no || re?.dataset.retry; if (!id) return;
@@ -780,12 +829,30 @@ $('story').addEventListener('click', async () => {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
     try { await document.fonts.load('800 80px Unbounded'); } catch (e) {}
     g.fillStyle = '#0a0a0a'; g.fillRect(0,0,1080,1920);
+    // confetti, the same for the same song
+    let seed = [...song.id].reduce((n,ch)=>n*31+ch.charCodeAt(0),7) >>> 0; const rnd = () => (seed = (seed*1664525+1013904223)>>>0)/4294967296;
+    const CONF = ['#c6ff00','#ff5fa2','#5fd0ff','#ffd400','#f2f2ec'];
+    for (let i=0;i<70;i++){ const x=rnd()*1080, y=rnd()*1920; if (x>60&&x<1020&&y>200&&y<1140) continue; if (x>290&&x<790&&y>1280&&y<1780) continue;
+      g.save(); g.translate(x,y); g.rotate(rnd()*Math.PI); g.fillStyle = CONF[i%CONF.length]; g.globalAlpha = .55+rnd()*.45;
+      const t=i%3; if (t===0) g.fillRect(-9,-4,18,8); else if (t===1) { g.beginPath(); g.arc(0,0,6,0,7); g.fill(); } else { g.strokeStyle=g.fillStyle; g.lineWidth=5; g.beginPath(); g.moveTo(-14,0); g.quadraticCurveTo(-5,-12,4,0); g.quadraticCurveTo(10,10,16,0); g.stroke(); }
+      g.restore(); }
     g.fillStyle = '#c6ff00'; g.beginPath(); g.roundRect(80,220,920,900,56); g.fill();
+    // tape strip
+    g.save(); g.translate(250,215); g.rotate(-0.12); g.fillStyle = 'rgba(242,242,236,.92)'; g.fillRect(-150,-34,300,68);
+    g.fillStyle = '#111'; g.font = '700 26px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(('ROAST SONG · ' + (song.style||'')).toUpperCase(), 0, 9); g.restore();
     g.fillStyle = '#111'; g.textAlign = 'center';
     g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS',['Just because']:'JUST BECAUSE'})[song.occ]||'FOR YOU', 540, 330);
     g.font = '800 120px Unbounded, system-ui, sans-serif'; let y = wrap(g, song.nick || song.name, 540, 480, 820, 130);
-    g.font = '600 44px Inter, system-ui, sans-serif'; wrap(g, `"${song.title}"`, 540, Math.max(y+10, 640), 820, 56);
-    for (const t of (song.stickers||[])) {
+    g.font = '600 44px Inter, system-ui, sans-serif'; y = wrap(g, `"${song.title}"`, 540, Math.max(y+10, 640), 820, 56);
+    // two lines from the chorus
+    const ls = String(song.lyrics||'').split('\n'), ci = ls.findIndex(l=>/^\[chorus/i.test(l.trim()));
+    const hook = (ci>=0 ? ls.slice(ci+1) : ls).filter(l=>l.trim() && !/^\[/.test(l.trim())).slice(0,2);
+    if (hook.length) { g.font = 'italic 500 36px Inter, system-ui, sans-serif'; g.fillStyle = '#2a3300'; let hy = Math.max(y+30, 860); for (const l of hook) { if (hy > 1060) break; hy = wrap(g, '♪ '+l.trim(), 540, hy, 800, 46); } g.fillStyle = '#111'; }
+    // the buyer's stickers (even ones not saved yet); none placed? sprinkle a few that fit the day
+    let sk = (canDecor && curSong?.id===song.id ? stickers : song.stickers) || [];
+    if (!sk.length) { const keys = song.occ==='Birthday' ? ['cake','party','crown','heart','kuzu'] : ['fire','dead','momo','nocap','chilli'];
+      sk = [[7,5,-12],[93,6,14],[8,95,10],[92,94,-10],[88,52,8]].map(([x,yy,r],i)=>({k:keys[i],x,y:yy,r})); }
+    for (const t of sk) {
       const x = 80 + t.x/100*920, yy = 220 + t.y/100*900; g.save(); g.translate(x, yy); g.rotate((t.r||0)*Math.PI/180);
       if (isChip(t.k)) { g.font = '700 40px Inter, system-ui, sans-serif'; const w = g.measureText(STK[t.k]).width+56; g.fillStyle='#111'; g.beginPath(); g.roundRect(-w/2,-36,w,72,36); g.fill(); g.fillStyle='#c6ff00'; g.fillText(STK[t.k],0,14); }
       else { g.font = '110px system-ui, sans-serif'; g.fillText(STK[t.k]||'',0,38); }
