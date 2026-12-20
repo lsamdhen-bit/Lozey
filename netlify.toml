@@ -1,3 +1,4 @@
+# Lozey moved to Cloudflare Pages (Dec 20, 2026). This stops Netlify from building, so pushes don't use its credits.
 [build]
   publish = "public"
-  functions = "netlify/functions"
+  ignore = "exit 0"

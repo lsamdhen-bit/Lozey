@@ -1,5 +1,5 @@
 // Lozey Club, rewards, the Wall and team roles. Not a function itself.
-import { getStore } from '@netlify/blobs';
+import { getStore } from './store.mjs';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { settings, PRICE, env } from './shared.mjs';
 
@@ -24,7 +24,7 @@ export async function setRules(b) {
 
 // ---------- team roles ----------
 // owner sees everything. strategy: overview, credits, settings. finance: orders, approvals, money.
-// promos: wall posts, share and feedback rewards, members. LOZEY_ROLES in Netlify can change this,
+// promos: wall posts, share and feedback rewards, members. LOZEY_ROLES in Cloudflare can change this,
 // written like "Visi:strategy,Sus:finance".
 const ROLES0 = { Visi: 'strategy', Sus: 'finance', Susmita: 'finance', Phuntsho: 'finance', Deku: 'promos', Yeshi: 'promos' };
 export function roleOf(name) {

@@ -1,5 +1,5 @@
 // Shared bits for Lozey's functions. Not a function itself (lives outside netlify/functions).
-import { getStore } from '@netlify/blobs';
+import { getStore } from './store.mjs';
 import { timingSafeEqual, createHash } from 'node:crypto';
 
 export const PRICE = 49;
@@ -34,7 +34,7 @@ export const shots = () => getStore({ name: 'lozey-shots', consistency: 'strong'
 export const songs = () => getStore({ name: 'lozey-songs', consistency: 'strong' });
 export const settings = () => getStore({ name: 'lozey-settings', consistency: 'strong' });
 
-export const env = k => (globalThis.Netlify?.env?.get(k) ?? process.env[k]) || '';
+export const env = k => (globalThis.__LOZEY_ENV?.[k] ?? globalThis.process?.env?.[k]) || '';
 export const json = (body, status = 200) => Response.json(body, { status });
 export const ID_RE = /^LZ[A-Z0-9]{4}$/;
 // Sticker keys the card accepts (the page holds what each one looks like).
@@ -47,10 +47,10 @@ export const publicView = o => ({ // never includes wa (the buyer's number) or e
   price: o.price ?? PRICE, member: !!o.memberId, spice: o.spice || 3, sound: o.sound || null, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
-// Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own variable in Netlify,
+// Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own secret in Cloudflare,
 // named ADMIN_PASSWORD_<NAME> (for example ADMIN_PASSWORD_VISI), so approvals show who did them.
 function adminList() {
-  const all = { ...process.env, ...(globalThis.Netlify?.env?.toObject?.() || {}) };
+  const all = { ...(globalThis.process?.env || {}), ...(globalThis.__LOZEY_ENV || {}) };
   const out = [];
   if (all.ADMIN_PASSWORD) out.push(['Samdhen', all.ADMIN_PASSWORD]);
   for (const [k, v] of Object.entries(all)) {
@@ -103,9 +103,7 @@ const prompt = o => STYLE_PROMPT[o.sound] || STYLE_PROMPT[o.style] || STYLE_PROM
 async function falClient() {
   const key = env('FAL_KEY');
   if (!key) return null;
-  const { fal } = await import('@fal-ai/client');
-  fal.config({ credentials: key });
-  return fal;
+  return null; // fal isn't used since the move to Cloudflare
 }
 
 // Start a song with an engine. Returns {requestId} for fal, {background:true} for the
@@ -251,7 +249,7 @@ export async function ensureTgWebhook(origin, force) {
 
 export async function connectTelegram(origin) {
   const token = env('TELEGRAM_BOT_TOKEN');
-  if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Netlify first, then Trigger deploy.' };
+  if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Cloudflare first, then redeploy.' };
   const base = `https://api.telegram.org/bot${token}`;
   // First choice: the newest group the webhook saw (bot added, or /start sent there).
   const seen = await settings().get('telegram-seen', { type: 'json' }).catch(() => null);
@@ -265,7 +263,7 @@ export async function connectTelegram(origin) {
     const d = await r.json().catch(() => ({}));
     if (!d.ok) {
       if (origin) await ensureTgWebhook(origin, true).catch(() => {});
-      return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Netlify.' : 'Telegram did not answer. Try again in a minute.' };
+      return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Cloudflare.' : 'Telegram did not answer. Try again in a minute.' };
     }
     const chats = [];
     for (const u of d.result || []) {
@@ -284,7 +282,7 @@ export async function connectTelegram(origin) {
   return { title };
 }
 // Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (a person or a group, so a team can share it).
-// Or ALERT_WEBHOOK_URL: a Slack or Discord incoming webhook. Set either or both in Netlify.
+// Or ALERT_WEBHOOK_URL: a Slack or Discord incoming webhook. Set either or both in Cloudflare.
 // Alerts never block or break an order: they give up after 8 seconds and swallow errors.
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 

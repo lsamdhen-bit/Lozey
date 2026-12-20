@@ -1,3 +1,4 @@
+import { env } from '../lib/shared.mjs';
 // Writes the lyrics with AI. Uses GEMINI_API_KEY (already set for Lyria) with Google's cheapest
 // Flash-Lite models, about Nu 0.2 a lyric. Falls back to ANTHROPIC_API_KEY if that is set instead.
 // With neither key, it answers 501 and the page uses its offline writer.
@@ -48,8 +49,8 @@ async function viaClaude(key, prompt) {
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
-  const gemini = process.env.GEMINI_API_KEY;
-  const claude = process.env.ANTHROPIC_API_KEY;
+  const gemini = env('GEMINI_API_KEY');
+  const claude = env('ANTHROPIC_API_KEY');
   if (!gemini && !claude) return new Response('No key yet', { status: 501 });
   let prompt;
   try { ({ prompt } = await req.json()); } catch { return new Response('Bad prompt', { status: 400 }); }

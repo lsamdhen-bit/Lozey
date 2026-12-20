@@ -402,16 +402,13 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
     <div id="loginNote" class="err hidden" role="alert"></div>
     <button class="btn go" type="button" id="passGo">Log in</button>
     <details class="tools" id="forgot"><summary>Forgot password?</summary>
-      <p class="note" style="margin-top:6px">Nobody can read the old one back, not even Netlify. Set a new one in 3 steps:</p>
+      <p class="note" style="margin-top:6px">Nobody can read the old one back, not even Cloudflare. Set a new one in 3 steps:</p>
       <ol class="steps">
-        <li><b>Open the settings</b> below. Find <code>ADMIN_PASSWORD</code> (or tap <b>Add a variable</b> if it's not there).</li>
-        <li><b>Type a new password</b> as its value and save.</li>
-        <li><b>Redeploy:</b> open Deploys, tap <b>Trigger deploy</b> then <b>Deploy project</b>. Wait about a minute, then log in here with the new one.</li>
+        <li><b>Open Cloudflare</b>, then Workers &amp; Pages, then <b>lozey</b>, then Settings, then <b>Variables and Secrets</b>.</li>
+        <li><b>Edit</b> <code>ADMIN_PASSWORD</code> (or your own <code>ADMIN_PASSWORD_NAME</code>), type a new password and save.</li>
+        <li><b>Redeploy:</b> open Deployments, tap the newest one's menu, then <b>Retry deployment</b>. Wait a minute, then log in here.</li>
       </ol>
-      <div class="btns">
-        <a class="btn dark" href="https://app.netlify.com/projects/lozey/configuration/env" target="_blank" rel="noopener">1. Open settings</a>
-        <a class="btn ghost" href="https://app.netlify.com/projects/lozey/deploys" target="_blank" rel="noopener">3. Open deploys</a>
-      </div>
+      <div class="btns"><a class="btn dark" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare</a></div>
     </details>
   </div>
   <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
@@ -503,7 +500,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
 /* ---------- settings ---------- */
 const PRICE = 49;            // Nu per song
 const SONG_COST = 14;        // Nu, rough music API cost per song (MiniMax Music on fal, ~$0.15)
-const API = /netlify\.app$|localhost$|^127\./.test(location.hostname) ? '/api' : null; // live server only; the preview keeps orders on the phone
+const API = /netlify\.app$|pages\.dev$|^lozey\.|localhost$|^127\./.test(location.hostname) ? '/api' : null; // live server only; the preview keeps orders on the phone
 const STYLES = ['Rigsar pop','Rap','Boedra folk','Acoustic'];
 const VIBES = ['','Sweet','Mild','Medium spicy','Hot','Savage'];
 const KEY = 'lozey.orders.v1';
@@ -881,7 +878,7 @@ async function adLoad(){
     $('adWho').textContent = d.me ? `Logged in as ${d.me} · ${ROLE_NAME[d.role]||d.role}` : ''; $('adWho').classList.toggle('hidden', !d.me); engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
     const tg = d.telegram || {};
-    $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Netlify and Trigger deploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
+    $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Cloudflare and redeploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
     $('tgGo').classList.toggle('hidden', !tg.token);
     $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
   } catch (e) { toast('Could not load orders. Check your internet.'); }
@@ -993,7 +990,7 @@ function adList(){
   const rest = groups.filter(g => g[0]!=='checking');
   $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
     || '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
-  if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
+  if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Cloudflare yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
 }
 $('adList').addEventListener('click', async e => {
   const sb = e.target.closest('[data-send]');

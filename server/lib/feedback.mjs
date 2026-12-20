@@ -3,7 +3,7 @@
 //   Sources: buyer feedback (stars + text), Dheytshen posts tagged feedback, and team ideas added in Admin.
 //   Priority: 1 Fix now (something broken, money, 1-2 stars), 2 Soon (3 stars, or liked by 3+), 3 Later.
 //   Status: waiting -> approved (both said yes) -> built, or "not now" (either said no).
-import { getStore } from '@netlify/blobs';
+import { getStore } from './store.mjs';
 import { randomBytes } from 'node:crypto';
 import { promos } from './club.mjs';
 

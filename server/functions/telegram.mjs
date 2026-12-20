@@ -2,6 +2,7 @@
 // Telegram calls this. It checks the secret, that the tap came from the Lozey group, then approves or
 // rejects the order the same way Admin does, and notes who tapped.
 import { env, telegramChat, tgSecret, settings } from '../lib/shared.mjs';
+import admin from './admin.mjs'; // called in-process: a Cloudflare function can't fetch its own address
 
 const ok = () => new Response('ok');
 
@@ -41,11 +42,11 @@ export default async (req) => {
   const owner = env('ADMIN_PASSWORD');
   if (!owner) { await answer('Lozey has no ADMIN_PASSWORD set yet.'); return ok(); }
 
-  const r = await fetch(new URL('/api/admin', req.url), {
+  const r = await admin(new Request(new URL('/api/admin', req.url), {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-admin-pass': owner, 'x-tg-by': encodeURIComponent(who.slice(0, 40)) },
     body: JSON.stringify({ action: act === 'ok' ? 'approve' : 'reject', id }),
-  }).catch(() => null);
+  })).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
 
   let line;

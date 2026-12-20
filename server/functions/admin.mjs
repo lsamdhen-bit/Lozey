@@ -12,6 +12,7 @@ function whoDid(req) {
 }
 import { members, promos, pics, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
 import { collect, addIdea, decide } from '../lib/feedback.mjs';
+import { makeSong, STALE_MS } from './make.mjs';
 
 // Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
 async function countForMember(o) {
@@ -63,18 +64,16 @@ async function begin(req, o, engine) {
   else { o.status = 'making'; delete o.error; if (r.requestId) o.falId = r.requestId; }
   await orders().setJSON(o.id, o);
   if (r.background) {
-    // Hand the slow work to the background function; it answers 202 straight away.
-    await fetch(new URL('/api/make', req.url), {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-pass': req.headers.get('x-admin-pass') || '' },
-      body: JSON.stringify({ id: o.id }),
-    }).catch(e => { o.status = 'failed'; o.error = 'Could not start the song maker: ' + e.message; return orders().setJSON(o.id, o); });
+    // The slow work runs after this answer goes back. If it gets cut off, checkSong restarts it.
+    const run = makeSong(o.id, new URL(req.url).origin).catch(e => console.log('make', String(e).slice(0, 160)));
+    if (globalThis.__waitUntil) globalThis.__waitUntil(run); else await run;
   }
   return o;
 }
 
 export default async (req) => {
   const ok = adminOk(req);
-  if (ok === 'unset') return json({ error: 'ADMIN_PASSWORD is not set in Netlify yet' }, 501);
+  if (ok === 'unset') return json({ error: 'ADMIN_PASSWORD is not set in Cloudflare yet' }, 501);
   if (ok !== 'ok') return json({ error: 'wrong password' }, 401);
 
   const me = adminWho(req), role = roleOf(me);
@@ -93,7 +92,7 @@ export default async (req) => {
     }
     if (can(role, 'tools')) {
       const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
-      out.telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
+      out.telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Cloudflare' : (tg?.title || null) };
     }
     const mb = (await members().list()).blobs;
     const ms = (await Promise.all(mb.map(b => members().get(b.key, { type: 'json' })))).filter(Boolean);
@@ -168,7 +167,7 @@ export default async (req) => {
   }
 
   const engine = b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
-  if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Netlify yet` }, 409);
+  if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
 
   if (b.action === 'telegram') {
     const t = await connectTelegram(new URL(req.url).origin).catch(e => ({ error: String(e.message || e).slice(0, 160) }));
@@ -204,7 +203,12 @@ export default async (req) => {
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
     return json(await begin(req, o, engine));
   } else if (b.action === 'check') {
-    return json(await checkSong(o));
+    const c = await checkSong(o);
+    if (c.status === 'making' && c.engine && c.engine !== 'fal' && (!c.startedAt || Date.now() - c.startedAt > STALE_MS)) {
+      const run = makeSong(c.id, new URL(req.url).origin).catch(() => {});
+      if (globalThis.__waitUntil) globalThis.__waitUntil(run);
+    }
+    return json(c);
   } else {
     return json({ error: `can't ${b.action} an order that is ${o.status}` }, 409);
   }
