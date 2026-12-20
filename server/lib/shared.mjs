@@ -52,17 +52,17 @@ export const publicView = o => ({ // never includes wa (the buyer's number) or e
 function adminList() {
   const all = { ...(globalThis.process?.env || {}), ...(globalThis.__LOZEY_ENV || {}) };
   const out = [];
-  if (all.ADMIN_PASSWORD) out.push(['randombhutanese', all.ADMIN_PASSWORD]); // Samdhen's login
+  if (String(all.ADMIN_PASSWORD || '').trim()) out.push(['randombhutanese', String(all.ADMIN_PASSWORD).trim()]); // Samdhen's login
   for (const [k, v] of Object.entries(all)) {
     const m = /^ADMIN_PASSWORD_([A-Za-z0-9]+)$/.exec(k);
-    if (m && v) out.push([m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), v]);
+    if (m && String(v || '').trim()) out.push([m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), String(v).trim()]);
   }
   return out;
 }
 export function adminWho(req) {
   const list = adminList();
   if (!list.length) return 'unset';
-  const got = req.headers.get('x-admin-pass') || '';
+  const got = (req.headers.get('x-admin-pass') || '').trim();
   const h = s => createHash('sha256').update(s).digest();
   let who = null;
   for (const [name, pass] of list) if (timingSafeEqual(h(got), h(pass)) && !who) who = name;

@@ -10,6 +10,8 @@
   "d1_databases": [{ "binding": "DB", "database_name": "lozey" }],
   // Mondays 03:00 UTC = 9 AM in Thimphu: the feedback list for the Telegram group.
   "triggers": { "crons": ["0 3 * * 1"] },
+  // Keep variables added in the dashboard when a new version deploys.
+  "keep_vars": true,
   "workers_dev": true,
   "observability": { "enabled": true }
 }
