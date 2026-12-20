@@ -1,7 +1,7 @@
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
-import { orders, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { orders, songs, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 
 // A tap on Paid / Not paid in the Telegram group reaches here from /api/telegram, which logs in as the owner
 // and names the person who tapped. Only the owner login can name someone else.
@@ -113,7 +113,7 @@ export default async (req) => {
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
-  const need = { idea: 'overview', 'fb-yes': 'feedback', 'fb-no': 'feedback', 'fb-prio': 'feedback', 'fb-built': 'feedback', 'fb-reopen': 'feedback', telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
+  const need = { idea: 'overview', 'fb-yes': 'feedback', 'fb-no': 'feedback', 'fb-prio': 'feedback', 'fb-built': 'feedback', 'fb-reopen': 'feedback', telegram: 'tools', 'import-old': 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
   if (!can(role, need)) return json({ error: `Your login (${role}) can't do that. Ask Samdhen.` }, 403);
 
   if (b.action === 'idea') {
@@ -168,6 +168,28 @@ export default async (req) => {
 
   const engine = b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
+
+  if (b.action === 'import-old') {
+    // Owner only: copy orders and their songs from the old Lozey copy at lozey.pages.dev, by order code.
+    if (roleOf(adminWho(req)) !== 'owner') return json({ error: 'Only Samdhen can bring back old orders.' }, 403);
+    const ids = [...new Set(String(b.ids || '').toUpperCase().match(/LZ[A-Z0-9]{4}/g) || [])].slice(0, 30);
+    if (!ids.length) return json({ error: 'Paste the old order codes, like LZB3XN.' }, 400);
+    const OLD = 'https://lozey.pages.dev', done = [], skipped = [], missing = [];
+    for (const id of ids) {
+      if (await orders().get(id)) { skipped.push(id); continue; }
+      const r = await fetch(`${OLD}/api/orders?id=${id}`).catch(() => null);
+      if (!r || !r.ok) { missing.push(id); continue; }
+      const o = await r.json().catch(() => null); if (!o || o.id !== id) { missing.push(id); continue; }
+      if (o.audio) {
+        const a = await fetch(`${OLD}/api/audio?id=${id}`).catch(() => null);
+        if (a && a.ok) await songs().set(id, await a.arrayBuffer());
+      }
+      delete o.audio;
+      await orders().setJSON(id, { ...o, imported: 'old site', approvedBy: o.status === 'ready' ? 'Old site' : undefined, counted: true });
+      done.push(id);
+    }
+    return json({ done, skipped, missing });
+  }
 
   if (b.action === 'telegram') {
     const t = await connectTelegram(new URL(req.url).origin).catch(e => ({ error: String(e.message || e).slice(0, 160) }));

@@ -497,6 +497,7 @@ footer .help .card{margin-top:10px}
   <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
+  <div class="card hidden" id="oldCard" style="margin-bottom:14px"><label for="oldIds" style="margin-top:0">Bring back old orders</label><p class="note" style="margin:0 0 10px">Paste the order codes from the old site. Their songs and links come back as they were.</p><textarea id="oldIds" style="min-height:64px" placeholder="LZB3XN LZFJS1"></textarea><button class="btn dark" type="button" id="oldGo" style="margin-top:10px;width:100%">Bring them back</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
   <div class="stats" id="stats"></div>
   <div class="card hidden" id="moneyCard" style="margin-bottom:14px">
@@ -861,7 +862,7 @@ function showTab(t){
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   show('stats', t==='overview' && !!srv?.length); show('clubCard', t==='overview'); show('moneyCard', t==='overview' && areas.includes('money'));
   show('engCard', t==='orders' && engines.length > 0); show('adList', t==='orders'); show('promoBox', t==='promos');
-  show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools'));
+  show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools')); show('oldCard', t==='settings' && adRole==='owner');
   show('slangCard', (t==='promos' && areas.includes('promos')) || (t==='settings' && areas.includes('settings')));
   $('testTools').classList.toggle('hidden', !areas.includes('tools'));
   show('ideaCard', t==='overview'); show('fbBox', t==='feedback'); if (t==='feedback') renderFb();
@@ -984,6 +985,16 @@ $('tgGo').addEventListener('click', async () => {
   try {
     const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'telegram'})});
     const d = await r.json(); toast(r.ok ? `Connected to ${d.title}. Check the group for a hello message.` : (d.error||'That did not work.'), !r.ok);
+  } catch (err) { toast('Could not reach the server.', 1); }
+  done(); adLoad();
+});
+$('oldGo').addEventListener('click', async () => {
+  const done = press($('oldGo'), 'Bringing them back…');
+  try {
+    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'import-old', ids:$('oldIds').value})});
+    const d = await r.json();
+    toast(r.ok ? `Brought back ${d.done.length} order${d.done.length===1?'':'s'}.${d.skipped.length?' '+d.skipped.length+' were already here.':''}${d.missing.length?' Not found: '+d.missing.join(', ')+'.':''}` : (d.error||'That did not work.'), !r.ok);
+    if (r.ok) $('oldIds').value = '';
   } catch (err) { toast('Could not reach the server.', 1); }
   done(); adLoad();
 });
