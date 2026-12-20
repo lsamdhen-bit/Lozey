@@ -43,6 +43,7 @@ const AREAS = {
   promos: ['owner', 'promos'],
   settings: ['owner', 'strategy'],
   tools: ['owner'],
+  feedback: ['owner', 'strategy'],
 };
 export const can = (role, area) => !!AREAS[area]?.includes(role);
 export const areasFor = role => Object.keys(AREAS).filter(a => can(role, a));

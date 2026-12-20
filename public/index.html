@@ -431,6 +431,11 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600
     <div id="byAdmin"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="csv">Download orders (CSV)</button></div>
   </div>
+  <div class="card hidden" id="ideaCard" style="margin-bottom:14px"><label for="ideaText" style="margin-top:0">Spotted a problem or have an idea?</label><textarea id="ideaText" maxlength="280" placeholder="The pay QR is hard to scan on small phones"></textarea><div class="btns" style="margin-top:8px"><button class="btn dark" type="button" id="ideaGo">Send to Samdhen and Visi</button></div></div>
+  <div class="hidden" id="fbBox">
+    <div class="card" style="margin-bottom:14px"><p class="note" style="margin:0">Everything buyers, Dheytshen and the team say. Fix now first. Nothing gets built until <b>both Samdhen and Visi</b> say yes.</p></div>
+    <div id="fbList"></div>
+  </div>
   <div id="adList"></div>
   <div class="hidden" id="promoBox">
     <div class="card" style="margin-bottom:14px"><label style="margin-top:0">Waiting for you</label><p class="note" style="margin:0 0 6px">Share screenshots, feedback and Dheytshen posts from members. Ok gives the credit, or shows the post in Dheytshen. Only ok songs that the friend would laugh at too.</p><div id="promoList"></div></div>
@@ -577,7 +582,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(()=>r(
 const brief = (o) => `Write a short, funny song that a friend can buy to playfully roast ${o.name}${o.nick?` (nickname "${o.nick}")`:''} for their ${o.occ.toLowerCase()}${o.age?`, turning ${o.age}`:''}.${o.occ==='Birthday'?' Put a happy birthday line in the chorus.':''}
 Inside jokes from the buyer: ${o.jokes || 'none given, keep it general and about everyday habits'}
 Style: an upbeat, catchy party song. Spice level: ${o.vibe} of 5 (1 is gentle teasing, 5 is a hard but loving roast)${o.soft?` but make it ${o.soft>1?'much ':''}gentler than usual`:''}.
-Language: ${o.lang==='en'?'English only, with a little Gen Z slang.':o.lang==='mix'?'Mostly English, the way young people in Bhutan text, with 3 to 5 words from the slang list below in English letters.':'As much Dzongkha as you can write correctly in English letters, mixed with simple English and the slang list below. Never invent Dzongkha words.'}
+Language: ${o.lang==='en'?'English only, with a little Gen Z slang.':o.lang==='mix'?'Mostly English, the way young people in Bhutan text, with 3 to 5 words from the slang list below in English letters. Every Bhutanese word must come from that list; all other words are plain English. Never invent or guess Dzongkha words.':'As much Dzongkha as you can write correctly in English letters, mixed with simple English and the slang list below. Never invent Dzongkha words.'}
 Slang list (word = meaning). Use only these for Bhutanese words, each in a way that fits its meaning:
 ${slang}
 Rules: Roast only habits, stories and the inside jokes. Never mention looks, body, weight, skin, caste, religion, ethnicity, region, disability, health, mental health, sexuality, family problems, money problems or death. No swear words or slurs. It must feel like love from a friend, and end with a warm wish.
@@ -766,13 +771,13 @@ function myList(){
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
 let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [], areas = [], adRole = null, adTab = null, adData = {};
-const TABS = {overview:'Overview', orders:'Orders', promos:'Promos', settings:'Settings'};
+const TABS = {overview:'Overview', orders:'Orders', promos:'Promos', feedback:'Feedback', settings:'Settings'};
 const ROLE_NAME = {owner:'everything', strategy:'strategy: overview and prices', finance:'finance: orders, approvals and money', promos:'promos: Dheytshen posts, rewards and members'};
 function showTab(t){
   const tabs = Object.keys(TABS).filter(k => k==='settings' ? (areas.includes('settings')||areas.includes('tools')) : areas.includes(k));
   if (!tabs.includes(t)) t = adRole==='finance' ? 'orders' : adRole==='promos' ? 'promos' : tabs[0];
   adTab = t;
-  $('adTabs').innerHTML = tabs.map(k=>`<button type="button" data-tab="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${TABS[k]}${k==='promos'&&adData.club?.pending?` (${adData.club.pending})`:''}</button>`).join('');
+  $('adTabs').innerHTML = tabs.map(k=>`<button type="button" data-tab="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${TABS[k]}${k==='promos'&&adData.club?.pending?` (${adData.club.pending})`:''}${k==='feedback'&&fbWaiting()?` (${fbWaiting()})`:''}</button>`).join('');
   $('adTabs').classList.toggle('hidden', tabs.length < 2);
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   show('stats', t==='overview' && !!srv?.length); show('clubCard', t==='overview'); show('moneyCard', t==='overview' && areas.includes('money'));
@@ -780,7 +785,46 @@ function showTab(t){
   show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools'));
   show('slangCard', (t==='promos' && areas.includes('promos')) || (t==='settings' && areas.includes('settings')));
   $('testTools').classList.toggle('hidden', !areas.includes('tools'));
+  show('ideaCard', t==='overview'); show('fbBox', t==='feedback'); if (t==='feedback') renderFb();
 }
+const fbWaiting = () => (adData.feedback||[]).filter(i=>i.state==='waiting').length;
+const FB_PRIO = {1:'🔴 Fix now', 2:'🟡 Soon', 3:'⚪ Later'};
+const fbNotes = {};
+function renderFb(){
+  if ($('fbList').contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return; // don't redraw while someone types
+  const all = adData.feedback || [], me = adData.me, approver = ['Samdhen','Visi'].includes(me);
+  const item = i => `<div class="prow"><b>${esc(i.src)}</b>${i.from?` · ${esc(i.from)}`:''} · ${ago(i.at)}${i.stars?` · ${'⭐'.repeat(i.stars)}`:''}${i.likes?` · 💚 ${i.likes}`:''}
+    <p style="margin:4px 0 0">${esc(i.text)}</p>
+    ${i.note?`<p class="note" style="margin:4px 0 0">To build: ${esc(i.note)}</p>`:''}
+    <small class="note">${['Samdhen','Visi'].map(a=>i.yes[a]?`${a} ✓`:`${a} …`).join(' · ')}${i.no?` · not now (${esc(i.no.by)})`:''}${i.built?` · built`:''}</small>
+    ${i.state==='waiting'||i.state==='approved'?`<div class="pw" style="margin-top:8px"><select data-fbprio="${esc(i.key)}" aria-label="Priority">${[1,2,3].map(n=>`<option value="${n}"${n===i.prio?' selected':''}>${FB_PRIO[n]}</option>`).join('')}</select></div>`:''}
+    ${approver&&i.state==='waiting'&&!i.yes[me]?`<input data-fbnote="${esc(i.key)}" maxlength="160" placeholder="What to build, in a few words" value="${esc(fbNotes[i.key] ?? i.note)}" style="margin-top:8px"><div class="btns" style="margin-top:8px"><button class="btn dark" type="button" data-fbyes="${esc(i.key)}">Yes, build it</button><button class="btn ghost" type="button" data-fbno="${esc(i.key)}">Not now</button></div>`:''}
+    ${i.state==='approved'&&me==='Samdhen'?`<div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-fbbuilt="${esc(i.key)}">Mark it built</button></div>`:''}
+    ${(i.state==='no'||i.state==='built')&&approver?`<div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-fbreopen="${esc(i.key)}">Bring it back</button></div>`:''}</div>`;
+  const grp = (title, list, open) => list.length ? `<details class="card" style="margin-bottom:14px"${open?' open':''}><summary><b>${title}</b> (${list.length})</summary>${list.map(item).join('')}</details>` : '';
+  const w = all.filter(i=>i.state==='waiting');
+  $('fbList').innerHTML = (grp('🔴 Fix now', w.filter(i=>i.prio===1), true) + grp('🟡 Soon', w.filter(i=>i.prio===2), true) + grp('⚪ Later', w.filter(i=>i.prio===3), false)
+    + grp('✅ Both said yes, ready to build', all.filter(i=>i.state==='approved'), true) + grp('Built', all.filter(i=>i.state==='built'), false) + grp('Not now', all.filter(i=>i.state==='no'), false))
+    || '<p class="empty">No feedback yet.</p>';
+}
+async function fbAct(body, btn, okMsg){
+  const done = btn ? press(btn, 'Saving…') : null;
+  try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify(body)}); const d = await r.json().catch(()=>({}));
+    if (!r.ok) toast(d.error||'That did not work.', 1); else { toast(okMsg); await adLoad(); if (adTab==='feedback') renderFb(); } }
+  catch (e) { toast('Could not reach Lozey. Check your internet.', 1); } finally { done?.(); }
+}
+$('fbList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.fbyes) { const note = document.querySelector(`[data-fbnote="${d.fbyes}"]`)?.value.trim(); if (!note) return toast('Add a few words on what to build.', 1);
+    fbAct({action:'fb-yes', key:d.fbyes, note}, b, 'Yes saved. It needs both of you.'); }
+  else if (d.fbno) fbAct({action:'fb-no', key:d.fbno}, b, 'Moved to Not now.');
+  else if (d.fbbuilt) fbAct({action:'fb-built', key:d.fbbuilt}, b, 'Marked built.');
+  else if (d.fbreopen) fbAct({action:'fb-reopen', key:d.fbreopen}, b, 'Back in the list.');
+});
+$('fbList').addEventListener('input', e => { const k = e.target.dataset?.fbnote; if (k) fbNotes[k] = e.target.value; });
+$('fbList').addEventListener('change', e => { const k = e.target.dataset?.fbprio; if (k) fbAct({action:'fb-prio', key:k, prio:+e.target.value}, null, 'Priority saved.'); });
+$('ideaGo').addEventListener('click', async () => { const text = $('ideaText').value.trim(); if (text.length < 8) return toast('Write a short sentence first.', 1);
+  await fbAct({action:'idea', text}, $('ideaGo'), 'Sent to Samdhen and Visi.'); $('ideaText').value = ''; });
 $('adTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 function renderClub(){
   const c = adData.club || {};
@@ -873,7 +917,7 @@ $('testSong').addEventListener('click', async () => {
   done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard','slangCard'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard','slangCard','ideaCard','fbBox'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 const songLink = id => location.href.split('#')[0] + '#song-' + id;
@@ -1217,6 +1261,7 @@ function showPay(){
   if (cur) { $('coFor').innerHTML = `<b>${esc(cur.title || 'Your song')}</b> for ${esc(cur.name || '')}`;
     $('coLyrics').textContent = String(cur.lyrics || '').split('\n').filter(l => l.trim() && !/^\[/.test(l.trim())).slice(0, 4).join('\n') + '\n…'; }
   $('checkout').classList.toggle('hidden', payOpen); $('payStep').classList.toggle('hidden', !payOpen);
+  if (!payOpen && payPrice > 0) $('payH').textContent = 'Checkout';
 }
 $('payNow').addEventListener('click', () => { payOpen = true; showPay(); $('payStep').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('coBack').addEventListener('click', () => { location.hash = 'make'; });

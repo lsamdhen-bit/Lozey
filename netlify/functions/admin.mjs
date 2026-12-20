@@ -11,6 +11,7 @@ function whoDid(req) {
   return by && roleOf(me) === 'owner' ? `${by} (Telegram)` : me;
 }
 import { members, promos, pics, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
+import { collect, addIdea, decide } from '../lib/feedback.mjs';
 
 // Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
 async function countForMember(o) {
@@ -106,14 +107,29 @@ export default async (req) => {
         pic: p.kind === 'note' && p.hasPic ? (p.status === 'pending' ? await pics().get(p.id) : `/api/wall?pic=${p.id}`) : undefined })));
       out.memberList = ms.sort((a, b) => b.joined - a.joined).slice(0, 200).map(m => ({ name: m.name, credit: m.credit, paid: m.paid, free: m.free, songs: m.songs, joined: m.joined }));
     }
+    if (can(role, 'feedback')) out.feedback = await collect().catch(e => { console.log('feedback', String(e).slice(0, 120)); return []; });
     return json(out);
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
-  const need = { telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
+  const need = { idea: 'overview', 'fb-yes': 'feedback', 'fb-no': 'feedback', 'fb-prio': 'feedback', 'fb-built': 'feedback', 'fb-reopen': 'feedback', telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
   if (!can(role, need)) return json({ error: `Your login (${role}) can't do that. Ask Samdhen.` }, 403);
+
+  if (b.action === 'idea') {
+    // Any teammate can add an idea or a problem they noticed. It waits for Samdhen and Visi like member feedback.
+    const text = typeof b.text === 'string' ? b.text.replace(/\s+/g, ' ').trim().slice(0, 280) : '';
+    if (text.length < 8) return json({ error: 'Write a little more, at least a short sentence.' }, 400);
+    if (blocked(text)) return json({ error: 'Keep it kind, please.' }, 422);
+    await addIdea(me || 'Team', text);
+    try { await alertTeam(`${me || 'A teammate'} added a Lozey idea for Samdhen and Visi: ${text.slice(0, 120)}`); } catch {}
+    return json({ ok: true }, 201);
+  }
+  if (b.action?.startsWith?.('fb-')) {
+    const r = await decide(b.key, me, b.action.slice(3), b);
+    return r.error ? json({ error: r.error }, r.status) : json(r);
+  }
 
   if (b.action === 'slang') {
     // The slang list the lyric writer uses: one "word = meaning" per line. Empty text goes back to the starter list.
