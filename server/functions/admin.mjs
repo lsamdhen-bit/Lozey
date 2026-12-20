@@ -1,3 +1,4 @@
+import { localMode, enqueue, backup } from './local.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
@@ -54,6 +55,7 @@ Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 
 async function begin(req, o, engine) {
+  if (localMode()) return enqueue(o, whoDid(req), countForMember);
   o.approvedBy = whoDid(req) || null;
   await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
@@ -68,7 +70,7 @@ async function begin(req, o, engine) {
     const run = makeSong(o.id, new URL(req.url).origin).catch(e => console.log('make', String(e).slice(0, 160)));
     if (globalThis.__waitUntil) globalThis.__waitUntil(run); else await run;
   }
-  return o;
+  return json(o);
 }
 
 export default async (req) => {
@@ -87,8 +89,11 @@ export default async (req) => {
     else if (can(role, 'money')) out.orders = list.map(STRIP);
     if (can(role, 'credits')) out.credits = await creditState(list).catch(() => []);
     if (can(role, 'orders') || can(role, 'tools')) {
+      if (localMode()) Object.assign(out,{engines:[{id:'local',name:'Local ACE-Step',costNu:0}],defaultEngine:'local',falReady:true});
+      else {
       const ready = enginesReady();
       Object.assign(out, { engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+      }
     }
     if (can(role, 'tools')) {
       const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
@@ -166,7 +171,7 @@ export default async (req) => {
     return json(p);
   }
 
-  const engine = b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
+  const engine = localMode() ? "local" : b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
 
   if (b.action === 'import-old') {
@@ -209,24 +214,25 @@ export default async (req) => {
   if (b.action === 'test') {
     // A test song that nobody paid for, so you can hear each song maker.
     const id = 'LZT' + Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, '0');
-    const o = { id, test: true, name: 'Pema', nick: 'Momo Queen', title: `Test: ${engine ? ENGINES[engine].name : 'no song maker'}`,
+    const o = { id, test: true, name: 'Pema', nick: 'Momo Queen', title: `Test: ${engine === 'local' ? 'Local ACE-Step' : engine ? ENGINES[engine].name : 'no song maker'}`,
       lyrics: TEST_LYRICS, occ: 'Birthday', style: ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'].includes(b.style) ? b.style : 'Rigsar pop',
       bday: '', age: '', lock: false, status: 'checking', created: Date.now(), paidAt: Date.now() };
-    return json(await begin(req, o, engine));
+    return begin(req, o, engine);
   }
 
   if (!ID_RE.test(b.id || '')) return json({ error: 'bad id' }, 400);
   let o = await orders().get(b.id, { type: 'json' });
   if (!o) return json({ error: 'not found' }, 404);
 
+  if (b.action === 'backup' && role === 'owner') return backup(o);
   if (b.action === 'reject' && o.status === 'checking') {
     o.status = 'rejected'; o.rejectedBy = whoDid(req) || null;
     await refundMember(o).catch(e => console.log('refund', String(e).slice(0, 120)));
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
-    return json(await begin(req, o, engine));
+    return begin(req, o, engine);
   } else if (b.action === 'check') {
     const c = await checkSong(o);
-    if (c.status === 'making' && c.engine && c.engine !== 'fal' && (!c.startedAt || Date.now() - c.startedAt > STALE_MS)) {
+    if (c.status === 'making' && c.engine && c.engine !== 'local' && c.engine !== 'fal' && (!c.startedAt || Date.now() - c.startedAt > STALE_MS)) {
       const run = makeSong(c.id, new URL(req.url).origin).catch(() => {});
       if (globalThis.__waitUntil) globalThis.__waitUntil(run);
     }
