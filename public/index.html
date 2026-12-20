@@ -72,6 +72,9 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 .warn{background:light-dark(#fff1d6,#3a2508);border:1px solid light-dark(#f0c36b,#7a5310);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .err{background:light-dark(#fde8e6,#3d1311);border:1px solid light-dark(#f3b0aa,#8a2a24);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .lyrics{white-space:pre-wrap;font-size:16px;line-height:1.7;margin-top:10px}
+.ogroup{margin:0 0 12px}.ogroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font:700 17px Inter,system-ui,sans-serif;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ogroup>summary::-webkit-details-marker{display:none}.ogroup>summary::after{content:'▾';margin-left:auto}.ogroup:not([open])>summary::after{content:'▸'}
+.ogroup .cnt{background:#111;color:#c6ff00;border-radius:99px;padding:1px 9px;font-size:13px}.ogroup[open]>.card{margin-top:10px}
 .dlrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dlrow .btn{text-align:center;text-decoration:none}
 .dlrow .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .poster{display:block;width:100%;max-width:360px;margin:14px auto 0;border-radius:18px}
@@ -885,6 +888,17 @@ $('csv').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
 });
+const GROUPS = [
+  ['checking', 'Check payment', o => !o.test && o.status==='checking'],
+  ['failed', 'Song problem', o => !o.test && o.status==='failed'],
+  ['making', 'Making', o => !o.test && o.status==='making'],
+  ['ready', 'Ready to send', o => !o.test && o.status==='ready'],
+  ['rejected', 'Payment not found', o => !o.test && o.status==='rejected'],
+  ['other', 'Other', o => !o.test && !['checking','failed','making','ready','rejected'].includes(o.status)],
+  ['test', 'Tests', o => !!o.test],
+];
+const GROUP_OPEN = ['checking','failed','making'], grpOpen = {};
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList?.contains('ogroup')) grpOpen[d.dataset.g] = d.open; }, true);
 function adList(){
   const all = API ? (srv||[]) : orders;
   const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'));
@@ -893,7 +907,7 @@ function adList(){
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
   const l = all.filter(o=>o.status!=='draft');
-  $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
+  const card = o=>`<div class="card">
     <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
@@ -903,7 +917,11 @@ function adList(){
     ${o.status==='failed'?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">Try the song again</button></div>`:''}
     ${o.status==='making'?`<p class="making">Making the song… usually 1 to 3 minutes. This updates by itself.</p>`:''}
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
-  </div>`).join('') : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
+  </div>`;
+  const when = o => o.paidAt || o.created || 0;
+  const groups = GROUPS.map(([k,label,test]) => [k, label, l.filter(o => test(o)).sort((a,b)=>when(b)-when(a))]).filter(g => g[2].length);
+  $('adList').innerHTML = groups.length ? groups.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k))?' open':''}><summary>${label} <span class="cnt">${os.length}</span></summary>${os.map(card).join('')}</details>`).join('')
+    : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
 }
 $('adList').addEventListener('click', async e => {
