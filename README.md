@@ -61,3 +61,7 @@ Anyone else defaults to finance. To change a role, add `LOZEY_ROLES` in Netlify,
 ## Lozey Dheytshen (the members group)
 
 Free to join with a phone number and a 4 to 6 digit PIN. Members pay the member price (default Nu 39), get a free song after every 5 paid songs, Nu 5 credit for a share with a screenshot and Nu 10 off for feedback (both checked by promos), and can post songs to the Wall (also checked by promos). All of these numbers can be changed in Admin > Settings. The QR with the amount filled in only exists for Nu 49; other prices show the plain QR and the buyer types the amount.
+
+## Link previews
+
+Shared links show `public/og.png` (the Lozey brand picture), set by the `og:` tags in `public/index.html`. Messenger and WhatsApp keep old previews for a while; adding `?v=2` to a link makes them fetch a fresh one.
