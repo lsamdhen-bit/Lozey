@@ -210,11 +210,11 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;
 header{background:#151515;border-bottom:1px solid #2e2e2a}
 .bar{padding:14px 20px}
 .logo{font:800 26px "Bricolage Grotesque",system-ui,sans-serif;color:#fffdf5;gap:10px}.logo .wave{width:26px;height:26px;flex:0 0 26px}
-.logo .by{font:500 11px "Bricolage Grotesque",system-ui,sans-serif;color:#c8f31d;opacity:.85;margin-top:2px}
+.logo .by{font:500 11px "Bricolage Grotesque",system-ui,sans-serif;color:#c8f31d;opacity:.85;margin-top:2px;white-space:nowrap}nav{flex-wrap:nowrap}nav a{white-space:nowrap}
 nav{gap:2px}
 nav a{color:#d6d6ca;font-weight:600;font-size:15px;padding:8px 9px;border-radius:0;border-bottom:2px solid transparent}
 nav a.on{background:none;color:#c8f31d;border-bottom-color:#c8f31d}
-@media(max-width:420px){nav a{padding:8px 5px;font-size:13.5px}.logo{font-size:22px}.logo .by{font-size:9.5px}}
+@media(max-width:520px){.bar{padding:12px 14px;gap:8px}nav a{padding:8px 4px;font-size:13.5px}.logo{font-size:21px;gap:7px}.logo .wave{width:22px;height:22px;flex-basis:22px}.logo .by{font-size:9px}}@media(max-width:370px){nav a{font-size:12.5px;padding:8px 3px}.logo .by{display:none}}
 .hero{background:#151515;color:#fffdf5;padding:22px 20px 30px}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"txt tape" "p p" "meta meta";gap:6px 10px;align-items:center}
 .htxt{grid-area:txt;position:relative;z-index:1}.tape{grid-area:tape;width:100%;max-width:330px;justify-self:end;margin:-10px -8px -8px 0}
@@ -225,7 +225,7 @@ nav a.on{background:none;color:#c8f31d;border-bottom-color:#c8f31d}
 .hero .meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;font-weight:600;font-size:14.5px}
 .hero .meta>*+*::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#77776c;margin-right:14px;vertical-align:middle}
 .hero .meta .lime{color:#c8f31d}.hero .meta a{color:#fffdf5;text-underline-offset:4px}
-@media(max-width:560px){.hero .in{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}.tape{margin:-6px -20px -20px -30px;max-width:none;width:calc(100% + 50px)}}
+@media(max-width:560px){.hero .in{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}.hero h1{font-size:clamp(28px,7.6vw,40px)}.tape{margin:-14px -18px -10px -6px;max-width:none;width:calc(100% + 24px)}}
 @media(max-width:380px){.hero h1{font-size:31px}}
 .tape .reel{transform-box:fill-box;transform-origin:center}
 main{padding:20px 20px 40px}
@@ -298,7 +298,7 @@ footer .help .card{margin-top:10px}
       <g class="reel"><circle cx="236" cy="131" r="15" fill="#f7f3e6"/><circle cx="236" cy="131" r="6" fill="#151515"/><g stroke="#151515" stroke-width="3"><line x1="236" y1="117" x2="236" y2="122"/><line x1="236" y1="140" x2="236" y2="145"/><line x1="222" y1="131" x2="227" y2="131"/><line x1="245" y1="131" x2="250" y2="131"/></g></g>
       <text x="88" y="152" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12" fill="#151515">LZ</text><text x="272" y="140" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12" fill="#151515">60</text>
       <path d="M112 208l14-34h122l14 34z" fill="#c8f31d" stroke="#151515" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="140" cy="196" r="5" fill="#151515"/><circle cx="234" cy="196" r="5" fill="#151515"/><rect x="160" y="182" width="8" height="8" fill="#151515"/><rect x="206" y="182" width="8" height="8" fill="#151515"/>
+      <circle cx="140" cy="196" r="5" fill="#151515"/><circle cx="234" cy="196" r="5" fill="#151515"/>
       <text id="tapeSub" x="187" y="190" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="8" fill="#151515">Medium roast</text>
       <text x="187" y="202" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="8" letter-spacing="1.5" fill="#151515">LOZEY</text>
     </g>
