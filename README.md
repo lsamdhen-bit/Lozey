@@ -46,3 +46,18 @@ Optional SONG_MAKER=lyria|acestep|fal sets the default. Lyria and ACE-Step run i
 ## Team logins
 
 Each teammate gets their own password as a Netlify environment variable named `ADMIN_PASSWORD_<NAME>` (for example `ADMIN_PASSWORD_VISI`). They log in through the **Team login** link at the bottom of the page, and Admin shows who approved or rejected each order. Redeploy after adding or changing one.
+
+## Team roles
+
+Each teammate logs in with their own `ADMIN_PASSWORD_<NAME>` and sees only the Admin tabs for their role:
+
+- **Samdhen** (`ADMIN_PASSWORD`): everything.
+- **Visi** (strategy): Overview (sales, club numbers, money, song credits) and Settings (prices and rewards).
+- **Sus, Phuntsho** (finance): Overview and Orders (check payments, approve, reject, CSV).
+- **Deku, Yeshi** (promos): Overview and Promos (share and feedback rewards, Wall posts, members).
+
+Anyone else defaults to finance. To change a role, add `LOZEY_ROLES` in Netlify, like `Visi:strategy,Karma:promos`.
+
+## Lozey Club
+
+Free to join with a phone number and a 4 to 6 digit PIN. Members pay the member price (default Nu 39), get a free song after every 5 paid songs, Nu 5 credit for a share with a screenshot and Nu 10 off for feedback (both checked by promos), and can post songs to the Wall (also checked by promos). All of these numbers can be changed in Admin > Settings. The QR with the amount filled in only exists for Nu 49; other prices show the plain QR and the buyer types the amount.

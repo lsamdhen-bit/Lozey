@@ -1,6 +1,7 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
 import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, PRICE, STICKERS } from '../lib/shared.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { members, rules, quote, memberFrom } from '../lib/club.mjs';
 
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 
@@ -53,17 +54,22 @@ export default async (req) => {
     status: 'checking', created: Date.now(), paidAt: Date.now(), edit: randomBytes(12).toString('hex'), stickers: [],
   };
   const shot = typeof b.shot === 'string' ? b.shot : '';
+  // Price: Nu 49 for guests, less for club members, after their free songs and credit.
+  const m = await memberFrom(req), q = quote(m, await rules());
+  Object.assign(o, { price: q.price, memberId: m?.phone || null, creditUsed: q.credit, freeUsed: q.free });
   if (!ID_RE.test(id)) return json({ error: 'bad id' }, 400);
   if (!o.name || !o.title || o.lyrics.length < 20) return json({ error: 'missing name, title or lyrics' }, 400);
   if (blocked(`${o.name} ${o.nick} ${o.title} ${o.lyrics}`)) return json({ error: 'too mean' }, 422);
-  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(shot) || shot.length > 700000) return json({ error: 'screenshot missing or too big' }, 400);
+  if (b.price !== undefined && Number(b.price) !== q.price) return json({ error: 'price changed', quote: q }, 412);
+  if ((q.price > 0 || shot) && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(shot) || shot.length > 700000)) return json({ error: 'screenshot missing or too big' }, 400);
   if (await orders().get(id)) return json({ error: 'code taken' }, 409);
 
-  await shots().set(id, shot);
+  if (shot) await shots().set(id, shot);
   await orders().setJSON(id, o);
+  if (m && (q.credit || q.free)) { m.credit -= q.credit; if (q.free) m.free -= 1; await members().setJSON(m.phone, m); }
   const admin = `${url.origin}/#admin`;
   try {
-    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${PRICE}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\nCheck the mBoB payment in this screenshot, then approve it in Admin: ${admin}`, shot);
+    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot);
   } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
   return json({ ...publicView(o), edit: o.edit }, 201);
 };

@@ -1,6 +1,28 @@
-// Samdhen only: list orders, approve (starts the song), reject, check, retry, and make a test song.
-// Needs the header x-admin-pass to match ADMIN_PASSWORD, which he sets in Netlify's settings.
+// The team's Admin: orders and approvals, money, song credits, promos and settings.
+// Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
+// What each person can see and do depends on their role (see roleOf in lib/club.mjs).
 import { orders, json, ID_RE, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { members, promos, rules, setRules, roleOf, can, areasFor } from '../lib/club.mjs';
+
+// Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
+async function countForMember(o) {
+  if (o.test || !o.memberId || o.counted) return;
+  const m = await members().get(o.memberId, { type: 'json' }); if (!m) return;
+  const r = await rules();
+  m.songs = (m.songs || 0) + 1;
+  if ((o.price || 0) > 0) { m.paid = (m.paid || 0) + 1; if (r.freeEvery && m.paid % r.freeEvery === 0) m.free = (m.free || 0) + 1; }
+  o.counted = true;
+  await members().setJSON(m.phone, m);
+}
+// Payment not found: give back the credit or free song the order used.
+async function refundMember(o) {
+  if (!o.memberId || o.refunded) return;
+  const m = await members().get(o.memberId, { type: 'json' }); if (!m) return;
+  m.credit = (m.credit || 0) + (o.creditUsed || 0); if (o.freeUsed) m.free = (m.free || 0) + 1;
+  o.refunded = true;
+  await members().setJSON(m.phone, m);
+}
+const STRIP = ({ shot, wa, lyrics, edit, ...rest }) => rest;
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -23,6 +45,7 @@ Love you anyway, Pema, happy birthday`;
 
 async function begin(req, o, engine) {
   o.approvedBy = adminWho(req) || null;
+  await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
   if (engine) o.costNu = ENGINES[engine].costNu;
@@ -45,22 +68,70 @@ export default async (req) => {
   if (ok === 'unset') return json({ error: 'ADMIN_PASSWORD is not set in Netlify yet' }, 501);
   if (ok !== 'ok') return json({ error: 'wrong password' }, 401);
 
+  const me = adminWho(req), role = roleOf(me);
   if (req.method === 'GET') {
     const { blobs } = await orders().list();
     const list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean);
     list.sort((a, b) => (b.paidAt || b.created) - (a.paidAt || a.created));
-    const withShots = await Promise.all(list.map(async o =>
-      o.status === 'checking' ? { ...o, shot: await shots().get(o.id) } : o));
-    const ready = enginesReady();
-    const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
-    const telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
-    const credits = await creditState(list).catch(() => []);
-    return json({ me: adminWho(req), telegram, credits, orders: withShots, engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+    const out = { me, role, areas: areasFor(role), rules: await rules() };
+    if (can(role, 'orders')) out.orders = await Promise.all(list.map(async o => o.status === 'checking' ? { ...o, shot: await shots().get(o.id) } : o));
+    else if (can(role, 'money')) out.orders = list.map(STRIP);
+    if (can(role, 'credits')) out.credits = await creditState(list).catch(() => []);
+    if (can(role, 'orders') || can(role, 'tools')) {
+      const ready = enginesReady();
+      Object.assign(out, { engines: ready.map(e => ({ id: e, name: ENGINES[e].name, costNu: ENGINES[e].costNu })), defaultEngine: defaultEngine(), falReady: ready.length > 0 });
+    }
+    if (can(role, 'tools')) {
+      const tg = await settings().get('telegram', { type: 'json' }).catch(() => null);
+      out.telegram = { token: !!env('TELEGRAM_BOT_TOKEN'), chat: env('TELEGRAM_CHAT_ID') ? 'the chat set in Netlify' : (tg?.title || null) };
+    }
+    const mb = (await members().list()).blobs;
+    const ms = (await Promise.all(mb.map(b => members().get(b.key, { type: 'json' })))).filter(Boolean);
+    out.club = { members: ms.length, week: ms.filter(m => Date.now() - m.joined < 7 * 864e5).length };
+    const pb = (await promos().list()).blobs;
+    const ps = (await Promise.all(pb.map(b => promos().get(b.key, { type: 'json' })))).filter(Boolean).sort((a, b) => b.at - a.at);
+    out.club.pending = ps.filter(p => p.status === 'pending').length;
+    out.club.onWall = ps.filter(p => p.kind === 'post' && p.status === 'ok').length;
+    if (can(role, 'promos')) {
+      out.promos = ps.slice(0, 120).map(p => ({ ...p, shot: p.status === 'pending' ? p.shot : undefined }));
+      out.memberList = ms.sort((a, b) => b.joined - a.joined).slice(0, 200).map(m => ({ name: m.name, credit: m.credit, paid: m.paid, free: m.free, songs: m.songs, joined: m.joined }));
+    }
+    return json(out);
   }
   if (req.method !== 'POST') return json({ error: 'GET or POST only' }, 405);
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+  const need = { telegram: 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos' }[b.action] || 'orders';
+  if (!can(role, need)) return json({ error: `Your login (${role}) can't do that. Ask Samdhen.` }, 403);
+
+  if (b.action === 'rules') {
+    const r = await setRules(b);
+    try { await alertTeam(`${me} changed Lozey prices and rewards: guest Nu ${r.guest}, member Nu ${r.member}, a free song every ${r.freeEvery || 'never'}, share Nu ${r.share}, feedback Nu ${r.feedback}.`); } catch {}
+    return json({ rules: r });
+  }
+
+  if (b.action === 'promo-ok' || b.action === 'promo-no') {
+    if (!/^(share|feedback|post):LZ[A-Z0-9]{4}$/.test(b.key || '')) return json({ error: 'bad key' }, 400);
+    const p = await promos().get(b.key, { type: 'json' });
+    if (!p) return json({ error: 'not found' }, 404);
+    if (p.status !== 'pending' && !(p.kind === 'post' && b.action === 'promo-no')) return json({ error: `already ${p.status}` }, 409);
+    const r = await rules();
+    if (b.action === 'promo-ok') {
+      p.status = 'ok'; p.okAt = Date.now(); p.by = me;
+      if (p.kind !== 'post') {
+        const m = await members().get(p.phone, { type: 'json' });
+        if (!m) return json({ error: 'member not found' }, 404);
+        p.nu = p.kind === 'share' ? r.share : r.feedback;
+        m.credit = (m.credit || 0) + p.nu;
+        await members().setJSON(m.phone, m);
+      }
+    } else { p.status = 'no'; p.by = me; p.why = typeof b.why === 'string' ? b.why.slice(0, 120) : ''; }
+    delete p.shot;
+    await promos().setJSON(b.key, p);
+    return json(p);
+  }
+
   const engine = b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Netlify yet` }, 409);
 
@@ -94,6 +165,7 @@ export default async (req) => {
 
   if (b.action === 'reject' && o.status === 'checking') {
     o.status = 'rejected'; o.rejectedBy = adminWho(req) || null;
+    await refundMember(o).catch(e => console.log('refund', String(e).slice(0, 120)));
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
     return json(await begin(req, o, engine));
   } else if (b.action === 'check') {

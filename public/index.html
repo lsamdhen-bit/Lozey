@@ -123,6 +123,20 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 .locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
+.perks{margin:8px 0 14px;padding-left:20px}.perks li{margin:4px 0}
+.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin:4px 0 6px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.bar2{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:#c6ff00;border-radius:99px;transition:width .4s}
+.stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:30px;cursor:pointer;padding:2px;filter:grayscale(1);opacity:.5}.stars button.on{filter:none;opacity:1}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.wcard{background:#111;color:#f2f2ec;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.wface{position:relative;background:#c6ff00;color:#111;border-radius:14px;padding:18px 12px;text-align:center;min-height:170px;overflow:hidden}
+.wface small{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em}.wface b{display:block;font:800 22px Unbounded,system-ui,sans-serif;margin:8px 0 6px;line-height:1.15;word-break:break-word}.wface i{font-size:13px}
+.wface .s{position:absolute;font-size:24px;transform:translate(-50%,-50%) rotate(var(--r))}.wface .s.chip{font:700 10px Inter,system-ui,sans-serif;background:#111;color:#c6ff00;padding:3px 7px;border-radius:99px}
+.wrow{display:flex;gap:8px;align-items:center}.wrow .btn{min-height:40px;padding:8px 12px;font-size:14px;flex:1}.wcap{font-size:14px;margin:0}
+.like.on{background:#c6ff00;color:#111}
+.adtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.adtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.adtabs button.on{background:var(--ink);color:var(--bg)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.rgrid label{margin:0;font-size:13px}.rgrid input{margin-top:4px}
+.prow{border-bottom:1px solid rgba(127,127,127,.25);padding:10px 0}.prow:last-child{border:0}.prow img{max-width:100%;max-height:320px;border-radius:10px;margin-top:8px;display:block}
 .crow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25);font-size:14px}.crow b{font-size:16px}.crow .low{color:#ff5470}
 #credEng{flex:0 0 auto;width:auto}
 .btn{transition:transform .08s,filter .15s,opacity .15s}.btn:active:not([disabled]){transform:scale(.96);filter:brightness(.85)}.btn[disabled]{opacity:.65;cursor:progress}
@@ -154,14 +168,14 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <body>
 <header><div class="bar">
   <a class="logo" href="#make">Lo<b>zey</b></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
+  <nav><a href="#make" id="n-make">Make</a><a href="#wall" id="n-wall">Wall</a><a href="#club" id="n-club">Club</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
   <div>
     <h1>A roast song for your friend's birthday</h1>
     <p>Tell us their name and your inside jokes. We write a cheeky song in English and Dzongkha, sung by AI.</p>
-    <span class="price">Lyrics free · song Nu 49 with mBoB · birthday card included</span>
+    <span class="price">Lyrics free · song Nu 49 with mBoB · Nu 39 in the free <a href="#club" style="color:inherit">Lozey Club</a></span>
   </div>
   <svg class="tape" id="tape" viewBox="0 0 320 200" role="img" aria-label="Cassette tape with the friend's name on the label">
     <rect x="6" y="10" width="308" height="180" rx="18" style="fill:var(--deep)"/>
@@ -232,15 +246,16 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <!-- PAY -->
 <section id="v-pay" class="hidden">
   <div class="card">
-    <h2 style="font-size:22px">Pay Nu 49 with mBoB</h2>
-    <div class="pay2" style="margin-top:16px">
+    <h2 style="font-size:22px" id="payH">Pay Nu 49 with mBoB</h2>
+    <p class="note hidden" id="payClub" style="margin:6px 0 0"></p>
+    <div class="pay2" id="payBox" style="margin-top:16px">
       <div class="jwrap">
         <div class="jcard" id="jcard">
           <div class="jtop"><span>SIDE B</span><span>SCAN TO PAY</span></div>
-          <div class="jqr"><svg id="qr" viewBox="-4 -4 57 57" shape-rendering="crispEdges" role="img" aria-label="mBoB QR that pays Samdhen Lhendup Nu 49"><rect x="-4" y="-4" width="57" height="57" fill="#fff"/><path fill="#111" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h3v1h-3zM21 0h1v1h-1zM25 0h5v1h-5zM32 0h2v1h-2zM37 0h1v1h-1zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM17 1h3v1h-3zM21 1h2v1h-2zM26 1h4v1h-4zM31 1h1v1h-1zM33 1h3v1h-3zM38 1h3v1h-3zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM27 2h1v1h-1zM29 2h1v1h-1zM32 2h6v1h-6zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h6v1h-6zM21 3h3v1h-3zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM33 3h4v1h-4zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h2v1h-2zM19 4h1v1h-1zM22 4h8v1h-8zM32 4h1v1h-1zM35 4h1v1h-1zM37 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h3v1h-3zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h4v1h-4zM33 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM8 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h2v1h-2zM26 7h1v1h-1zM31 7h1v1h-1zM33 7h1v1h-1zM36 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h1v1h-1zM13 8h2v1h-2zM18 8h2v1h-2zM22 8h8v1h-8zM31 8h1v1h-1zM33 8h2v1h-2zM39 8h1v1h-1zM42 8h1v1h-1zM45 8h1v1h-1zM47 8h2v1h-2zM1 9h5v1h-5zM8 9h2v1h-2zM11 9h6v1h-6zM18 9h2v1h-2zM21 9h2v1h-2zM30 9h1v1h-1zM33 9h1v1h-1zM35 9h2v1h-2zM39 9h1v1h-1zM41 9h2v1h-2zM47 9h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM16 10h6v1h-6zM24 10h2v1h-2zM30 10h8v1h-8zM40 10h5v1h-5zM47 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h3v1h-3zM11 11h1v1h-1zM13 11h5v1h-5zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h2v1h-2zM32 11h5v1h-5zM40 11h1v1h-1zM43 11h4v1h-4zM0 12h3v1h-3zM5 12h2v1h-2zM10 12h1v1h-1zM18 12h2v1h-2zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM40 12h3v1h-3zM48 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM14 13h5v1h-5zM20 13h1v1h-1zM25 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM37 13h2v1h-2zM41 13h1v1h-1zM44 13h1v1h-1zM48 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h3v1h-3zM14 14h2v1h-2zM21 14h2v1h-2zM25 14h1v1h-1zM28 14h6v1h-6zM40 14h4v1h-4zM1 15h1v1h-1zM3 15h1v1h-1zM7 15h3v1h-3zM13 15h2v1h-2zM17 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h2v1h-2zM39 15h1v1h-1zM42 15h3v1h-3zM48 15h1v1h-1zM1 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM14 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM26 16h1v1h-1zM32 16h2v1h-2zM39 16h2v1h-2zM42 16h1v1h-1zM44 16h1v1h-1zM47 16h1v1h-1zM2 17h2v1h-2zM11 17h1v1h-1zM16 17h1v1h-1zM21 17h3v1h-3zM25 17h1v1h-1zM27 17h2v1h-2zM34 17h2v1h-2zM37 17h1v1h-1zM40 17h1v1h-1zM43 17h1v1h-1zM46 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM14 18h3v1h-3zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h5v1h-5zM29 18h2v1h-2zM34 18h1v1h-1zM37 18h3v1h-3zM41 18h1v1h-1zM45 18h1v1h-1zM47 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM10 19h3v1h-3zM14 19h1v1h-1zM16 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM26 19h4v1h-4zM31 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM38 19h2v1h-2zM41 19h1v1h-1zM43 19h1v1h-1zM48 19h1v1h-1zM0 20h2v1h-2zM3 20h6v1h-6zM12 20h2v1h-2zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM28 20h1v1h-1zM31 20h1v1h-1zM33 20h3v1h-3zM39 20h1v1h-1zM43 20h1v1h-1zM45 20h1v1h-1zM47 20h2v1h-2zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h3v1h-3zM15 21h2v1h-2zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM39 21h1v1h-1zM42 21h1v1h-1zM45 21h1v1h-1zM48 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h3v1h-3zM20 22h1v1h-1zM22 22h6v1h-6zM30 22h1v1h-1zM33 22h2v1h-2zM36 22h2v1h-2zM40 22h5v1h-5zM0 23h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM35 23h2v1h-2zM40 23h1v1h-1zM44 23h1v1h-1zM46 23h1v1h-1zM48 23h1v1h-1zM0 24h1v1h-1zM3 24h2v1h-2zM6 24h1v1h-1zM8 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h3v1h-3zM33 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM42 24h1v1h-1zM44 24h1v1h-1zM46 24h2v1h-2zM2 25h3v1h-3zM8 25h5v1h-5zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM35 25h1v1h-1zM38 25h1v1h-1zM40 25h1v1h-1zM44 25h2v1h-2zM48 25h1v1h-1zM0 26h1v1h-1zM4 26h5v1h-5zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h6v1h-6zM28 26h4v1h-4zM33 26h1v1h-1zM35 26h1v1h-1zM38 26h9v1h-9zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h3v1h-3zM17 27h3v1h-3zM21 27h1v1h-1zM24 27h2v1h-2zM28 27h1v1h-1zM30 27h3v1h-3zM35 27h1v1h-1zM37 27h1v1h-1zM40 27h2v1h-2zM48 27h1v1h-1zM2 28h2v1h-2zM5 28h2v1h-2zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM34 28h2v1h-2zM38 28h1v1h-1zM40 28h1v1h-1zM42 28h2v1h-2zM45 28h1v1h-1zM47 28h1v1h-1zM0 29h3v1h-3zM7 29h5v1h-5zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM27 29h2v1h-2zM31 29h1v1h-1zM34 29h2v1h-2zM41 29h2v1h-2zM46 29h3v1h-3zM2 30h1v1h-1zM5 30h3v1h-3zM10 30h3v1h-3zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h2v1h-2zM27 30h1v1h-1zM29 30h1v1h-1zM34 30h1v1h-1zM38 30h7v1h-7zM46 30h1v1h-1zM48 30h1v1h-1zM2 31h1v1h-1zM10 31h1v1h-1zM14 31h2v1h-2zM18 31h2v1h-2zM21 31h3v1h-3zM25 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM38 31h2v1h-2zM41 31h2v1h-2zM44 31h2v1h-2zM47 31h1v1h-1zM0 32h1v1h-1zM3 32h6v1h-6zM11 32h1v1h-1zM15 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h3v1h-3zM38 32h1v1h-1zM40 32h1v1h-1zM43 32h3v1h-3zM47 32h1v1h-1zM0 33h3v1h-3zM7 33h1v1h-1zM10 33h3v1h-3zM14 33h3v1h-3zM24 33h1v1h-1zM27 33h3v1h-3zM32 33h2v1h-2zM36 33h1v1h-1zM39 33h1v1h-1zM42 33h1v1h-1zM45 33h1v1h-1zM0 34h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM6 34h4v1h-4zM11 34h1v1h-1zM13 34h1v1h-1zM19 34h2v1h-2zM22 34h8v1h-8zM31 34h1v1h-1zM37 34h1v1h-1zM40 34h2v1h-2zM44 34h1v1h-1zM0 35h3v1h-3zM4 35h1v1h-1zM8 35h1v1h-1zM15 35h2v1h-2zM19 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM27 35h1v1h-1zM32 35h3v1h-3zM36 35h2v1h-2zM39 35h5v1h-5zM46 35h1v1h-1zM48 35h1v1h-1zM0 36h3v1h-3zM4 36h4v1h-4zM9 36h1v1h-1zM11 36h1v1h-1zM14 36h2v1h-2zM17 36h1v1h-1zM24 36h2v1h-2zM27 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM35 36h2v1h-2zM38 36h2v1h-2zM42 36h3v1h-3zM46 36h1v1h-1zM48 36h1v1h-1zM0 37h1v1h-1zM3 37h2v1h-2zM9 37h3v1h-3zM16 37h1v1h-1zM18 37h3v1h-3zM26 37h2v1h-2zM29 37h1v1h-1zM38 37h4v1h-4zM44 37h2v1h-2zM47 37h1v1h-1zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h1v1h-1zM11 38h2v1h-2zM14 38h2v1h-2zM17 38h3v1h-3zM21 38h2v1h-2zM25 38h1v1h-1zM28 38h4v1h-4zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM44 38h4v1h-4zM1 39h3v1h-3zM7 39h2v1h-2zM10 39h3v1h-3zM16 39h7v1h-7zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM41 39h1v1h-1zM45 39h1v1h-1zM47 39h2v1h-2zM0 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h2v1h-2zM14 40h2v1h-2zM17 40h1v1h-1zM19 40h1v1h-1zM22 40h6v1h-6zM31 40h2v1h-2zM35 40h1v1h-1zM38 40h1v1h-1zM40 40h7v1h-7zM8 41h2v1h-2zM12 41h1v1h-1zM17 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM26 41h3v1h-3zM31 41h2v1h-2zM34 41h1v1h-1zM36 41h2v1h-2zM39 41h2v1h-2zM44 41h1v1h-1zM46 41h3v1h-3zM0 42h7v1h-7zM8 42h5v1h-5zM16 42h3v1h-3zM21 42h2v1h-2zM24 42h1v1h-1zM26 42h4v1h-4zM34 42h1v1h-1zM36 42h5v1h-5zM42 42h1v1h-1zM44 42h2v1h-2zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM14 43h1v1h-1zM17 43h2v1h-2zM20 43h1v1h-1zM22 43h1v1h-1zM26 43h6v1h-6zM36 43h1v1h-1zM40 43h1v1h-1zM44 43h1v1h-1zM47 43h1v1h-1zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM17 44h2v1h-2zM21 44h6v1h-6zM28 44h1v1h-1zM31 44h1v1h-1zM37 44h1v1h-1zM40 44h5v1h-5zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM8 45h2v1h-2zM11 45h3v1h-3zM15 45h1v1h-1zM17 45h2v1h-2zM21 45h1v1h-1zM23 45h1v1h-1zM25 45h3v1h-3zM30 45h1v1h-1zM33 45h1v1h-1zM36 45h2v1h-2zM39 45h6v1h-6zM48 45h1v1h-1zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM13 46h8v1h-8zM22 46h2v1h-2zM30 46h1v1h-1zM32 46h4v1h-4zM39 46h1v1h-1zM41 46h2v1h-2zM44 46h2v1h-2zM47 46h2v1h-2zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h4v1h-4zM14 47h2v1h-2zM19 47h1v1h-1zM22 47h2v1h-2zM26 47h3v1h-3zM31 47h1v1h-1zM34 47h4v1h-4zM39 47h2v1h-2zM43 47h4v1h-4zM0 48h7v1h-7zM8 48h3v1h-3zM14 48h2v1h-2zM18 48h4v1h-4zM23 48h2v1h-2zM27 48h1v1h-1zM29 48h2v1h-2zM33 48h1v1h-1zM36 48h1v1h-1zM40 48h2v1h-2zM46 48h3v1h-3z"/></svg></div>
+          <div class="jqr"><img id="qrPlain" class="hidden" src="mbob-qr.png" alt="mBoB QR that pays Samdhen Lhendup" style="width:100%;display:block"><svg id="qr" viewBox="-4 -4 57 57" shape-rendering="crispEdges" role="img" aria-label="mBoB QR that pays Samdhen Lhendup Nu 49"><rect x="-4" y="-4" width="57" height="57" fill="#fff"/><path fill="#111" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h3v1h-3zM21 0h1v1h-1zM25 0h5v1h-5zM32 0h2v1h-2zM37 0h1v1h-1zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM17 1h3v1h-3zM21 1h2v1h-2zM26 1h4v1h-4zM31 1h1v1h-1zM33 1h3v1h-3zM38 1h3v1h-3zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM27 2h1v1h-1zM29 2h1v1h-1zM32 2h6v1h-6zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h6v1h-6zM21 3h3v1h-3zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM33 3h4v1h-4zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h2v1h-2zM19 4h1v1h-1zM22 4h8v1h-8zM32 4h1v1h-1zM35 4h1v1h-1zM37 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h3v1h-3zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h4v1h-4zM33 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM8 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h2v1h-2zM26 7h1v1h-1zM31 7h1v1h-1zM33 7h1v1h-1zM36 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h1v1h-1zM13 8h2v1h-2zM18 8h2v1h-2zM22 8h8v1h-8zM31 8h1v1h-1zM33 8h2v1h-2zM39 8h1v1h-1zM42 8h1v1h-1zM45 8h1v1h-1zM47 8h2v1h-2zM1 9h5v1h-5zM8 9h2v1h-2zM11 9h6v1h-6zM18 9h2v1h-2zM21 9h2v1h-2zM30 9h1v1h-1zM33 9h1v1h-1zM35 9h2v1h-2zM39 9h1v1h-1zM41 9h2v1h-2zM47 9h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM16 10h6v1h-6zM24 10h2v1h-2zM30 10h8v1h-8zM40 10h5v1h-5zM47 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h3v1h-3zM11 11h1v1h-1zM13 11h5v1h-5zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h2v1h-2zM32 11h5v1h-5zM40 11h1v1h-1zM43 11h4v1h-4zM0 12h3v1h-3zM5 12h2v1h-2zM10 12h1v1h-1zM18 12h2v1h-2zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM40 12h3v1h-3zM48 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM14 13h5v1h-5zM20 13h1v1h-1zM25 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM37 13h2v1h-2zM41 13h1v1h-1zM44 13h1v1h-1zM48 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h3v1h-3zM14 14h2v1h-2zM21 14h2v1h-2zM25 14h1v1h-1zM28 14h6v1h-6zM40 14h4v1h-4zM1 15h1v1h-1zM3 15h1v1h-1zM7 15h3v1h-3zM13 15h2v1h-2zM17 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h2v1h-2zM39 15h1v1h-1zM42 15h3v1h-3zM48 15h1v1h-1zM1 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM14 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM26 16h1v1h-1zM32 16h2v1h-2zM39 16h2v1h-2zM42 16h1v1h-1zM44 16h1v1h-1zM47 16h1v1h-1zM2 17h2v1h-2zM11 17h1v1h-1zM16 17h1v1h-1zM21 17h3v1h-3zM25 17h1v1h-1zM27 17h2v1h-2zM34 17h2v1h-2zM37 17h1v1h-1zM40 17h1v1h-1zM43 17h1v1h-1zM46 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM14 18h3v1h-3zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h5v1h-5zM29 18h2v1h-2zM34 18h1v1h-1zM37 18h3v1h-3zM41 18h1v1h-1zM45 18h1v1h-1zM47 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM10 19h3v1h-3zM14 19h1v1h-1zM16 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM26 19h4v1h-4zM31 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM38 19h2v1h-2zM41 19h1v1h-1zM43 19h1v1h-1zM48 19h1v1h-1zM0 20h2v1h-2zM3 20h6v1h-6zM12 20h2v1h-2zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM28 20h1v1h-1zM31 20h1v1h-1zM33 20h3v1h-3zM39 20h1v1h-1zM43 20h1v1h-1zM45 20h1v1h-1zM47 20h2v1h-2zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h3v1h-3zM15 21h2v1h-2zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM39 21h1v1h-1zM42 21h1v1h-1zM45 21h1v1h-1zM48 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h3v1h-3zM20 22h1v1h-1zM22 22h6v1h-6zM30 22h1v1h-1zM33 22h2v1h-2zM36 22h2v1h-2zM40 22h5v1h-5zM0 23h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM35 23h2v1h-2zM40 23h1v1h-1zM44 23h1v1h-1zM46 23h1v1h-1zM48 23h1v1h-1zM0 24h1v1h-1zM3 24h2v1h-2zM6 24h1v1h-1zM8 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h3v1h-3zM33 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM42 24h1v1h-1zM44 24h1v1h-1zM46 24h2v1h-2zM2 25h3v1h-3zM8 25h5v1h-5zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM35 25h1v1h-1zM38 25h1v1h-1zM40 25h1v1h-1zM44 25h2v1h-2zM48 25h1v1h-1zM0 26h1v1h-1zM4 26h5v1h-5zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h6v1h-6zM28 26h4v1h-4zM33 26h1v1h-1zM35 26h1v1h-1zM38 26h9v1h-9zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h3v1h-3zM17 27h3v1h-3zM21 27h1v1h-1zM24 27h2v1h-2zM28 27h1v1h-1zM30 27h3v1h-3zM35 27h1v1h-1zM37 27h1v1h-1zM40 27h2v1h-2zM48 27h1v1h-1zM2 28h2v1h-2zM5 28h2v1h-2zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM34 28h2v1h-2zM38 28h1v1h-1zM40 28h1v1h-1zM42 28h2v1h-2zM45 28h1v1h-1zM47 28h1v1h-1zM0 29h3v1h-3zM7 29h5v1h-5zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM27 29h2v1h-2zM31 29h1v1h-1zM34 29h2v1h-2zM41 29h2v1h-2zM46 29h3v1h-3zM2 30h1v1h-1zM5 30h3v1h-3zM10 30h3v1h-3zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h2v1h-2zM27 30h1v1h-1zM29 30h1v1h-1zM34 30h1v1h-1zM38 30h7v1h-7zM46 30h1v1h-1zM48 30h1v1h-1zM2 31h1v1h-1zM10 31h1v1h-1zM14 31h2v1h-2zM18 31h2v1h-2zM21 31h3v1h-3zM25 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM38 31h2v1h-2zM41 31h2v1h-2zM44 31h2v1h-2zM47 31h1v1h-1zM0 32h1v1h-1zM3 32h6v1h-6zM11 32h1v1h-1zM15 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h3v1h-3zM38 32h1v1h-1zM40 32h1v1h-1zM43 32h3v1h-3zM47 32h1v1h-1zM0 33h3v1h-3zM7 33h1v1h-1zM10 33h3v1h-3zM14 33h3v1h-3zM24 33h1v1h-1zM27 33h3v1h-3zM32 33h2v1h-2zM36 33h1v1h-1zM39 33h1v1h-1zM42 33h1v1h-1zM45 33h1v1h-1zM0 34h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM6 34h4v1h-4zM11 34h1v1h-1zM13 34h1v1h-1zM19 34h2v1h-2zM22 34h8v1h-8zM31 34h1v1h-1zM37 34h1v1h-1zM40 34h2v1h-2zM44 34h1v1h-1zM0 35h3v1h-3zM4 35h1v1h-1zM8 35h1v1h-1zM15 35h2v1h-2zM19 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM27 35h1v1h-1zM32 35h3v1h-3zM36 35h2v1h-2zM39 35h5v1h-5zM46 35h1v1h-1zM48 35h1v1h-1zM0 36h3v1h-3zM4 36h4v1h-4zM9 36h1v1h-1zM11 36h1v1h-1zM14 36h2v1h-2zM17 36h1v1h-1zM24 36h2v1h-2zM27 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM35 36h2v1h-2zM38 36h2v1h-2zM42 36h3v1h-3zM46 36h1v1h-1zM48 36h1v1h-1zM0 37h1v1h-1zM3 37h2v1h-2zM9 37h3v1h-3zM16 37h1v1h-1zM18 37h3v1h-3zM26 37h2v1h-2zM29 37h1v1h-1zM38 37h4v1h-4zM44 37h2v1h-2zM47 37h1v1h-1zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h1v1h-1zM11 38h2v1h-2zM14 38h2v1h-2zM17 38h3v1h-3zM21 38h2v1h-2zM25 38h1v1h-1zM28 38h4v1h-4zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM44 38h4v1h-4zM1 39h3v1h-3zM7 39h2v1h-2zM10 39h3v1h-3zM16 39h7v1h-7zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM41 39h1v1h-1zM45 39h1v1h-1zM47 39h2v1h-2zM0 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h2v1h-2zM14 40h2v1h-2zM17 40h1v1h-1zM19 40h1v1h-1zM22 40h6v1h-6zM31 40h2v1h-2zM35 40h1v1h-1zM38 40h1v1h-1zM40 40h7v1h-7zM8 41h2v1h-2zM12 41h1v1h-1zM17 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM26 41h3v1h-3zM31 41h2v1h-2zM34 41h1v1h-1zM36 41h2v1h-2zM39 41h2v1h-2zM44 41h1v1h-1zM46 41h3v1h-3zM0 42h7v1h-7zM8 42h5v1h-5zM16 42h3v1h-3zM21 42h2v1h-2zM24 42h1v1h-1zM26 42h4v1h-4zM34 42h1v1h-1zM36 42h5v1h-5zM42 42h1v1h-1zM44 42h2v1h-2zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM14 43h1v1h-1zM17 43h2v1h-2zM20 43h1v1h-1zM22 43h1v1h-1zM26 43h6v1h-6zM36 43h1v1h-1zM40 43h1v1h-1zM44 43h1v1h-1zM47 43h1v1h-1zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM17 44h2v1h-2zM21 44h6v1h-6zM28 44h1v1h-1zM31 44h1v1h-1zM37 44h1v1h-1zM40 44h5v1h-5zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM8 45h2v1h-2zM11 45h3v1h-3zM15 45h1v1h-1zM17 45h2v1h-2zM21 45h1v1h-1zM23 45h1v1h-1zM25 45h3v1h-3zM30 45h1v1h-1zM33 45h1v1h-1zM36 45h2v1h-2zM39 45h6v1h-6zM48 45h1v1h-1zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM13 46h8v1h-8zM22 46h2v1h-2zM30 46h1v1h-1zM32 46h4v1h-4zM39 46h1v1h-1zM41 46h2v1h-2zM44 46h2v1h-2zM47 46h2v1h-2zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h4v1h-4zM14 47h2v1h-2zM19 47h1v1h-1zM22 47h2v1h-2zM26 47h3v1h-3zM31 47h1v1h-1zM34 47h4v1h-4zM39 47h2v1h-2zM43 47h4v1h-4zM0 48h7v1h-7zM8 48h3v1h-3zM14 48h2v1h-2zM18 48h4v1h-4zM23 48h2v1h-2zM27 48h1v1h-1zM29 48h2v1h-2zM33 48h1v1h-1zM36 48h1v1h-1zM40 48h2v1h-2zM46 48h3v1h-3z"/></svg></div>
           <div class="jtape">
             <svg viewBox="0 0 74 44" aria-hidden="true"><rect width="74" height="44" rx="7" fill="#111"/><rect x="6" y="5" width="62" height="13" rx="3" fill="#c6ff00"/><rect x="16" y="23" width="42" height="16" rx="8" fill="#0a0a0a"/><g class="reel"><circle cx="26" cy="31" r="6" fill="#f2f2ec"/><rect x="25" y="26" width="2" height="10" fill="#0a0a0a"/></g><g class="reel"><circle cx="48" cy="31" r="6" fill="#f2f2ec"/><rect x="47" y="26" width="2" height="10" fill="#0a0a0a"/></g></svg>
-            <p><b>Nu 49</b>already filled in when you scan</p>
+            <p id="tapeP"><b>Nu 49</b>already filled in when you scan</p>
           </div>
           <div class="jfoot"><span>PAYS <b>SAMDHEN LHENDUP</b></span><span>REMARK <b id="jRemark"></b></span></div>
         </div>
@@ -252,7 +267,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
         <div class="code" id="payCode"></div>
         <ol class="steps">
           <li>Open mBoB and scan the QR. On this phone? Save it, then pick it from your photos in mBoB's scanner.</li>
-          <li>Nu 49 is already filled in. Put the order code in the remarks and pay.</li>
+          <li id="payStep2">Nu 49 is already filled in. Put the order code in the remarks and pay.</li>
           <li>Take a screenshot of the success screen.</li>
           <li>Upload it below.</li>
         </ol>
@@ -261,11 +276,62 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
     <label for="wa">Your WhatsApp number <span class="note">(optional)</span></label>
     <input id="wa" type="tel" inputmode="tel" maxlength="16" placeholder="17 12 34 56" autocomplete="tel">
     <p class="note" style="margin:4px 0 0">We send your song there when it's ready. Only the Lozey team sees it.</p>
-    <label for="shot">Payment screenshot</label>
+    <label for="shot" id="shotLabel">Payment screenshot</label>
     <input type="file" id="shot" accept="image/*">
     <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
     <button class="btn go" id="send" type="button" disabled>Send for checking</button>
     <p class="note">Your song is made once the payment is checked, usually within a few hours.</p>
+  </div>
+</section>
+
+<!-- WALL -->
+<section id="v-wall" class="hidden">
+  <h2 style="font-size:24px;margin-bottom:6px">The Wall</h2>
+  <p class="note" style="margin:0 0 14px">Roast songs people chose to show off. Tap play, give it a 💚. Want yours here? Post it from the <a href="#club">Club</a>.</p>
+  <div id="wallList" class="wall"></div>
+</section>
+
+<!-- CLUB -->
+<section id="v-club" class="hidden">
+  <div class="card" id="clubOut">
+    <h2 style="font-size:22px">Lozey Club</h2>
+    <p style="margin:6px 0 0">Free to join. Members get:</p>
+    <ul class="perks" id="perks"></ul>
+    <div class="seg" role="tablist"><button type="button" id="cJoinT" class="on" aria-pressed="true">Join free</button><button type="button" id="cLogT" aria-pressed="false">Log in</button></div>
+    <div id="cNameRow"><label for="cName">Your name</label><input id="cName" maxlength="30" autocomplete="name" placeholder="Karma"></div>
+    <label for="cPhone">Phone number</label><input id="cPhone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="17 12 34 56">
+    <label for="cPin">PIN <span class="note">(4 to 6 numbers you pick)</span></label><input id="cPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••">
+    <p class="note" id="cHint" style="margin:6px 0 0">Your number is your login. We only use it for the club.</p>
+    <button class="btn go" type="button" id="cGo">Join the club</button>
+  </div>
+  <div id="clubIn" class="hidden">
+    <div class="card">
+      <h2 style="font-size:22px" id="cHi">Hi</h2>
+      <div class="stats" style="margin:12px 0 10px" id="cStats"></div>
+      <div class="bar2" aria-hidden="true"><i id="cBar"></i></div>
+      <p class="note" id="cToFree" style="margin:6px 0 0"></p>
+      <div class="btns" style="margin-top:12px"><a class="btn dark" href="#make">Make a song for Nu <span id="cPrice">39</span></a><button class="btn ghost" type="button" id="cOut">Log out</button></div>
+    </div>
+    <h3 style="font-size:18px;margin:18px 0 8px">Your songs and rewards</h3>
+    <p class="note" style="margin:0 0 10px">Rewards land as credit after the team checks them. Credit comes off your next song.</p>
+    <div id="cSongs"></div>
+  </div>
+  <div class="card hidden" id="claimBox" style="margin-top:14px">
+    <h3 style="font-size:18px" id="claimH"></h3>
+    <div id="claimShare">
+      <p class="note" style="margin:6px 0 0">Share your song or its story picture on Instagram, TikTok, Facebook or a group chat, then add a screenshot that shows it.</p>
+      <label for="claimWhere">Where you shared it</label><input id="claimWhere" maxlength="40" placeholder="Instagram story">
+      <label for="claimShot">Screenshot</label><input type="file" id="claimShot" accept="image/*">
+    </div>
+    <div id="claimFb">
+      <label>How did you like it?</label><div class="stars" id="claimStars"></div>
+      <label for="claimText">Tell us more</label><textarea id="claimText" maxlength="600" rows="3" placeholder="The chorus killed me, my friend loved it..."></textarea>
+    </div>
+    <div id="claimPost">
+      <p class="note" style="margin:6px 0 0">Your card and song show on the Wall for everyone once the team says ok. Only post songs your friend would laugh at too.</p>
+      <label for="claimCap">Caption <span class="note">(optional)</span></label><input id="claimCap" maxlength="140" placeholder="Happy birthday Pema, still late 💀">
+    </div>
+    <div class="btns" style="margin-top:12px"><button class="btn go" type="button" id="claimGo">Send</button><button class="btn ghost" type="button" id="claimX">Cancel</button></div>
   </div>
 </section>
 
@@ -297,8 +363,11 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
       </div>
     </details>
   </div>
-  <div class="btns hidden" id="adBar" style="margin:0 0 14px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
-  <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
+  <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
+  <p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
+  <div class="adtabs hidden" id="adTabs" role="tablist"></div>
+  <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Club</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
+  <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
   <div class="stats" id="stats"></div>
@@ -312,6 +381,24 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="csv">Download orders (CSV)</button></div>
   </div>
   <div id="adList"></div>
+  <div class="hidden" id="promoBox">
+    <div class="card" style="margin-bottom:14px"><label style="margin-top:0">Waiting for you</label><p class="note" style="margin:0 0 6px">Share screenshots, feedback and Wall posts from members. Ok gives the credit, or puts the song on the Wall. Only ok songs that the friend would laugh at too.</p><div id="promoList"></div></div>
+    <details class="card" style="margin-bottom:14px"><summary><b>Done</b> (last 60)</summary><div id="promoDone"></div></details>
+    <details class="card" style="margin-bottom:14px"><summary><b>Members</b></summary><div id="memberList"></div></details>
+  </div>
+  <div class="card hidden" id="rulesCard" style="margin-bottom:14px">
+    <label style="margin-top:0">Prices and rewards</label>
+    <p class="note" style="margin:0 0 8px">Changes show up for buyers straight away and the Telegram group gets a note.</p>
+    <div class="rgrid">
+      <label>Song price, Nu<input id="rGuest" type="number" min="1" max="999"></label>
+      <label>Club member price, Nu<input id="rMember" type="number" min="0" max="999"></label>
+      <label>Free song after every … paid songs (0 = off)<input id="rFree" type="number" min="0" max="50"></label>
+      <label>Share reward, Nu credit<input id="rShare" type="number" min="0" max="100"></label>
+      <label>Feedback reward, Nu off<input id="rFb" type="number" min="0" max="100"></label>
+    </div>
+    <div class="btns" style="margin-top:10px"><button class="btn dark" type="button" id="rGo">Save prices and rewards</button></div>
+    <p class="note" style="margin:8px 0 0">Note: the QR with the amount filled in only works for Nu 49. Any other price shows the plain QR and buyers type the amount.</p>
+  </div>
   <p class="note">Check each screenshot against your mBoB statement before you approve. Approving makes the song and gives the buyer a link.</p>
   <div class="card" style="margin-top:16px">
     <h3 style="font-size:18px">Slang list</h3>
@@ -540,9 +627,9 @@ $('saveQR').addEventListener('click', async () => {
   g.fillStyle = '#111'; g.font = '800 44px Unbounded, Inter, sans-serif'; g.textBaseline = 'middle';
   g.fillText('LOZEY', 100, 116); g.textAlign = 'right'; g.fillText('SCAN TO PAY', S-100, 116); g.textAlign = 'left';
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(60,200,S-120,S-120,28); g.fill();
-  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((() => { const k = $('qr').cloneNode(true); k.setAttribute('width', 570); k.setAttribute('height', 570); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); return new XMLSerializer().serializeToString(k); })());
+  const img = new Image(); img.src = payPrice !== 49 ? 'mbob-qr.png' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((() => { const k = $('qr').cloneNode(true); k.setAttribute('width', 570); k.setAttribute('height', 570); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); return new XMLSerializer().serializeToString(k); })());
   await img.decode(); g.imageSmoothingEnabled = false; g.drawImage(img, 100, 240, S-200, S-200);
-  g.fillStyle = '#c6ff00'; g.font = '800 64px Unbounded, Inter, sans-serif'; g.fillText('Nu 49', 60, 1215);
+  g.fillStyle = '#c6ff00'; g.font = '800 64px Unbounded, Inter, sans-serif'; g.fillText('Nu ' + payPrice, 60, 1215);
   g.fillStyle = '#f2f2ec'; g.font = '600 34px Inter, sans-serif'; g.textAlign = 'right';
   g.fillText('Remark: ' + (cur?.id || ''), S-60, 1195); g.fillStyle = '#bdbdb2'; g.font = '400 28px Inter, sans-serif';
   g.fillText('Pays Samdhen Lhendup', S-60, 1245);
@@ -565,17 +652,18 @@ $('shot').addEventListener('change', async e => {
   } catch(err) { toast('That file did not open as a picture. Try the screenshot again.'); }
 });
 $('send').addEventListener('click', async () => {
-  if (!cur || !shotData) return;
+  if (!cur || (!shotData && payPrice > 0)) return;
   if (API) {
     $('send').disabled = true; $('send').textContent = 'Sending...';
     try {
-      const r = await fetch(API+'/orders', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({...cur, shot:shotData, wa:$('wa').value})});
+      const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
+      if (r.status === 412) { const q = (await r.json()).quote; if (q) club.quote = q; showPay(); toast('Your price changed to Nu '+payPrice+'. Check it and send again.', 1); return; }
       if (r.status === 409) { cur.id = code(); $('payCode').textContent = $('jRemark').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your mBoB remark.'); return; }
       if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
       if (!r.ok) { toast('Could not send just now. Check your internet and try again.'); return; }
       try { cur.edit = (await r.json()).edit; } catch (e) {}
     } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
-    finally { $('send').textContent = 'Send for checking'; $('send').disabled = !shotData; }
+    finally { $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
   }
   cur.status = 'checking'; cur.shot = API ? null : shotData; cur.paidAt = Date.now();
   orders = orders.filter(o=>o.id!==cur.id); orders.unshift(cur); save();
@@ -583,7 +671,8 @@ $('send').addEventListener('click', async () => {
   const id = cur.id; cur = null; soft = 0;
   $('preview').classList.add('hidden'); $('f').reset(); style = STYLES[0]; tapeLabel(); bdayToggle();
   for (const x of $('styles').children) x.setAttribute('aria-pressed', x.dataset.s===style);
-  toast('Sent. We\'ll check your payment for ' + id + '.');
+  toast(payPrice > 0 ? 'Sent. We\'ll check your payment for ' + id + '.' : 'Sent. Your song for ' + id + ' is on its way to the team.');
+  clubLoad();
   location.hash = 'orders';
 });
 
@@ -611,7 +700,55 @@ function myList(){
     ${o.status==='rejected'?`<p class="note" style="grid-column:1/-1">We couldn't match this payment. Message us with your order code.</p>`:''}
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
-let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [];
+let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [], areas = [], adRole = null, adTab = null, adData = {};
+const TABS = {overview:'Overview', orders:'Orders', promos:'Promos', settings:'Settings'};
+const ROLE_NAME = {owner:'everything', strategy:'strategy: overview, credits and prices', finance:'finance: orders, approvals and money', promos:'promos: Wall posts, rewards and members'};
+function showTab(t){
+  const tabs = Object.keys(TABS).filter(k => k==='settings' ? (areas.includes('settings')||areas.includes('tools')) : areas.includes(k));
+  if (!tabs.includes(t)) t = adRole==='finance' ? 'orders' : adRole==='promos' ? 'promos' : tabs[0];
+  adTab = t;
+  $('adTabs').innerHTML = tabs.map(k=>`<button type="button" data-tab="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${TABS[k]}${k==='promos'&&adData.club?.pending?` (${adData.club.pending})`:''}</button>`).join('');
+  $('adTabs').classList.toggle('hidden', tabs.length < 2);
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+  show('stats', t==='overview' && !!srv?.length); show('clubCard', t==='overview'); show('moneyCard', t==='overview' && areas.includes('money'));
+  show('engCard', t==='orders' && engines.length > 0); show('adList', t==='orders'); show('promoBox', t==='promos');
+  show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools'));
+  $('testTools').classList.toggle('hidden', !areas.includes('tools'));
+}
+$('adTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+function renderClub(){
+  const c = adData.club || {};
+  $('clubStats').innerHTML = [['Members', c.members||0], ['Joined this week', c.week||0], ['Waiting in Promos', c.pending||0], ['On the Wall', c.onWall||0]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  const r = adData.rules; if (r) { $('rGuest').value = r.guest; $('rMember').value = r.member; $('rFree').value = r.freeEvery; $('rShare').value = r.share; $('rFb').value = r.feedback; }
+  const ps = adData.promos || [], KIND = {share:'Share', feedback:'Feedback', post:'Wall post'};
+  const row = (p, act) => `<div class="prow"><b>${KIND[p.kind]}</b> · ${esc(p.name)} · ${esc(p.orderId)} · ${ago(p.at)}
+    ${p.kind==='share'?`<br><small class="note">Shared on ${esc(p.where||'not said')}</small>${p.shot?`<img src="${esc(p.shot)}" alt="Share screenshot from ${esc(p.name)}">`:''}`:''}
+    ${p.kind==='feedback'?`<br>${'⭐'.repeat(p.stars||0)}<p style="margin:4px 0 0">${esc(p.text)}</p>`:''}
+    ${p.kind==='post'?`<br><small class="note">${p.caption?'Caption: '+esc(p.caption):'No caption'} · <a href="#peek-${esc(p.orderId)}">open the song</a></small>`:''}
+    ${act?`<div class="btns" style="margin-top:8px"><button class="btn dark" type="button" data-pok="${esc(p.key)}">${p.kind==='post'?'Put on the Wall':`Ok, give Nu ${p.kind==='share'?adData.rules.share:adData.rules.feedback}`}</button><button class="btn ghost" type="button" data-pno="${esc(p.key)}">${p.kind==='post'?'Keep it off':'Not ok'}</button></div>`
+      : `<br><small class="note">${p.status==='ok'?`Ok${p.nu?`, Nu ${p.nu} given`:''}`:'Not ok'} by ${esc(p.by||'')}</small>${p.kind==='post'&&p.status==='ok'?` <button class="btn ghost" type="button" data-pno="${esc(p.key)}" style="min-height:34px;padding:4px 10px;font-size:13px">Take off the Wall</button>`:''}`}</div>`;
+  const wait = ps.filter(p=>p.status==='pending'), done = ps.filter(p=>p.status!=='pending').slice(0,60);
+  $('promoList').innerHTML = wait.length ? wait.map(p=>row(p,true)).join('') : '<p class="note" style="margin:0">Nothing waiting. 🎉</p>';
+  $('promoDone').innerHTML = done.length ? done.map(p=>row(p,false)).join('') : '<p class="note">Nothing yet.</p>';
+  const ml = adData.memberList || [];
+  $('memberList').innerHTML = ml.length ? ml.map(m=>`<div class="crow"><div>${esc(m.name)}<br><small class="note">joined ${ago(m.joined)}</small></div><div style="text-align:right">${m.songs||0} songs · Nu ${m.credit||0} credit${m.free?` · ${m.free} free`:''}</div></div>`).join('') : '<p class="note">No members yet.</p>';
+}
+$('promoBox').addEventListener('click', async e => {
+  const ok = e.target.closest('[data-pok]'), no = e.target.closest('[data-pno]'); const b = ok || no; if (!b) return;
+  const done = press(b, ok ? 'Saving…' : 'Saving…');
+  try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: ok?'promo-ok':'promo-no', key: b.dataset.pok || b.dataset.pno})}); const d = await r.json();
+    if (!r.ok) { toast(d.error||'That did not work.', 1); done(); return; }
+    toast(ok ? (d.kind==='post' ? 'On the Wall now.' : `Done. ${d.name} got Nu ${d.nu} credit.`) : (d.kind==='post' ? 'Kept off the Wall.' : 'Marked not ok.')); }
+  catch (err) { toast('Could not reach the server.', 1); done(); return; }
+  adLoad();
+});
+$('rGo').addEventListener('click', async () => {
+  const done = press($('rGo'), 'Saving…');
+  try { const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'rules', guest:$('rGuest').value, member:$('rMember').value, freeEvery:$('rFree').value, share:$('rShare').value, feedback:$('rFb').value})}); const d = await r.json();
+    if (!r.ok) toast(d.error||'That did not work.', 1); else { adData.rules = d.rules; club.rules = d.rules; toast('Saved. Buyers see the new prices now.'); renderClub(); } }
+  catch (e) { toast('Could not reach the server.', 1); }
+  done();
+});
 const ENG_NAME = {lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'}, ENG_WHERE = {lyria:'Google AI Studio',acestep:'DeepInfra',fal:'fal'};
 try { adPass = sessionStorage.getItem('lozey.admin'); if (localStorage.getItem('lozey.isAdmin')) $('n-admin').classList.remove('hidden'); } catch (e) {}
 const adHead = () => ({'content-type':'application/json', 'x-admin-pass': adPass || ''});
@@ -623,15 +760,15 @@ async function adLoad(){
     const r = await fetch(API+'/admin', {headers: adHead()});
     if (r.status===401 || r.status===501) { adPass=null; try { sessionStorage.removeItem('lozey.admin'); } catch(e) {}
       $('login').classList.remove('hidden'); $('adBar').classList.add('hidden'); $('loginNote').classList.remove('hidden'); $('loginNote').textContent = r.status===501 ? 'No password is set yet. Open "Forgot password?" below to set one.' : 'Wrong password. Try again, or tap "Forgot password?" to set a new one.'; if (r.status===501) $('forgot').open = true; srv=[]; adList(); return; }
-    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders; credits = d.credits || []; falReady = d.falReady; engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
+    const d = await r.json(); if (d.me && !adLoad.hi) { adLoad.hi = 1; toast('Logged in as '+d.me+'.'); } srv = d.orders || []; credits = d.credits || []; falReady = d.falReady; adData = d; areas = d.areas || []; adRole = d.role;
+    $('adWho').textContent = d.me ? `Logged in as ${d.me} · ${ROLE_NAME[d.role]||d.role}` : ''; $('adWho').classList.toggle('hidden', !d.me); engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
-    $('engCard').classList.toggle('hidden', !engines.length);
-    const tg = d.telegram || {}; $('tgCard').classList.remove('hidden');
+    const tg = d.telegram || {};
     $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Netlify and Trigger deploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
     $('tgGo').classList.toggle('hidden', !tg.token);
     $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
   } catch (e) { toast('Could not load orders. Check your internet.'); }
-  adList();
+  adList(); if (adPass && adRole) { renderClub(); showTab(adTab); }
   clearInterval(poll);
   if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 5000);
 }
@@ -663,19 +800,19 @@ $('testSong').addEventListener('click', async () => {
   done(); adLoad();
 });
 $('passShow').addEventListener('click', () => { const s = $('pass').type === 'password'; $('pass').type = s ? 'text' : 'password'; $('passShow').textContent = s ? 'Hide' : 'Show'; $('passShow').setAttribute('aria-pressed', s); });
-$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard'].forEach(i => $(i).classList.add('hidden')); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
+$('logout').addEventListener('click', () => { adPass = null; try { localStorage.removeItem('lozey.isAdmin'); } catch(e) {} $('n-admin').classList.add('hidden'); try { sessionStorage.removeItem('lozey.admin'); } catch(e) {} srv = []; $('adBar').classList.add('hidden'); ['engCard','tgCard','moneyCard','adTabs','adWho','clubCard','promoBox','rulesCard'].forEach(i => $(i).classList.add('hidden')); adRole = null; areas = []; adData = {}; $('adList').classList.remove('hidden'); $('login').classList.remove('hidden'); adList(); toast('Logged out.'); });
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; try { sessionStorage.setItem('lozey.admin', adPass); } catch(e) {} const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 const songLink = id => location.href.split('#')[0] + '#song-' + id;
 const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
 function moneyCard(all){
-  $('moneyCard').classList.remove('hidden');
+  for (const id of ['credList','credEng']) $(id).closest('.pw') ? $(id).closest('.pw').classList.toggle('hidden', !areas.includes('credits')) : $(id).classList.toggle('hidden', !areas.includes('credits'));
   $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
   $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
     : '<p class="note" style="margin:0">No balance typed yet.</p>';
-  const by = {}; for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0}; by[k].n++; } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0}; by[o.rejectedBy].rej++; } }
+  const by = {}; for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += (o.price ?? PRICE); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
-  $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.n*PRICE}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
+  $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.nu}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
 }
 $('credGo').addEventListener('click', async () => {
   const usd = parseFloat($('credUsd').value); if (!(usd >= 0)) return toast('Type the dollars you see on the billing page, like 10.', 1);
@@ -686,9 +823,9 @@ $('credGo').addEventListener('click', async () => {
   done();
 });
 $('csv').addEventListener('click', () => {
-  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','test'];
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test'];
   const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
-  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, (!o.test&&(o.status==='ready'||o.status==='making'))?PRICE:0, o.test?'yes':''].map(q).join(','));
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, (!o.test&&(o.status==='ready'||o.status==='making'))?(o.price ?? PRICE):0, o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':''].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
@@ -696,13 +833,13 @@ $('csv').addEventListener('click', () => {
 function adList(){
   const all = API ? (srv||[]) : orders;
   const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'));
-  const rev = paid.length*PRICE, cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
+  const rev = paid.reduce((n,o)=>n+(o.price ?? PRICE),0), cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
   $('stats').innerHTML = [['To check', all.filter(o=>o.status==='checking').length],['Paid songs', paid.length],['Takings', 'Nu '+rev],['After music cost','Nu '+(rev-cost)]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
-  if (API && srv && adPass) moneyCard(all);
+  if (API && srv && adPass && areas.includes('money')) moneyCard(all);
   const l = all.filter(o=>o.status!=='draft');
   $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
-    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+PRICE}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Club':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
@@ -936,6 +1073,136 @@ function addDemoPaid(){
 }
 $('demoPaid').addEventListener('click', addDemoPaid);
 
+/* ---------- Lozey Club, prices and the Wall ---------- */
+const CLUB_KEY = 'lozey.club';
+let club = { token: null, member: null, quote: null, rules: {guest:49, member:39, freeEvery:5, share:5, feedback:10}, claims: [] }, payPrice = 49;
+try { club.token = localStorage.getItem(CLUB_KEY); } catch (e) {}
+const clubHead = () => ({'content-type':'application/json', ...(club.token ? {'x-member': club.token} : {})});
+async function clubLoad(){
+  if (!API) return;
+  try { const r = await fetch(API+'/members', {headers: clubHead()}); if (!r.ok) return; const d = await r.json();
+    club.rules = d.rules || club.rules; club.member = d.member; club.quote = d.quote; club.claims = d.claims || [];
+    if (club.token && !d.member) { club.token = null; try { localStorage.removeItem(CLUB_KEY); } catch (e) {} }
+  } catch (e) {}
+  showPay();
+  if (location.hash==='#club') clubRender();
+}
+function showPay(){
+  const q = club.quote || {price: club.rules.guest, free:false, member:false, credit:0};
+  payPrice = API ? q.price : 49;
+  const pre = payPrice === 49;
+  $('payH').textContent = payPrice > 0 ? `Pay Nu ${payPrice} with mBoB` : 'Nothing to pay for this one';
+  $('payBox').classList.toggle('hidden', payPrice === 0);
+  $('qr').classList.toggle('hidden', !pre); $('qrPlain').classList.toggle('hidden', pre);
+  $('tapeP').innerHTML = pre ? '<b>Nu 49</b>already filled in when you scan' : `<b>Nu ${payPrice}</b>type this amount in mBoB`;
+  $('payStep2').textContent = pre ? 'Nu 49 is already filled in. Put the order code in the remarks and pay.' : `Type Nu ${payPrice}, put the order code in the remarks and pay.`;
+  const msg = q.free ? 'This is your free Club song. Just tap Send.' : q.member ? `Club price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Club members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
+  $('payClub').innerHTML = msg; $('payClub').classList.toggle('hidden', !msg);
+  $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
+  $('send').disabled = !shotData && payPrice > 0;
+  $('toPay').textContent = payPrice > 0 ? `Make the song, Nu ${payPrice}` : 'Make the song, free';
+}
+
+let joinMode = true;
+const perks = () => { const r = club.rules; return [`Songs for Nu ${r.member} instead of Nu ${r.guest}`, r.freeEvery ? `A free song after every ${r.freeEvery} you buy` : '', `Nu ${r.share} credit when you share your song (send a screenshot)`, `Nu ${r.feedback} off your next song when you send feedback`, 'Post your song card to the Wall'].filter(Boolean); };
+function clubRender(){
+  const m = club.member;
+  $('clubOut').classList.toggle('hidden', !!m); $('clubIn').classList.toggle('hidden', !m);
+  $('perks').innerHTML = perks().map(t=>`<li>${esc(t)}</li>`).join('');
+  if (!API) { $('cHint').textContent = 'The club opens on the live site.'; return; }
+  if (!m) return;
+  $('cHi').textContent = `Hi ${m.name} 👋`;
+  $('cStats').innerHTML = [['Credit','Nu '+m.credit],['Free songs',m.free],['Songs made',m.songs],['Your price','Nu '+(club.quote?.price ?? club.rules.member)]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('cPrice').textContent = club.quote?.price ?? club.rules.member;
+  if (m.freeEvery) { const done = m.freeEvery - m.toFree; $('cBar').style.width = Math.round(done/m.freeEvery*100)+'%'; $('cToFree').textContent = m.free ? `You have ${m.free} free song${m.free>1?'s':''} waiting. Your next song is free.` : `${m.toFree} more paid song${m.toFree>1?'s':''} to a free one.`; }
+  else { $('cBar').style.width = '0'; $('cToFree').textContent = ''; }
+  const mine = orders.filter(o=>o.status==='ready' && !o.test);
+  const st = (k,id) => club.claims.find(c=>c.kind===k && c.orderId===id)?.status;
+  const lab = {pending:'sent, waiting for the team', ok:'done', no:'not accepted'};
+  const btn = (k,id,label) => { const x = st(k,id); return x ? `<button class="btn ghost" type="button" disabled>${esc(label.split(' ·')[0])} · ${lab[x]}</button>` : `<button class="btn ${k==='post'?'ghost':'dark'}" type="button" data-claim="${k}" data-id="${esc(id)}">${esc(label)}</button>`; };
+  $('cSongs').innerHTML = mine.length ? mine.map(o=>`<div class="card" style="margin-bottom:10px"><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)}</small>
+    <div class="btns" style="margin-top:8px">${btn('share',o.id,`Shared it · +Nu ${club.rules.share}`)}${btn('feedback',o.id,`Feedback · Nu ${club.rules.feedback} off`)}${btn('post',o.id,'Post to the Wall')}</div></div>`).join('')
+    : '<p class="empty">Songs you make on this phone show here once they are ready.</p>';
+}
+const setMode = j => { joinMode = j; $('cJoinT').classList.toggle('on', j); $('cLogT').classList.toggle('on', !j); $('cJoinT').setAttribute('aria-pressed', j); $('cLogT').setAttribute('aria-pressed', !j);
+  $('cNameRow').classList.toggle('hidden', !j); $('cGo').textContent = j ? 'Join the club' : 'Log in'; $('cPin').autocomplete = j ? 'new-password' : 'current-password'; };
+$('cJoinT').addEventListener('click', () => setMode(true)); $('cLogT').addEventListener('click', () => setMode(false));
+$('cGo').addEventListener('click', async () => {
+  if (!API) return toast('The club opens on the live site.');
+  const body = {action: joinMode ? 'join' : 'login', name: $('cName').value, phone: $('cPhone').value, pin: $('cPin').value};
+  const done = press($('cGo'), joinMode ? 'Joining…' : 'Logging in…');
+  try { const r = await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify(body)}); const d = await r.json();
+    if (!r.ok) { toast(d.error || 'That did not work.', 1); if (r.status===409) setMode(false); }
+    else { club.token = d.token; try { localStorage.setItem(CLUB_KEY, d.token); } catch (e) {} club.member = d.member; club.quote = d.quote; $('cPin').value = '';
+      toast(joinMode ? `Welcome to the club, ${d.member.name}! Your songs are Nu ${d.quote.price} now.` : `Welcome back, ${d.member.name}.`); clubLoad(); clubRender(); } }
+  catch (e) { toast('Could not reach the server.', 1); }
+  done();
+});
+$('cPin').addEventListener('keydown', e => { if (e.key==='Enter') $('cGo').click(); });
+$('cOut').addEventListener('click', async () => {
+  try { await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify({action:'logout'})}); } catch (e) {}
+  club.token = null; club.member = null; club.quote = null; club.claims = []; try { localStorage.removeItem(CLUB_KEY); } catch (e) {}
+  toast('Logged out of the club.'); clubLoad(); clubRender();
+});
+
+let claim = null, claimShot = null, claimStars = 5;
+$('claimStars').innerHTML = [1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stars">⭐</button>`).join('');
+const drawStars = () => [...$('claimStars').children].forEach(b => b.classList.toggle('on', +b.dataset.n <= claimStars));
+$('claimStars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; claimStars = +b.dataset.n; drawStars(); });
+$('cSongs').addEventListener('click', e => {
+  const b = e.target.closest('[data-claim]'); if (!b) return;
+  claim = {kind: b.dataset.claim, id: b.dataset.id}; claimShot = null; claimStars = 5; drawStars();
+  ['claimWhere','claimShot','claimText','claimCap'].forEach(i => $(i).value = '');
+  $('claimH').textContent = {share:`Shared it? Get Nu ${club.rules.share} credit`, feedback:`Feedback for Nu ${club.rules.feedback} off`, post:'Post your song to the Wall'}[claim.kind];
+  $('claimShare').classList.toggle('hidden', claim.kind!=='share'); $('claimFb').classList.toggle('hidden', claim.kind!=='feedback'); $('claimPost').classList.toggle('hidden', claim.kind!=='post');
+  $('claimBox').classList.remove('hidden'); $('claimBox').scrollIntoView({behavior:'smooth', block:'center'});
+});
+$('claimX').addEventListener('click', () => { claim = null; $('claimBox').classList.add('hidden'); });
+$('claimShot').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try { const img = await createImageBitmap(f); const k = Math.min(1, 720/Math.max(img.width,img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); claimShot = c.toDataURL('image/jpeg', .6); }
+  catch (err) { toast('That file did not open as a picture.', 1); }
+});
+$('claimGo').addEventListener('click', async () => {
+  if (!claim) return;
+  const o = orders.find(x=>x.id===claim.id) || {};
+  const body = {action: claim.kind, id: claim.id, edit: o.edit};
+  if (claim.kind==='share') { if (!claimShot) return toast('Add the screenshot first.', 1); Object.assign(body, {shot: claimShot, where: $('claimWhere').value}); }
+  if (claim.kind==='feedback') Object.assign(body, {text: $('claimText').value, stars: claimStars});
+  if (claim.kind==='post') body.caption = $('claimCap').value;
+  const done = press($('claimGo'), 'Sending…');
+  try { const r = await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify(body)}); const d = await r.json();
+    if (!r.ok) toast(d.error || 'That did not work.', 1);
+    else { toast(claim.kind==='post' ? 'Sent. It shows on the Wall once the team says ok.' : 'Sent. Your credit lands once the team checks it.'); club.claims.push({kind: claim.kind, orderId: claim.id, status:'pending'}); claim = null; $('claimBox').classList.add('hidden'); clubRender(); } }
+  catch (e) { toast('Could not reach the server.', 1); }
+  done();
+});
+
+let liked = {}; try { liked = JSON.parse(localStorage.getItem('lozey.liked') || '{}'); } catch (e) {}
+let wallAud = null;
+async function wallLoad(){
+  if (!API) { $('wallList').innerHTML = '<p class="empty">The Wall opens on the live site.</p>'; return; }
+  $('wallList').innerHTML = '<p class="making">Loading the Wall…</p>';
+  try { const r = await fetch(API+'/wall'); const d = await r.json(); const ps = d.posts || [];
+    $('wallList').innerHTML = ps.length ? ps.map(p=>`<div class="wcard">
+      <div class="wface"><small>${esc(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS'})[p.occ]||'FOR YOU')}</small><b>${esc(p.nick)}</b><i>"${esc(p.title)}"</i>
+        ${(p.stickers||[]).slice(0,8).map(t=>`<span class="s${isChip(t.k)?' chip':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r||0}deg">${esc(STK[t.k]||'')}</span>`).join('')}</div>
+      ${p.caption?`<p class="wcap">${esc(p.caption)}</p>`:''}<small class="note" style="color:#bdbdb2">by ${esc(p.by||'a member')} · ${esc(p.style)}</small>
+      <div class="wrow">${p.audio?`<button class="btn go" type="button" data-play="${esc(p.audio)}">▶ Play</button>`:''}<button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}">💚 <span>${p.likes}</span></button><a class="btn ghost" href="#song-${esc(p.orderId)}">Open</a></div></div>`).join('')
+      : '<p class="empty">Nothing on the Wall yet. Be the first: post your song from the <a href="#club">Club</a>.</p>'; }
+  catch (e) { $('wallList').innerHTML = '<p class="empty">Could not load the Wall. Check your internet.</p>'; }
+}
+$('wallList').addEventListener('click', async e => {
+  const pl = e.target.closest('[data-play]'), lk = e.target.closest('[data-like]');
+  if (pl) { if (wallAud && wallAud.src.endsWith(pl.dataset.play) && !wallAud.paused) { wallAud.pause(); pl.textContent = '▶ Play'; return; }
+    wallAud?.pause(); $('wallList').querySelectorAll('[data-play]').forEach(b=>b.textContent='▶ Play');
+    wallAud = new Audio(pl.dataset.play); pl.textContent = '❚❚ Playing'; wallAud.play().catch(()=>{ pl.textContent='▶ Play'; toast('This phone blocked the sound. Tap again.'); }); wallAud.onended = () => pl.textContent = '▶ Play'; return; }
+  if (lk) { const id = lk.dataset.like, undo = !!liked[id]; lk.classList.toggle('on', !undo); const n = lk.querySelector('span'); n.textContent = Math.max(0, +n.textContent + (undo?-1:1));
+    if (undo) delete liked[id]; else liked[id] = 1; try { localStorage.setItem('lozey.liked', JSON.stringify(liked)); } catch (e) {}
+    try { await fetch(API+'/wall', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({action:'like', id, undo})}); } catch (e) {} }
+});
+
 /* ---------- routing ---------- */
 let fromServer = null;
 function route(){
@@ -953,11 +1220,14 @@ function route(){
     }).catch(()=>toast('Could not load the song. Check your internet.'));
     song = null;
   }
-  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : (['make','pay','orders','admin'].includes(h) ? h : 'make');
-  for (const v of ['make','pay','orders','admin','song']) $('v-'+v).classList.toggle('hidden', v!==view);
-  for (const n of ['make','orders','admin']) $('n-'+n).classList.toggle('on', n===view);
+  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : (['make','pay','orders','admin','wall','club'].includes(h) ? h : 'make');
+  for (const v of ['make','pay','orders','admin','song','wall','club']) $('v-'+v).classList.toggle('hidden', v!==view);
+  for (const n of ['make','orders','admin','wall','club']) $('n-'+n).classList.toggle('on', n===view);
+  if (view!=='wall') wallAud?.pause();
   $('hero').classList.toggle('hidden', !(view==='make'||view==='song'));
-  if (view==='pay') $('payCode').textContent = $('jRemark').textContent = cur.id;
+  if (view==='pay') { $('payCode').textContent = $('jRemark').textContent = cur.id; showPay(); clubLoad(); }
+  if (view==='club') { clubRender(); clubLoad(); }
+  if (view==='wall') wallLoad();
   if (view==='orders') { myList(); refreshMine(); }
   if (view==='admin') { adList(); adLoad(); }
   if (view==='song') showSong(song, h.startsWith('peek-'));

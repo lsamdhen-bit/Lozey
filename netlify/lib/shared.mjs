@@ -39,7 +39,7 @@ export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','
 export const publicView = o => ({ // never includes wa (the buyer's number) or edit
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
-  created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
+  price: o.price ?? PRICE, member: !!o.memberId, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
 // Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own variable in Netlify,
