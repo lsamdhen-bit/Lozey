@@ -1,7 +1,7 @@
 // Telegram buttons: when someone in the Lozey Telegram group taps Paid or Not paid under an order alert,
 // Telegram calls this. It checks the secret, that the tap came from the Lozey group, then approves or
 // rejects the order the same way Admin does, and notes who tapped.
-import { env, telegramChat, tgSecret } from '../lib/shared.mjs';
+import { env, telegramChat, tgSecret, settings } from '../lib/shared.mjs';
 
 const ok = () => new Response('ok');
 
@@ -11,9 +11,25 @@ export default async (req) => {
   if (!token || req.headers.get('x-telegram-bot-api-secret-token') !== tgSecret()) return new Response('no', { status: 401 });
   const u = await req.json().catch(() => null);
   const q = u?.callback_query;
-  if (!q) return ok();
   const base = `https://api.telegram.org/bot${token}`;
   const call = (m, body) => fetch(`${base}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  if (!q) {
+    // The bot was added to a group, or someone sent /start there: remember the group so Admin's
+    // "Connect Telegram group" can pick it. Connecting still needs Admin, so a stranger can't take the alerts.
+    const msg = u?.message, mem = u?.my_chat_member;
+    const c = (msg || mem || {}).chat;
+    if (!c || (c.type !== 'group' && c.type !== 'supergroup')) return ok();
+    const left = mem && ['left', 'kicked'].includes(mem.new_chat_member?.status);
+    if (left) return ok();
+    await settings().setJSON('telegram-seen', { id: String(c.id), title: c.title || 'your group', type: c.type, at: Date.now() }).catch(() => {});
+    if (msg && /^\/start(@\w+)?(\s|$)/i.test(msg.text || '')) {
+      const on = String(c.id) === String(await telegramChat());
+      await call('sendMessage', { chat_id: c.id, text: on
+        ? 'Lozey is connected here. New orders show up in this group with Paid and Not paid buttons.'
+        : 'Lozey can see this group. To send order alerts here, open Lozey Admin and tap Connect Telegram group.' });
+    }
+    return ok();
+  }
   const answer = text => call('answerCallbackQuery', { callback_query_id: q.id, text: text.slice(0, 190) });
 
   const chat = String(q.message?.chat?.id || '');

@@ -238,10 +238,11 @@ export async function ensureTgWebhook(origin, force) {
   if (!token || !/^https:\/\//.test(origin || '')) return 'off';
   const url = origin + '/api/telegram';
   const s = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
-  const mark = createHash('sha256').update(url + tgSecret()).digest('hex').slice(0, 16);
+  // v2: the webhook also gets group messages and "added to group" notices, so Connect works while it is on.
+  const mark = createHash('sha256').update('v2' + url + tgSecret()).digest('hex').slice(0, 16);
   if (!force && s.hook === mark) return 'ok';
   const r = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ url, secret_token: tgSecret(), allowed_updates: ['callback_query'] }) }).catch(() => null);
+    body: JSON.stringify({ url, secret_token: tgSecret(), allowed_updates: ['callback_query', 'message', 'my_chat_member'] }) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
   if (d.ok) { await settings().setJSON('telegram', { ...s, hook: mark }); return 'set'; }
   console.log('telegram webhook', r?.status, String(d.description || '').slice(0, 120));
@@ -252,20 +253,29 @@ export async function connectTelegram(origin) {
   const token = env('TELEGRAM_BOT_TOKEN');
   if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Netlify first, then Trigger deploy.' };
   const base = `https://api.telegram.org/bot${token}`;
-  // The buttons use a webhook, and Telegram won't list new chats while one is set, so pause it while we look.
-  await fetch(`${base}/deleteWebhook`).catch(() => {});
-  const old = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
-  if (old.hook) { delete old.hook; await settings().setJSON('telegram', old).catch(() => {}); }
-  const r = await fetch(`${base}/getUpdates`);
-  const d = await r.json().catch(() => ({}));
-  if (!d.ok) return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Netlify.' : 'Telegram did not answer. Try again in a minute.' };
-  const chats = [];
-  for (const u of d.result || []) {
-    const c = (u.message || u.my_chat_member || u.channel_post || u.edited_message || {}).chat;
-    if (c && !chats.some(x => x.id === c.id)) chats.unshift(c);
+  // First choice: the newest group the webhook saw (bot added, or /start sent there).
+  const seen = await settings().get('telegram-seen', { type: 'json' }).catch(() => null);
+  let pick = seen?.id ? { id: seen.id, title: seen.title, type: seen.type } : null;
+  if (!pick) {
+    // Nothing seen yet: pause the webhook and ask Telegram for recent chats instead.
+    await fetch(`${base}/deleteWebhook`).catch(() => {});
+    const old = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
+    if (old.hook) { delete old.hook; await settings().setJSON('telegram', old).catch(() => {}); }
+    const r = await fetch(`${base}/getUpdates`);
+    const d = await r.json().catch(() => ({}));
+    if (!d.ok) {
+      if (origin) await ensureTgWebhook(origin, true).catch(() => {});
+      return { error: r.status === 401 ? 'Telegram says the bot token is wrong. Check TELEGRAM_BOT_TOKEN in Netlify.' : 'Telegram did not answer. Try again in a minute.' };
+    }
+    const chats = [];
+    for (const u of d.result || []) {
+      const c = (u.message || u.my_chat_member || u.channel_post || u.edited_message || {}).chat;
+      if (c && !chats.some(x => x.id === c.id)) chats.unshift(c);
+    }
+    pick = chats.find(c => c.type === 'group' || c.type === 'supergroup') || chats[0] || null;
+    if (!pick && origin) await ensureTgWebhook(origin, true).catch(() => {});
   }
-  const pick = chats.find(c => c.type === 'group' || c.type === 'supergroup') || chats[0];
-  if (!pick) return { error: 'The bot has not seen your group yet. Add the bot to the group, send /start there, then tap Connect again.' };
+  if (!pick) return { error: 'The bot has not seen your group yet. Remove the bot from the group, add it back, then tap Connect again.' };
   const title = pick.title || [pick.first_name, pick.last_name].filter(Boolean).join(' ') || 'your chat';
   await settings().setJSON('telegram', { chatId: String(pick.id), title, at: Date.now() });
   await fetch(`${base}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
