@@ -39,7 +39,7 @@ export default async (req) => {
       const name = str(b.name, 30);
       if (!name) return json({ error: 'Type your name.' }, 400);
       if (blocked(name)) return json({ error: 'Pick another name.' }, 422);
-      if (m) return json({ error: 'That number is already in the club. Log in instead.' }, 409);
+      if (m) return json({ error: 'That number is already in Lozey Dheytshen. Log in instead.' }, 409);
       m = newMember(name, phone, pin);
     } else {
       if (!m) return json({ error: 'No member with that number. Join first, it is free.' }, 404);
@@ -53,12 +53,12 @@ export default async (req) => {
     }
     const token = newToken(m);
     await members().setJSON(phone, m);
-    if (b.action === 'join') { try { await alertTeam(`New Lozey Club member: ${m.name}.`); } catch {} }
+    if (b.action === 'join') { try { await alertTeam(`New Lozey Dheytshen member: ${m.name}.`); } catch {} }
     return json({ token, member: memberView(m, r), quote: quote(m, r) }, b.action === 'join' ? 201 : 200);
   }
 
   const m = await memberFrom(req);
-  if (!m) return json({ error: 'Log in to the club first.' }, 401);
+  if (!m) return json({ error: 'Log in to Lozey Dheytshen first.' }, 401);
 
   if (b.action === 'logout') {
     m.tokens = (m.tokens || []).filter(t => t !== req.headers.get('x-member'));

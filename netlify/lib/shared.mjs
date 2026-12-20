@@ -9,7 +9,7 @@ export const MODEL = 'fal-ai/minimax-music/v2.6';
 
 // Style prompts sent to the music model (10 to 2000 characters).
 export const STYLE_PROMPT = {
-  'Rigsar pop': 'Upbeat Bhutanese rigsar pop birthday song, playful and cheeky, bright synths with plucked dranyen-style strings, catchy sing-along chorus, young group vocals, fun party vibe, about one minute long.',
+  'Rigsar pop': 'Upbeat, catchy pop party song, playful and cheeky, bright and danceable with a light Bhutanese plucked-string touch, clear lead vocal so every word is easy to hear, big sing-along chorus, fun party vibe, about one minute long.',
   'Rap': 'Playful hip hop roast track, bouncy boom bap beat, cheeky confident rap verses, shouted group hook in the chorus, light and funny, party vibe, about one minute long.',
   'Boedra folk': 'Gentle Bhutanese boedra-style folk song with a playful twist, plucked dranyen lute, soft hand drum, warm singing voice with a teasing smile, sing-along chorus, about one minute long.',
   'Acoustic': 'Light acoustic guitar song, warm and teasing, simple strummed chords, friendly solo vocal, clap-along chorus, cosy birthday party feel, about one minute long.',
@@ -39,7 +39,7 @@ export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','
 export const publicView = o => ({ // never includes wa (the buyer's number) or edit
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
-  price: o.price ?? PRICE, member: !!o.memberId, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
+  price: o.price ?? PRICE, member: !!o.memberId, spice: o.spice || 3, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && o.hasAudio ? `/api/audio?id=${o.id}` : null,
 });
 
 // Admin password check. ADMIN_PASSWORD is Samdhen's. Teammates each get their own variable in Netlify,

@@ -58,6 +58,6 @@ Each teammate logs in with their own `ADMIN_PASSWORD_<NAME>` and sees only the A
 
 Anyone else defaults to finance. To change a role, add `LOZEY_ROLES` in Netlify, like `Visi:strategy,Karma:promos`.
 
-## Lozey Club
+## Lozey Dheytshen (the members group)
 
 Free to join with a phone number and a 4 to 6 digit PIN. Members pay the member price (default Nu 39), get a free song after every 5 paid songs, Nu 5 credit for a share with a screenshot and Nu 10 off for feedback (both checked by promos), and can post songs to the Wall (also checked by promos). All of these numbers can be changed in Admin > Settings. The QR with the amount filled in only exists for Nu 49; other prices show the plain QR and the buyer types the amount.

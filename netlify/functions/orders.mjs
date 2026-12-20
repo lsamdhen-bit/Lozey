@@ -50,7 +50,7 @@ export default async (req) => {
     occ: OCCS.includes(b.occ) ? b.occ : 'Just because', style: STYLES.includes(b.style) ? b.style : STYLES[0],
     lang: ['en', 'mix', 'dz'].includes(b.lang) ? b.lang : 'mix',
     bday: /^\d{4}-\d{2}-\d{2}$/.test(b.bday || '') ? b.bday : '', age: str(String(b.age ?? ''), 3), lock: !!b.lock,
-    wa: waNumber(b.wa),
+    wa: waNumber(b.wa), spice: [1, 2, 3, 4, 5].includes(Number(b.spice)) ? Number(b.spice) : 3,
     status: 'checking', created: Date.now(), paidAt: Date.now(), edit: randomBytes(12).toString('hex'), stickers: [],
   };
   const shot = typeof b.shot === 'string' ? b.shot : '';

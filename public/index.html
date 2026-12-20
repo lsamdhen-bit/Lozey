@@ -123,6 +123,11 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 .locked b{display:block;font:800 48px Unbounded,system-ui,sans-serif;color:var(--maroon2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
+.spice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.spice button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 6px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
+.spice button span{font-size:22px;line-height:1.2}.spice button small{font:500 11px Inter,system-ui,sans-serif;opacity:.7}
+.spice button[aria-pressed="true"]{border-color:#c6ff00;background:#111;color:#c6ff00}.spice button:active{transform:scale(.96)}
+details.more{margin-top:14px}details.more summary{cursor:pointer;font-weight:600}
 .perks{margin:8px 0 14px;padding-left:20px}.perks li{margin:4px 0}
 .seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin:4px 0 6px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .bar2{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:#c6ff00;border-radius:99px;transition:width .4s}
@@ -168,14 +173,14 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <body>
 <header><div class="bar">
   <a class="logo" href="#make">Lo<b>zey</b></a>
-  <nav><a href="#make" id="n-make">Make</a><a href="#wall" id="n-wall">Wall</a><a href="#club" id="n-club">Club</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
+  <nav><a href="#make" id="n-make">Make</a><a href="#wall" id="n-wall">Wall</a><a href="#club" id="n-club">Dheytshen</a><a href="#orders" id="n-orders">My orders</a><a href="#admin" id="n-admin" class="hidden">Admin</a></nav>
 </div></header>
 
 <section class="hero" id="hero"><div class="in">
   <div>
     <h1>A roast song for your friend's birthday</h1>
     <p>Tell us their name and your inside jokes. We write a cheeky song in English and Dzongkha, sung by AI.</p>
-    <span class="price">Lyrics free · song Nu 49 with mBoB · Nu 39 in the free <a href="#club" style="color:inherit">Lozey Club</a></span>
+    <span class="price">Lyrics free · song Nu 49 with mBoB · Nu 39 in the free <a href="#club" style="color:inherit">Lozey Dheytshen</a></span>
   </div>
   <svg class="tape" id="tape" viewBox="0 0 320 200" role="img" aria-label="Cassette tape with the friend's name on the label">
     <rect x="6" y="10" width="308" height="180" rx="18" style="fill:var(--deep)"/>
@@ -183,7 +188,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
     <rect x="22" y="24" width="276" height="22" rx="10" fill="#ffffff" opacity=".9"/>
     <text x="160" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" style="fill:var(--maroon)">SIDE A · BIRTHDAY ROAST</text>
     <text id="tapeName" x="160" y="74" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" style="fill:var(--onS)">Your friend</text>
-    <text id="tapeSub" x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" style="fill:var(--maroon)">Rigsar pop · medium spicy</text>
+    <text id="tapeSub" x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" style="fill:var(--maroon)">Medium roast</text>
     <rect x="70" y="132" width="180" height="44" rx="22" style="fill:var(--deep2)"/>
     <g class="reel"><circle cx="104" cy="154" r="17" style="fill:var(--onM)"/><circle cx="104" cy="154" r="6" style="fill:var(--deep2)"/><rect x="102" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
     <g class="reel"><circle cx="216" cy="154" r="17" style="fill:var(--onM)"/><circle cx="216" cy="154" r="6" style="fill:var(--deep2)"/><rect x="214" y="139" width="4" height="30" style="fill:var(--deep2)"/></g>
@@ -197,7 +202,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
   <div class="card" id="samples">
     <h2 style="font-size:20px">Hear some roasts first</h2>
     <p class="note" style="margin-top:4px">Made-up friends, real Lozey songs.</p>
-    <div class="smps"><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_1de03657-d5f4-4f49-ae94-62f912c1b1b3.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Kinley: "Just five minutes la"</b><small>Always 2 hours late · Rigsar pop · medium spicy</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_4d51ce0c-c722-4d90-bd40-bb45a148dcc6.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Dorji: Ema datshi king</b><small>Cries at the chilli, orders more · Folk pop · sweet</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_09f2bbda-9b8c-4645-b61c-367e46996e59.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Pema: Recharge la!</b><small>Lives on everyone's hotspot · Hip-hop · savage</small></span></button></div>
+    <div class="smps"><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_1de03657-d5f4-4f49-ae94-62f912c1b1b3.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Kinley: "Just five minutes la"</b><small>Always 2 hours late · Medium roast</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_4d51ce0c-c722-4d90-bd40-bb45a148dcc6.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Dorji: Ema datshi king</b><small>Cries at the chilli, orders more · Folk pop · sweet</small></span></button><button class="smp" type="button" data-src="https://d8j0ntlcm91z4.cloudfront.net/user_2xzyOP5YkbGYOUVkwDC4H8M9SPx/hf_20261219_153115_09f2bbda-9b8c-4645-b61c-367e46996e59.mp3"><span class="smpPlay" aria-hidden="true">▶</span><span><b>Pema: Recharge la!</b><small>Lives on everyone's hotspot · Hip-hop · savage</small></span></button></div>
     <audio id="smpAud" preload="none"></audio>
   </div>
   <form class="card" id="f">
@@ -208,15 +213,15 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
     </div>
     <label for="jokes">Inside jokes <small>(habits and stories, not looks)</small></label>
     <textarea id="jokes" maxlength="400" placeholder="Always 30 minutes late. Says 'just 5 minutes' and sleeps for 2 hours. Ordered ema datshi and cried at the chilli."></textarea>
-    <label for="vibe">How savage?</label>
-    <input type="range" id="vibe" min="1" max="5" value="3" aria-describedby="vibeTxt">
-    <div class="scale"><span>Sweet</span><span id="vibeTxt">Medium spicy</span><span>Savage</span></div>
-    <div class="row">
-      <div><label for="lang">Language</label>
-        <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select></div>
-      <div><label for="occ">Occasion</label>
-        <select id="occ"><option>Birthday</option><option>Farewell</option><option>Graduation</option><option>Just because</option></select></div>
+    <label id="spiceLbl">How spicy?</label>
+    <div class="spice" id="spice" role="group" aria-labelledby="spiceLbl">
+      <button type="button" data-v="1" aria-pressed="false"><span>🌶️</span>Mild<small>gentle teasing</small></button>
+      <button type="button" data-v="3" aria-pressed="true"><span>🌶️🌶️</span>Medium<small>a proper roast</small></button>
+      <button type="button" data-v="5" aria-pressed="false"><span>🌶️🌶️🌶️</span>Ema datshi<small>no mercy, still kind</small></button>
     </div>
+    <input type="hidden" id="vibe" value="3">
+    <label for="occ">What's it for?</label>
+    <select id="occ"><option>Birthday</option><option>Farewell</option><option>Graduation</option><option>Just because</option></select>
     <div id="bdayBox">
       <div class="row">
         <div><label for="bday">Their birthday</label><input type="date" id="bday"></div>
@@ -224,11 +229,13 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
       </div>
       <label class="check"><input type="checkbox" id="lock" checked> Keep it a surprise: the song link opens on their birthday</label>
     </div>
-    <label id="styleLbl">Style</label>
-    <div class="chips" id="styles" role="group" aria-labelledby="styleLbl"></div>
+    <details class="more"><summary>More options</summary>
+      <label for="lang">Language</label>
+      <select id="lang"><option value="en">English</option><option value="mix" selected>English with Bhutanese slang</option><option value="dz">Mostly Dzongkha (in English letters)</option></select>
+    </details>
     <div id="guardMsg" class="err hidden" role="alert"></div>
-    <button class="btn go" id="write" type="submit">Write the lyrics, free</button>
-    <p class="note">You only pay once you like the lyrics.</p>
+    <button class="btn go" id="write" type="submit">Make a song</button>
+    <p class="note">The lyrics are free. You only pay when you like them and want them sung.</p>
   </form>
 
   <div class="card hidden" id="preview">
@@ -239,7 +246,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
       <button class="btn ghost" id="softer" type="button">Make it softer</button>
       <button class="btn ghost" id="again" type="button">Rewrite</button>
     </div>
-    <button class="btn go" id="toPay" type="button">Make the song, Nu 49</button>
+    <button class="btn go" id="toPay" type="button">Sing it, Nu 49</button>
   </div>
 </section>
 
@@ -287,22 +294,23 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 <!-- WALL -->
 <section id="v-wall" class="hidden">
   <h2 style="font-size:24px;margin-bottom:6px">The Wall</h2>
-  <p class="note" style="margin:0 0 14px">Roast songs people chose to show off. Tap play, give it a 💚. Want yours here? Post it from the <a href="#club">Club</a>.</p>
+  <p class="note" style="margin:0 0 14px">Roast songs people chose to show off. Tap play, give it a 💚. Want yours here? Post it from <a href="#club">Dheytshen</a>.</p>
   <div id="wallList" class="wall"></div>
 </section>
 
 <!-- CLUB -->
 <section id="v-club" class="hidden">
   <div class="card" id="clubOut">
-    <h2 style="font-size:22px">Lozey Club</h2>
+    <h2 style="font-size:22px">Lozey Dheytshen</h2>
+    <p class="note" style="margin:4px 0 0">The Lozey group: everyone who makes songs, and the team behind them.</p>
     <p style="margin:6px 0 0">Free to join. Members get:</p>
     <ul class="perks" id="perks"></ul>
     <div class="seg" role="tablist"><button type="button" id="cJoinT" class="on" aria-pressed="true">Join free</button><button type="button" id="cLogT" aria-pressed="false">Log in</button></div>
     <div id="cNameRow"><label for="cName">Your name</label><input id="cName" maxlength="30" autocomplete="name" placeholder="Karma"></div>
     <label for="cPhone">Phone number</label><input id="cPhone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="17 12 34 56">
     <label for="cPin">PIN <span class="note">(4 to 6 numbers you pick)</span></label><input id="cPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••">
-    <p class="note" id="cHint" style="margin:6px 0 0">Your number is your login. We only use it for the club.</p>
-    <button class="btn go" type="button" id="cGo">Join the club</button>
+    <p class="note" id="cHint" style="margin:6px 0 0">Your number is your login. We only use it for Lozey Dheytshen.</p>
+    <button class="btn go" type="button" id="cGo">Join Dheytshen</button>
   </div>
   <div id="clubIn" class="hidden">
     <div class="card">
@@ -343,7 +351,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
 
 <!-- ADMIN -->
 <section id="v-admin" class="hidden">
-  <h2 style="font-size:24px;margin-bottom:14px">Orders to check</h2>
+  <h2 style="font-size:24px;margin-bottom:4px">Lozey Dheytshen · team</h2>
   <div class="card hidden" id="login" style="margin-bottom:14px">
     <h3 style="font-size:18px">Admin login</h3>
     <label for="pass">Password</label>
@@ -366,7 +374,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
   <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn ghost" type="button" id="logout">Log out of admin</button></div>
   <p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
   <div class="adtabs hidden" id="adTabs" role="tablist"></div>
-  <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Club</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
+  <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
@@ -391,7 +399,7 @@ input[type=date]{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 14
     <p class="note" style="margin:0 0 8px">Changes show up for buyers straight away and the Telegram group gets a note.</p>
     <div class="rgrid">
       <label>Song price, Nu<input id="rGuest" type="number" min="1" max="999"></label>
-      <label>Club member price, Nu<input id="rMember" type="number" min="0" max="999"></label>
+      <label>Dheytshen member price, Nu<input id="rMember" type="number" min="0" max="999"></label>
       <label>Free song after every … paid songs (0 = off)<input id="rFree" type="number" min="0" max="50"></label>
       <label>Share reward, Nu credit<input id="rShare" type="number" min="0" max="100"></label>
       <label>Feedback reward, Nu off<input id="rFb" type="number" min="0" max="100"></label>
@@ -499,15 +507,16 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const ago = ts => { const m=Math.round((Date.now()-ts)/60000); return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'; };
 
 /* ---------- form bits ---------- */
-$('styles').innerHTML = STYLES.map(s=>`<button type="button" aria-pressed="${s===style}" data-s="${s}">${s}</button>`).join('');
-$('styles').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; style=b.dataset.s; for(const x of $('styles').children) x.setAttribute('aria-pressed', x===b); tapeLabel(); });
+const SPICE = v => v <= 2 ? '🌶️ Mild' : v <= 3 ? '🌶️🌶️ Medium' : '🌶️🌶️🌶️ Ema datshi';
+const spiceDraw = () => { const v = +$('vibe').value; for (const b of $('spice').children) b.setAttribute('aria-pressed', +b.dataset.v === (v<=2?1:v<=3?3:5)); };
+$('spice').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('vibe').value = b.dataset.v; spiceDraw(); tapeLabel(); });
 const tapeLabel = () => {
   const n = $('name').value.trim() || 'Your friend';
   $('tapeName').textContent = n.length > 14 ? n.slice(0,13)+'…' : n;
-  $('tapeSub').textContent = style + ' · ' + VIBES[$('vibe').value].toLowerCase();
-  $('vibeTxt').textContent = VIBES[$('vibe').value];
+  $('tapeSub').textContent = SPICE(+$('vibe').value).replace(/^\S+ /,'') + ' roast';
+  spiceDraw();
 };
-for (const id of ['name','vibe']) $(id).addEventListener('input', tapeLabel);
+$('name').addEventListener('input', tapeLabel);
 const bdayToggle = () => $('bdayBox').classList.toggle('hidden', $('occ').value !== 'Birthday');
 $('occ').addEventListener('change', bdayToggle);
 
@@ -518,7 +527,7 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(()=>r(
 
 const brief = (o) => `Write a short, funny song that a friend can buy to playfully roast ${o.name}${o.nick?` (nickname "${o.nick}")`:''} for their ${o.occ.toLowerCase()}${o.age?`, turning ${o.age}`:''}.${o.occ==='Birthday'?' Put a happy birthday line in the chorus.':''}
 Inside jokes from the buyer: ${o.jokes || 'none given, keep it general and about everyday habits'}
-Style: ${o.style}. Savage level: ${o.vibe} of 5${o.soft?` but make it ${o.soft>1?'much ':''}gentler than usual`:''}.
+Style: an upbeat, catchy party song. Spice level: ${o.vibe} of 5 (1 is gentle teasing, 5 is a hard but loving roast)${o.soft?` but make it ${o.soft>1?'much ':''}gentler than usual`:''}.
 Language: ${o.lang==='en'?'English only, with a little Gen Z slang.':o.lang==='mix'?'Mostly English, the way young people in Bhutan text, with 3 to 5 words from the slang list below in English letters.':'As much Dzongkha as you can write correctly in English letters, mixed with simple English and the slang list below. Never invent Dzongkha words.'}
 Slang list (word = meaning). Use only these for Bhutanese words, each in a way that fits its meaning:
 ${slang}
@@ -656,7 +665,7 @@ $('send').addEventListener('click', async () => {
   if (API) {
     $('send').disabled = true; $('send').textContent = 'Sending...';
     try {
-      const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
+      const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, spice:cur.vibe, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
       if (r.status === 412) { const q = (await r.json()).quote; if (q) club.quote = q; showPay(); toast('Your price changed to Nu '+payPrice+'. Check it and send again.', 1); return; }
       if (r.status === 409) { cur.id = code(); $('payCode').textContent = $('jRemark').textContent = cur.id; toast('That code was taken. Use the new code '+cur.id+' in your mBoB remark.'); return; }
       if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
@@ -670,7 +679,6 @@ $('send').addEventListener('click', async () => {
   shotData = null; $('shot').value=''; $('shotPrev').classList.add('hidden'); $('send').disabled = true;
   const id = cur.id; cur = null; soft = 0;
   $('preview').classList.add('hidden'); $('f').reset(); style = STYLES[0]; tapeLabel(); bdayToggle();
-  for (const x of $('styles').children) x.setAttribute('aria-pressed', x.dataset.s===style);
   toast(payPrice > 0 ? 'Sent. We\'ll check your payment for ' + id + '.' : 'Sent. Your song for ' + id + ' is on its way to the team.');
   clubLoad();
   location.hash = 'orders';
@@ -839,7 +847,7 @@ function adList(){
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
   const l = all.filter(o=>o.status!=='draft');
   $('adList').innerHTML = l.length ? l.map(o=>`<div class="card">
-    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Club':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${esc(o.style)} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
@@ -976,7 +984,7 @@ $('story').addEventListener('click', async () => {
     g.fillStyle = '#c6ff00'; g.beginPath(); g.roundRect(80,220,920,900,56); g.fill();
     // tape strip
     g.save(); g.translate(250,215); g.rotate(-0.12); g.fillStyle = 'rgba(242,242,236,.92)'; g.fillRect(-150,-34,300,68);
-    g.fillStyle = '#111'; g.font = '700 26px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(('ROAST SONG · ' + (song.style||'')).toUpperCase(), 0, 9); g.restore();
+    g.fillStyle = '#111'; g.font = '700 26px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('ROAST · ' + '🌶️'.repeat(song.spice<=2?1:song.spice<=3||!song.spice?2:3), 0, 9); g.restore();
     g.fillStyle = '#111'; g.textAlign = 'center';
     g.font = '600 40px Inter, system-ui, sans-serif'; g.fillText(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS',['Just because']:'JUST BECAUSE'})[song.occ]||'FOR YOU', 540, 330);
     g.font = '800 120px Unbounded, system-ui, sans-serif'; let y = wrap(g, song.nick || song.name, 540, 480, 820, 130);
@@ -1036,9 +1044,9 @@ function showSong(song, peek){
   if (locked) { $('lockDays').textContent = `${wait} day${wait>1?'s':''}`; $('lockOn').textContent = `Come back on ${nb.getDate()} ${MON[nb.getMonth()]}.`; }
   curSong = song; $('demoWarn').classList.toggle('hidden', !!song.audio);
   $('sTitle').textContent = song.title;
-  $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${song.style}.`;
+  $('sFor').textContent = `A ${song.occ.toLowerCase()} roast for ${song.name}. ${SPICE(song.spice||3)}.`;
   renderLyrics($('sLyrics'), song.lyrics);
-  $('tapeName').textContent = song.name.slice(0,14); $('tapeSub').textContent = isB ? 'Birthday special' : song.style;
+  $('tapeName').textContent = song.name.slice(0,14); $('tapeSub').textContent = isB ? 'Birthday special' : SPICE(song.spice||3).replace(/^\S+ /,'') + ' roast';
 }
 
 /* ---------- pretend paid order (demo only) ---------- */
@@ -1096,11 +1104,11 @@ function showPay(){
   $('qr').classList.toggle('hidden', !pre); $('qrPlain').classList.toggle('hidden', pre);
   $('tapeP').innerHTML = pre ? '<b>Nu 49</b>already filled in when you scan' : `<b>Nu ${payPrice}</b>type this amount in mBoB`;
   $('payStep2').textContent = pre ? 'Nu 49 is already filled in. Put the order code in the remarks and pay.' : `Type Nu ${payPrice}, put the order code in the remarks and pay.`;
-  const msg = q.free ? 'This is your free Club song. Just tap Send.' : q.member ? `Club price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Club members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
+  const msg = q.free ? 'This is your free Dheytshen song. Just tap Send.' : q.member ? `Dheytshen price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Lozey Dheytshen members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
   $('payClub').innerHTML = msg; $('payClub').classList.toggle('hidden', !msg);
   $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
   $('send').disabled = !shotData && payPrice > 0;
-  $('toPay').textContent = payPrice > 0 ? `Make the song, Nu ${payPrice}` : 'Make the song, free';
+  $('toPay').textContent = payPrice > 0 ? `Sing it, Nu ${payPrice}` : 'Sing it, free';
 }
 
 let joinMode = true;
@@ -1109,7 +1117,7 @@ function clubRender(){
   const m = club.member;
   $('clubOut').classList.toggle('hidden', !!m); $('clubIn').classList.toggle('hidden', !m);
   $('perks').innerHTML = perks().map(t=>`<li>${esc(t)}</li>`).join('');
-  if (!API) { $('cHint').textContent = 'The club opens on the live site.'; return; }
+  if (!API) { $('cHint').textContent = 'Lozey Dheytshen opens on the live site.'; return; }
   if (!m) return;
   $('cHi').textContent = `Hi ${m.name} 👋`;
   $('cStats').innerHTML = [['Credit','Nu '+m.credit],['Free songs',m.free],['Songs made',m.songs],['Your price','Nu '+(club.quote?.price ?? club.rules.member)]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
@@ -1125,16 +1133,16 @@ function clubRender(){
     : '<p class="empty">Songs you make on this phone show here once they are ready.</p>';
 }
 const setMode = j => { joinMode = j; $('cJoinT').classList.toggle('on', j); $('cLogT').classList.toggle('on', !j); $('cJoinT').setAttribute('aria-pressed', j); $('cLogT').setAttribute('aria-pressed', !j);
-  $('cNameRow').classList.toggle('hidden', !j); $('cGo').textContent = j ? 'Join the club' : 'Log in'; $('cPin').autocomplete = j ? 'new-password' : 'current-password'; };
+  $('cNameRow').classList.toggle('hidden', !j); $('cGo').textContent = j ? 'Join Dheytshen' : 'Log in'; $('cPin').autocomplete = j ? 'new-password' : 'current-password'; };
 $('cJoinT').addEventListener('click', () => setMode(true)); $('cLogT').addEventListener('click', () => setMode(false));
 $('cGo').addEventListener('click', async () => {
-  if (!API) return toast('The club opens on the live site.');
+  if (!API) return toast('Lozey Dheytshen opens on the live site.');
   const body = {action: joinMode ? 'join' : 'login', name: $('cName').value, phone: $('cPhone').value, pin: $('cPin').value};
   const done = press($('cGo'), joinMode ? 'Joining…' : 'Logging in…');
   try { const r = await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify(body)}); const d = await r.json();
     if (!r.ok) { toast(d.error || 'That did not work.', 1); if (r.status===409) setMode(false); }
     else { club.token = d.token; try { localStorage.setItem(CLUB_KEY, d.token); } catch (e) {} club.member = d.member; club.quote = d.quote; $('cPin').value = '';
-      toast(joinMode ? `Welcome to the club, ${d.member.name}! Your songs are Nu ${d.quote.price} now.` : `Welcome back, ${d.member.name}.`); clubLoad(); clubRender(); } }
+      toast(joinMode ? `Welcome to Lozey Dheytshen, ${d.member.name}! Your songs are Nu ${d.quote.price} now.` : `Welcome back, ${d.member.name}.`); clubLoad(); clubRender(); } }
   catch (e) { toast('Could not reach the server.', 1); }
   done();
 });
@@ -1142,7 +1150,7 @@ $('cPin').addEventListener('keydown', e => { if (e.key==='Enter') $('cGo').click
 $('cOut').addEventListener('click', async () => {
   try { await fetch(API+'/members', {method:'POST', headers:clubHead(), body:JSON.stringify({action:'logout'})}); } catch (e) {}
   club.token = null; club.member = null; club.quote = null; club.claims = []; try { localStorage.removeItem(CLUB_KEY); } catch (e) {}
-  toast('Logged out of the club.'); clubLoad(); clubRender();
+  toast('Logged out of Dheytshen.'); clubLoad(); clubRender();
 });
 
 let claim = null, claimShot = null, claimStars = 5;
@@ -1188,9 +1196,9 @@ async function wallLoad(){
     $('wallList').innerHTML = ps.length ? ps.map(p=>`<div class="wcard">
       <div class="wface"><small>${esc(({Birthday:'HAPPY BIRTHDAY',Farewell:'FAREWELL',Graduation:'CONGRATS'})[p.occ]||'FOR YOU')}</small><b>${esc(p.nick)}</b><i>"${esc(p.title)}"</i>
         ${(p.stickers||[]).slice(0,8).map(t=>`<span class="s${isChip(t.k)?' chip':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r||0}deg">${esc(STK[t.k]||'')}</span>`).join('')}</div>
-      ${p.caption?`<p class="wcap">${esc(p.caption)}</p>`:''}<small class="note" style="color:#bdbdb2">by ${esc(p.by||'a member')} · ${esc(p.style)}</small>
+      ${p.caption?`<p class="wcap">${esc(p.caption)}</p>`:''}<small class="note" style="color:#bdbdb2">by ${esc(p.by||'a member')} · ${SPICE(p.spice||3)}</small>
       <div class="wrow">${p.audio?`<button class="btn go" type="button" data-play="${esc(p.audio)}">▶ Play</button>`:''}<button class="btn ghost like${liked[p.id]?' on':''}" type="button" data-like="${esc(p.id)}">💚 <span>${p.likes}</span></button><a class="btn ghost" href="#song-${esc(p.orderId)}">Open</a></div></div>`).join('')
-      : '<p class="empty">Nothing on the Wall yet. Be the first: post your song from the <a href="#club">Club</a>.</p>'; }
+      : '<p class="empty">Nothing on the Wall yet. Be the first: post your song from <a href="#club">Dheytshen</a>.</p>'; }
   catch (e) { $('wallList').innerHTML = '<p class="empty">Could not load the Wall. Check your internet.</p>'; }
 }
 $('wallList').addEventListener('click', async e => {
@@ -1239,7 +1247,6 @@ addEventListener('hashchange', route);
 /* ---------- keep the form when the page reloads ---------- */
 const snap = () => ({f:['name','nick','jokes','vibe','lang','occ','bday','age'].map(i=>[i,$(i).value]), lock:$('lock').checked, style, cur, soft});
 const start = d => { if (d?.f) { d.f.forEach(([i,v])=>{ if($(i)) $(i).value=v; }); if ('lock' in d) $('lock').checked=!!d.lock; style=d.style||style; cur=d.cur||null; soft=d.soft|0;
-  for (const x of $('styles').children) x.setAttribute('aria-pressed', x.dataset.s===style);
   if (cur) { $('pTitle').textContent=cur.title; renderLyrics($('pLyrics'),cur.lyrics); $('preview').classList.remove('hidden'); } }
   bdayToggle(); route(); };
 self.claude?.hot?.snapshot?.(snap);

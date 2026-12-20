@@ -12,7 +12,7 @@ export default async (req) => {
       if (p?.status !== 'ok' || p.kind !== 'post') continue;
       const o = await orders().get(p.orderId, { type: 'json' });
       if (!o || o.status !== 'ready') continue;
-      posts.push({ id: p.id, orderId: o.id, title: o.title, nick: o.nick || o.name, occ: o.occ, style: o.style, stickers: o.stickers || [],
+      posts.push({ id: p.id, orderId: o.id, title: o.title, nick: o.nick || o.name, occ: o.occ, style: o.style, spice: o.spice || 3, stickers: o.stickers || [],
         audio: o.hasAudio ? `/api/audio?id=${o.id}` : null, caption: p.caption || '', by: (p.name || '').split(' ')[0], likes: p.likes || 0, at: p.okAt || p.at });
     }
     posts.sort((a, b) => b.at - a.at);
