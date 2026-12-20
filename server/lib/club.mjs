@@ -9,15 +9,17 @@ export const pics = () => getStore({ name: 'lozey-pics', consistency: 'strong' }
 export const NOTE_TAGS = ['joke', 'slang', 'feedback', 'pic', 'other'];
 
 // ---------- rules the team can change in Admin > Settings ----------
-export const RULES0 = { guest: PRICE, member: 39, freeEvery: 5, share: 5, feedback: 10 };
+// Pilot pricing overrides legacy reward settings without clearing earned balances.
+const pausedRewards = { freeEvery: 0, share: 0, feedback: 0 };
+export const RULES0 = { guest: PRICE, member: 39, ...pausedRewards };
 export async function rules() {
   const r = (await settings().get('rules', { type: 'json' }).catch(() => null)) || {};
-  return { ...RULES0, ...r };
+  return { ...RULES0, ...r, ...pausedRewards };
 }
 export async function setRules(b) {
   const cur = await rules(), n = (v, lo, hi, d) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= lo && x <= hi ? x : d; };
-  const next = { guest: n(b.guest, 1, 999, cur.guest), member: n(b.member, 0, 999, cur.member), freeEvery: n(b.freeEvery, 0, 50, cur.freeEvery),
-    share: n(b.share, 0, 100, cur.share), feedback: n(b.feedback, 0, 100, cur.feedback) };
+  const next = { guest: n(b.guest, 1, 999, cur.guest), member: n(b.member, 0, 999, cur.member),
+    ...pausedRewards };
   await settings().setJSON('rules', next);
   return next;
 }
