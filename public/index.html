@@ -72,6 +72,12 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:44px}
 .warn{background:light-dark(#fff1d6,#3a2508);border:1px solid light-dark(#f0c36b,#7a5310);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .err{background:light-dark(#fde8e6,#3d1311);border:1px solid light-dark(#f3b0aa,#8a2a24);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
 .lyrics{white-space:pre-wrap;font-size:16px;line-height:1.7;margin-top:10px}
+.checker{border:3px solid #c6ff00;margin-bottom:14px}.ckTop{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.ckTop .cnt{background:#111;color:#c6ff00;border-radius:99px;padding:2px 10px;font-size:13px}
+.ckShot{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;margin:10px 0;background:#111}
+.ckNone{text-align:center;padding:30px 0;color:var(--muted,#777)}
+.ckFind{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 8px;align-items:baseline;font-size:15px}.ckFind b{font-size:22px}
+.ckBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ckBtns .btn{min-height:60px;font-size:19px}
 .ogroup{margin:0 0 12px}.ogroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font:700 17px Inter,system-ui,sans-serif;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .ogroup>summary::-webkit-details-marker{display:none}.ogroup>summary::after{content:'▾';margin-left:auto}.ogroup:not([open])>summary::after{content:'▸'}
 .ogroup .cnt{background:#111;color:#c6ff00;border-radius:99px;padding:1px 9px;font-size:13px}.ogroup[open]>.card{margin-top:10px}
@@ -752,7 +758,7 @@ function myList(){
 }
 let srv = null, adPass = null, falReady = true, poll = null, engines = [], engine = null, credits = [], areas = [], adRole = null, adTab = null, adData = {};
 const TABS = {overview:'Overview', orders:'Orders', promos:'Promos', settings:'Settings'};
-const ROLE_NAME = {owner:'everything', strategy:'strategy: overview, credits and prices', finance:'finance: orders, approvals and money', promos:'promos: Dheytshen posts, rewards and members'};
+const ROLE_NAME = {owner:'everything', strategy:'strategy: overview and prices', finance:'finance: orders, approvals and money', promos:'promos: Dheytshen posts, rewards and members'};
 function showTab(t){
   const tabs = Object.keys(TABS).filter(k => k==='settings' ? (areas.includes('settings')||areas.includes('tools')) : areas.includes(k));
   if (!tabs.includes(t)) t = adRole==='finance' ? 'orders' : adRole==='promos' ? 'promos' : tabs[0];
@@ -924,8 +930,16 @@ function adList(){
   </div>`;
   const when = o => o.paidAt || o.created || 0;
   const groups = orderGroups(l).map(([k,label,os]) => [k, label, os.sort((a,b)=>when(b)-when(a))]).filter(g => g[2].length);
-  $('adList').innerHTML = groups.length ? groups.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('')
-    : '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
+  const waitQ = l.filter(o => !o.test && o.status==='checking').sort((a,b)=>when(a)-when(b));
+  const checker = waitQ.length && areas.includes('orders') ? (o => `<div class="card checker">
+    <div class="ckTop"><b>Check payment</b><span class="cnt">${waitQ.length===1?'1 waiting':`1 of ${waitQ.length}`}</span></div>
+    ${o.shot?`<img class="ckShot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:`<p class="ckNone">${(o.price??PRICE)>0?'No screenshot':'Nothing to pay (free song)'}</p>`}
+    <div class="ckFind"><span>Look for</span><b>Nu ${o.price ?? PRICE}</b><span>remark</span><b>${esc(o.id)}</b></div>
+    <div class="ckBtns"><button class="btn go" type="button" data-ok="${esc(o.id)}">✓ Paid</button><button class="btn ghost" type="button" data-no="${esc(o.id)}">✗ Not paid</button></div>
+  </div>`)(waitQ[0]) : '';
+  const rest = groups.filter(g => g[0]!=='checking');
+  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${k}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
+    || '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">No song maker key is set in Netlify yet (GEMINI_API_KEY, DEEPINFRA_API_KEY or FAL_KEY), so approving marks an order ready without a sung song.</p>');
 }
 $('adList').addEventListener('click', async e => {

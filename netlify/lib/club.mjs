@@ -39,7 +39,7 @@ const AREAS = {
   overview: ['owner', 'strategy', 'finance', 'promos'],
   orders: ['owner', 'finance'],
   money: ['owner', 'strategy', 'finance'],
-  credits: ['owner', 'strategy', 'finance'],
+  credits: ['owner'],
   promos: ['owner', 'promos'],
   settings: ['owner', 'strategy'],
   tools: ['owner'],
