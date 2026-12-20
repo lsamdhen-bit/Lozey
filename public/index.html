@@ -1317,7 +1317,7 @@ function route(){
   for (const v of ['make','pay','orders','admin','song','club']) $('v-'+v).classList.toggle('hidden', v!==view);
   for (const n of ['make','orders','admin','club']) $('n-'+n).classList.toggle('on', n===view);
   if (view!=='club') wallAud?.pause();
-  $('hero').classList.toggle('hidden', !(view==='make'||view==='song'));
+  $('hero').classList.toggle('hidden', view!=='make');
   if (view==='pay') { $('payCode').textContent = $('jRemark').textContent = cur.id; showPay(); clubLoad(); }
   if (view==='club') { clubRender(); clubLoad(); wallLoad(); refreshMine(); }
   if (view==='orders') { myList(); refreshMine(); }
