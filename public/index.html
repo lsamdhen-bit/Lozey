@@ -496,7 +496,7 @@ footer .help .card{margin-top:10px}
   <h2 style="font-size:24px;margin-bottom:4px">Team workspace</h2>
   <div class="card hidden" id="login" style="margin-bottom:14px">
     <h3 style="font-size:18px">Team login</h3>
-    <p class="note">Use your personal team password. Your role determines which tools you see.</p>
+    <p class="note">Use your personal team password. After login, check your name and role. If either looks wrong, log out and tell Samdhen privately.</p>
     <label for="pass">Password</label>
     <div class="pw"><input type="password" id="pass" autocomplete="current-password" placeholder="Your individual password"><button class="btn ghost" type="button" id="passShow" aria-pressed="false">Show</button></div>
     <div id="loginNote" class="err hidden" role="alert"></div>
@@ -519,14 +519,27 @@ footer .help .card{margin-top:10px}
     <p class="note" style="margin:0 0 8px">Type the balance you see on the billing page. Lozey takes off about the cost of each song and warns the Telegram group when about 15 songs are left.</p>
     <div id="credList"></div>
     <div class="pw" style="margin-top:8px"><select id="credEng" aria-label="Song maker"></select><input id="credUsd" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Balance in $, like 10" aria-label="Balance in dollars"><button class="btn dark" type="button" id="credGo">Save</button></div>
-    <label>Who approved what</label>
-    <div id="byAdmin"></div>
+    <label>Payment approvals</label>
+    <div id="byAdmin"></div><p class="note">Gross approvals include failed songs. Tests, free songs, imports and unconfirmed amounts are excluded. Check mBoB for deposits and refunds.</p>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="csv">Download orders (CSV)</button></div>
   </div>
   <div class="card hidden" id="ideaCard" style="margin-bottom:14px"><label for="ideaText" style="margin-top:0">Spotted a problem or have an idea?</label><textarea id="ideaText" maxlength="280" placeholder="The pay QR is hard to scan on small phones"></textarea><div class="btns" style="margin-top:8px"><button class="btn dark" type="button" id="ideaGo">Send to Samdhen and Visi</button></div></div>
   <div class="hidden" id="fbBox">
     <div class="card" style="margin-bottom:14px"><p class="note" style="margin:0">Everything buyers, Dheytshen and the team say. Fix now first. Nothing gets built until <b>both Samdhen and Visi</b> say yes.</p></div>
     <div id="fbList"></div>
+  </div>
+  <div class="card hidden" id="orderTools" style="margin-bottom:14px">
+    <label for="orderSearch" style="margin-top:0">Search order history</label>
+    <input type="search" id="orderSearch" placeholder="Code, title, recipient or team member" autocomplete="off">
+    <div class="pw" style="margin-top:8px">
+      <select id="orderStatus" aria-label="Filter order history" style="min-width:0">
+        <option value="">All history</option><option value="attention">Approved payment, failed song</option>
+        <option value="failed">All failed songs</option><option value="making">Making</option>
+        <option value="ready">Ready</option><option value="rejected">Payment not found</option><option value="test">Tests</option>
+      </select>
+      <button class="btn ghost" type="button" id="resetHistory">Clear</button>
+    </div>
+    <p class="note" id="historyCount" role="status" style="margin:8px 0 0"></p>
   </div>
   <div id="adList"></div>
   <div class="hidden" id="promoBox">
@@ -914,7 +927,7 @@ function showTab(t){
   $('adTabs').classList.toggle('hidden', tabs.length < 2);
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   show('stats', t==='overview' && !!srv?.length); show('clubCard', t==='overview'); show('moneyCard', t==='overview' && areas.includes('money'));
-  show('engCard', t==='orders' && engines.length > 0); show('adList', t==='orders'); show('promoBox', t==='promos');
+  show('engCard', t==='orders' && engines.length > 0); show('adList', t==='orders'); show('orderTools', t==='orders'); show('promoBox', t==='promos');
   show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools')); show('oldCard', t==='settings' && adRole==='owner');
   show('slangCard', (t==='promos' && areas.includes('promos')) || (t==='settings' && areas.includes('settings')));
   $('testTools').classList.toggle('hidden', !areas.includes('tools'));
@@ -1006,9 +1019,9 @@ let loadId=0, syncing=false;
 function clearTeam(){
   ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
   try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
-  for(const id of ['adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
+  for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
   for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
-  for(const id of ['pass','oldIds','credUsd','ideaText']) $(id).value='';
+  for(const id of ['orderSearch','orderStatus','pass','oldIds','credUsd','ideaText']) $(id).value='';
   $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
   $('login').classList.remove('hidden'); $('loginNote').classList.add('hidden');
 }
@@ -1103,12 +1116,31 @@ $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
 const songLink = id => location.href.split('#')[0] + '#song-' + id;
 const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
+function paymentState(o){
+  if(o.test) return 'Test';
+  if(o.status==='rejected') return 'Payment not found';
+  if(o.price===0 || o.freeUsed) return 'No payment due';
+  if(o.status==='checking') return 'Awaiting review';
+  if(o.imported || o.approvedBy==='Old site') return 'Imported · verify separately';
+  if(!Number.isFinite(o.price) || o.price<0) return 'Amount unconfirmed';
+  return o.approvedBy && ['making','ready','failed'].includes(o.status) ? 'Payment approved' : 'Approval unconfirmed';
+}
+function approvedNu(o){return paymentState(o)==='Payment approved' ? o.price : 0;}
+function needsHelp(o){return o.status==='failed' && approvedNu(o)>0;}
+function historyMatches(o,q,status){
+  if(o.status==='draft'||(!o.test && o.status==='checking')) return false;
+  if(status && !(status==='attention'?needsHelp(o):status==='test'?o.test:o.status===status)) return false;
+  return !q || [o.id,o.title,o.name,o.approvedBy,o.rejectedBy,o.retriedBy].some(v=>String(v||'').toLowerCase().includes(q));
+}
+$('orderSearch').oninput=()=>adList();
+$('orderStatus').onchange=()=>adList();
+$('resetHistory').onclick=()=>{ $('orderSearch').value=$('orderStatus').value=''; adList(); $('orderSearch').focus(); };
 function moneyCard(all){
   for (const id of ['credList','credEng']) $(id).closest('.pw') ? $(id).closest('.pw').classList.toggle('hidden', !areas.includes('credits')) : $(id).classList.toggle('hidden', !areas.includes('credits'));
   $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
   $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
     : '<p class="note" style="margin:0">No balance typed yet.</p>';
-  const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = o.approvedBy || (o.status==='ready'||o.status==='making'||o.status==='failed' ? 'Before team logins' : null); if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += (o.price ?? PRICE); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
+  const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = approvedNu(o)>0 && o.approvedBy; if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += approvedNu(o); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
   $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.nu}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
 }
@@ -1121,9 +1153,9 @@ $('credGo').addEventListener('click', async () => {
   done();
 });
 $('csv').addEventListener('click', () => {
-  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test'];
-  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
-  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, (!o.test&&(o.status==='ready'||o.status==='making'))?(o.price ?? PRICE):0, o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':''].map(q).join(','));
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by'];
+  const q = v => `"${String(v??'').replace(/^(?=\s*[=+@-])/,"'").replace(/"/g,'""')}"`;
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||''].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
@@ -1159,15 +1191,18 @@ $('adList').addEventListener('toggle',async e=>{
 function adList(){
   if(API && !adRole){ $('stats').classList.add('hidden'); $('adList').classList.add('hidden');return; }
   const all = API ? (srv||[]) : orders;
-  const paid = all.filter(o=>!o.test && (o.status==='ready'||o.status==='making'||(o.status==='failed'&&o.approvedBy)));
-  const rev = paid.reduce((n,o)=>n+(o.price ?? PRICE),0), cost = Math.round(all.filter(o=>o.status==='ready'||o.status==='making').reduce((n,o)=>n+(o.costNu ?? SONG_COST),0));
-  $('stats').innerHTML = [['To check', all.filter(o=>o.status==='checking').length],['Paid songs', paid.length],['Takings', 'Nu '+rev],['After music cost','Nu '+(rev-cost)]]
+  const paid = all.filter(o=>approvedNu(o)>0);
+  const rev = paid.reduce((n,o)=>n+approvedNu(o),0);
+  $('stats').innerHTML = [['To check', all.filter(o=>!o.test && o.status==='checking').length],['Payments approved', paid.length],['Gross approved', 'Nu '+rev],['Paid but failed',all.filter(needsHelp).length]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
-  const l = all.filter(o=>o.status!=='draft');
+  const q=$('orderSearch').value.trim().toLowerCase(), status=$('orderStatus').value;
+  const l=all.filter(o=>historyMatches(o,q,status));
   const card = o=>`<div class="card">
-    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):'Nu '+(o.price ?? PRICE)}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
+    <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):o.price==null?'Amount unconfirmed':'Nu '+o.price}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
+    <p class="note"><b>${paymentState(o)}</b>${!o.test && o.title?' · '+esc(o.title):''}</p>
+    ${needsHelp(o)?'<p class="warn">Do not charge again. Check mBoB privately and coordinate any retry or manual refund with the team.</p>':''}
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
@@ -1179,16 +1214,17 @@ function adList(){
   </div>`;
   const when = o => o.paidAt || o.created || 0;
   const groups = orderGroups(l).map(([k,label,os]) => [k, label, os.sort((a,b)=>when(b)-when(a))]).filter(g => g[2].length);
-  const waitQ = l.filter(o => !o.test && o.status==='checking').sort((a,b)=>when(a)-when(b));
+  const waitQ = all.filter(o => !o.test && o.status==='checking').sort((a,b)=>when(a)-when(b));
   const checker = waitQ.length && areas.includes('orders') ? (o => `<div class="card checker">
     <div class="ckTop"><b>Check payment</b><span class="cnt">${waitQ.length===1?'1 waiting':`1 of ${waitQ.length}`}</span></div>
     ${o.shot?`<img class="ckShot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:`<p class="ckNone">${(o.price??PRICE)>0?'No screenshot':'Nothing to pay (free song)'}</p>`}
     <div class="ckFind"><span>Look for</span><b>Nu ${o.price ?? PRICE}</b><span>remark</span><b>${esc(o.id)}</b></div>
     <div class="ckBtns"><button class="btn go" type="button" data-ok="${esc(o.id)}">✓ Paid</button><button class="btn ghost" type="button" data-no="${esc(o.id)}">✗ Not paid</button></div>
   </div>`)(waitQ[0]) : '';
+  $('historyCount').textContent=(l.length?l.length+' history '+(l.length===1?'result':'results'):'No matching history')+(checker?' · Next payment stays pinned below, outside these filters.':'');
   const rest = groups.filter(g => g[0]!=='checking');
-  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${esc(k)}"${(k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||''))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
-    || '<p class="empty">No orders yet. Make one on the Make tab to see it here.</p>';
+  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${esc(k)}"${(q || status || (k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||'')))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
+    || `<p class="empty">${q||status?'No matches. Clear the filters to show all history.':'No order history yet.'}</p>`;
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">Song generation is unavailable. Payments will stay pending until a song maker is connected.</p>');
 }
 $('adList').addEventListener('click', async e => {
