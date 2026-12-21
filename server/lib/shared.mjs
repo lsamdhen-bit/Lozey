@@ -177,9 +177,14 @@ export async function creditState(list) {
   const c = (await settings().get('credits', { type: 'json' }).catch(() => null)) || {};
   if (!list) { const { blobs } = await orders().list(); list = (await Promise.all(blobs.map(b => orders().get(b.key, { type: 'json' })))).filter(Boolean); }
   return Object.keys(ENGINES).filter(e => c[e]).map(e => {
-    const s = c[e], made = list.filter(o => o.engine === e && o.hasAudio && (o.readyAt || 0) > s.at).length;
-    const left = Math.max(0, s.usd - made * ENGINES[e].usd);
-    return { id: e, name: ENGINES[e].name, where: ENGINES[e].where, set: s.usd, at: s.at, by: s.by, made, left: +left.toFixed(2), songsLeft: Math.floor(left / ENGINES[e].usd + 1e-9), low: Math.floor(left / ENGINES[e].usd + 1e-9) <= LOW_SONGS, warned: s.warned || 0 };
+    const s = c[e], direct = list.filter(o => o.engine === e && o.hasAudio && (o.readyAt || 0) > s.at);
+    const backups = e==='acestep' ? list.filter(o=>o.backupAttempt>s.at) : [];
+    const estimated = backups.filter(o=>o.backupCost?.status==='estimated');
+    const pending = backups.length-estimated.length;
+    const made = direct.length+estimated.length;
+    const spent = direct.length*ENGINES[e].usd + estimated.reduce((sum,o)=>sum+o.backupCost.estimateUsd,0);
+    const left = Math.max(0, s.usd - spent);
+    return { id: e, name: ENGINES[e].name, where: ENGINES[e].where, set: s.usd, at: s.at, by: s.by, made, pending, left: +left.toFixed(2), songsLeft: Math.floor(left / ENGINES[e].usd + 1e-9), low: Math.floor(left / ENGINES[e].usd + 1e-9) <= LOW_SONGS, warned: s.warned || 0 };
   });
 }
 export async function setCredit(engine, usd, by) {

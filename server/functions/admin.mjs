@@ -240,12 +240,14 @@ export default async (req) => {
   }
 
   if (b.action === 'test') {
-    // A test song that nobody paid for, so you can hear each song maker.
+    // Device tests never fall through to a paid engine.
+    if (b.device && (!localMode() || !['mac','pc'].includes(b.device)))
+      return json({error:'Local test unavailable'},409);
     const id = 'LZT' + Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, '0');
-    const o = { id, test: true, name: 'Pema', nick: 'Momo Queen', title: `Test: ${engine === 'local' ? 'Local ACE-Step' : engine ? ENGINES[engine].name : 'no song maker'}`,
+    const o = { id, test: true, ...(b.device ? {testDevice:b.device} : {}), name: 'Pema', nick: 'Momo Queen', title: `Test: ${engine === 'local' ? (b.device==='pc'?'Desktop':b.device==='mac'?'Mac':'Local ACE-Step') : engine ? ENGINES[engine].name : 'no song maker'}`,
       lyrics: TEST_LYRICS, occ: 'Birthday', style: ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'].includes(b.style) ? b.style : 'Rigsar pop',
       bday: '', age: '', lock: false, status: 'checking', created: Date.now(), paidAt: Date.now() };
-    return begin(req, o, engine);
+    return b.device ? enqueue(o,whoDid(req),async()=>{}) : begin(req, o, engine);
   }
 
   if (!ID_RE.test(b.id || '')) return json({ error: 'bad id' }, 400);
