@@ -160,11 +160,21 @@ export async function makeWithAceStep(o) {
   const url = 'https://api.deepinfra.com/v1/inference/ACE-Step/acestep-v15-xl-sft';
   const body = { prompt: prompt(o), lyrics: singable(o.lyrics), response_format: 'mp3', duration: songSeconds(o.lyrics) };
   const call = b => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `bearer ${env('DEEPINFRA_API_KEY')}` }, body: JSON.stringify(b) });
+  o.directCost = {status:'unconfirmed'};
+  o.costNu = null;
   let r = await call(body);
   if (r.status === 422) { delete body.duration; r = await call(body); } // in case "duration" isn't a field there
   if (!r.ok) throw new Error(`DeepInfra said ${r.status}: ${(await r.text()).slice(0, 160)}`);
   const a = (await r.json()).audio;
   if (typeof a !== 'string' || !a) throw new Error('DeepInfra sent no audio back');
+  // Without a requested duration we cannot estimate the provider charge.
+  if (body.duration) {
+    const fx = Number(env('LOZEY_USD_NU'));
+    const usdNu = Number.isFinite(fx) && fx > 0 ? fx : 92.58;
+    const estimateUsd = body.duration / 1000;
+    o.costNu = Math.round(estimateUsd * usdNu * 100) / 100;
+    o.directCost = {status:'estimated',seconds:body.duration,usdNu,estimateUsd,estimateNu:o.costNu};
+  }
   if (/^https:\/\//.test(a)) { const m = await fetch(a); if (!m.ok) throw new Error('download ' + m.status); return await m.arrayBuffer(); }
   return b64(a);
 }
@@ -180,9 +190,12 @@ export async function creditState(list) {
     const s = c[e], direct = list.filter(o => o.engine === e && o.hasAudio && (o.readyAt || 0) > s.at);
     const backups = e==='acestep' ? list.filter(o=>o.backupAttempt>s.at) : [];
     const estimated = backups.filter(o=>o.backupCost?.status==='estimated');
-    const pending = backups.length-estimated.length;
+    const directAce = e==='acestep' ? list.filter(o=>o.engine===e && (o.readyAt || o.approvedAt || 0)>s.at && (o.hasAudio || o.status==='failed')) : [];
+    const priced = directAce.filter(o=>o.directCost?.status==='estimated');
+    const pending = backups.length-estimated.length + directAce.length-priced.length;
     const made = direct.length+estimated.length;
-    const spent = direct.length*ENGINES[e].usd + estimated.reduce((sum,o)=>sum+o.backupCost.estimateUsd,0);
+    const directUsd = e==='acestep' ? priced.reduce((sum,o)=>sum+o.directCost.estimateUsd,0) : direct.length*ENGINES[e].usd;
+    const spent = directUsd + estimated.reduce((sum,o)=>sum+o.backupCost.estimateUsd,0);
     const left = Math.max(0, s.usd - spent);
     return { id: e, name: ENGINES[e].name, where: ENGINES[e].where, set: s.usd, at: s.at, by: s.by, made, pending, left: +left.toFixed(2), songsLeft: Math.floor(left / ENGINES[e].usd + 1e-9), low: Math.floor(left / ENGINES[e].usd + 1e-9) <= LOW_SONGS, warned: s.warned || 0 };
   });
