@@ -13,5 +13,6 @@
   // Keep variables added in the dashboard when a new version deploys.
   "keep_vars": true,
   "workers_dev": true,
+  "previews": {},
   "observability": { "enabled": true }
 }
