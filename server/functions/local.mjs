@@ -13,12 +13,15 @@ async function swap(before,o) {
   return r.meta.changes === 1;
 }
 export async function enqueue(o,by,count) {
-  if (!configured('mac')) return json({error:'Configure a distinct Mac key first'},503);
+  if (o.test && o.testDevice) {
+    if (!['mac','pc'].includes(o.testDevice) || !configured(o.testDevice))
+      return json({error:'Selected device is not configured'},503);
+  } else if (!configured('mac')) return json({error:'Configure a distinct Mac key first'},503);
   const before = JSON.stringify(o);
   if (o.approvedAt) o.previousApproval = o.previousApproval || o.approvedAt;
   if(o.status==='failed') o.retriedBy=by;
   o.approvedBy ||= by;
-  Object.assign(o,{engine:'local',approvedAt:Date.now(),status:'making',costNu:0,local:{hold:true}});
+  Object.assign(o,{engine:'local',approvedAt:Date.now(),status:'making',costNu:o.backupAttempt?(o.backupCost?.estimateNu??null):0,local:{hold:true}});
   delete o.error; delete o.falId; delete o.startedAt;
   if (o.test && JSON.parse(before).status === 'checking') {
     const r = await db().prepare("INSERT OR IGNORE INTO kv(s,k,t,v,at) VALUES('lozey-orders',?,'j',?,?)").bind(o.id,JSON.stringify(o),Date.now()).run();
@@ -32,6 +35,7 @@ export async function enqueue(o,by,count) {
 function eligible(o,role,now) {
   const l=o.local, age=now-o.approvedAt;
   if (!l || l.hold || l.until>now || l[role] || age>=480000) return false;
+  if(o.test && o.testDevice) return o.testDevice===role;
   return role==='mac' ? !l.pc : l.mac || age>=60000;
 }
 async function claim(role) {
@@ -46,13 +50,12 @@ async function claim(role) {
   }
   return json({job:null});
 }
-async function finish(o,mp3) {
-  const before=JSON.stringify(o);
+async function finish(o,mp3,before=JSON.stringify(o)) {
   try { await saveSong(o,mp3); }
   catch { o.status='failed'; o.error='Audio storage failed. Check storage before retry.'; }
   delete o.local.lease;
   if(!await swap(before,o)) return conflict();
-  try {await alertTeam('Lozey '+o.id+' '+o.status+'. Check Admin.')} catch {}
+  if(!o.test) try {await alertTeam('Lozey '+o.id+' '+o.status+'. Check Admin.')} catch {}
   return json({status:o.status});
 }
 // Always reserve the maximum Lozey song length at $0.001/s, even on errors.
@@ -91,11 +94,17 @@ async function attempt(o,automatic) {
   if(!await reserve(o.id,now)) return failOrder(o,'Daily budget reached or order already reserved. Check Admin.',429);
   const pending=JSON.stringify(o);
   o.backupAttempt=now; o.reservedMills=reserveMills;
+  // A reservation is a cap, not an expense. Keep missing charges unresolved.
+  const duration=Math.min(120,songSeconds(o.lyrics));
+  const fx=Number(env('LOZEY_USD_NU'));
+  o.backupCost={provider:'DeepInfra',seconds:duration,usdNu:Number.isFinite(fx)&&fx>0?fx:92.58,status:'unconfirmed'};
+  o.costNu=null;
   if(!await swap(pending,o)) return conflict();
   if(dayOf(Date.now())!==dayOf(now)) return failOrder(o,'Bhutan day changed during reservation.',409);
+  const persisted=JSON.stringify(o);
   let audio;
   try {
-    const body={prompt:STYLE_PROMPT[o.sound]||STYLE_PROMPT[o.style]||STYLE_PROMPT['Rigsar pop'],lyrics:singable(o.lyrics),duration:Math.min(120,songSeconds(o.lyrics)),response_format:'mp3'};
+    const body={prompt:STYLE_PROMPT[o.sound]||STYLE_PROMPT[o.style]||STYLE_PROMPT['Rigsar pop'],lyrics:singable(o.lyrics),duration,response_format:'mp3'};
     const r=await fetch('https://api.deepinfra.com/v1/inference/ACE-Step/acestep-v15-xl-sft',{
       method:'POST',redirect:'error',headers:{authorization:'Bearer '+env('DEEPINFRA_API_KEY'),'content-type':'application/json'},body:JSON.stringify(body)
     });
@@ -111,7 +120,10 @@ async function attempt(o,automatic) {
     if(bytes.length<16000||bytes.length>12000000||!(bytes[0]===73&&bytes[1]===68&&bytes[2]===51||bytes[0]===255&&(bytes[1]&224)===224)) throw Error();
     audio=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
   } catch {return failOrder(o,'Check DeepInfra and usage. No automatic retry.',502);}
-  return finish(o,audio);
+  const estimateUsd=duration/1000;
+  o.costNu=Math.round(estimateUsd*o.backupCost.usdNu*100)/100;
+  Object.assign(o.backupCost,{estimateUsd,estimateNu:o.costNu,status:'estimated'});
+  return finish(o,audio,persisted);
 }
 export const backup=o=>attempt(o,false);
 export async function tick() {
@@ -136,7 +148,7 @@ export async function runner(req,action) {
   const before=JSON.stringify(o);
   if(action==='fail'){
     delete l.lease; l.until=0;
-    if((role==='pc'||!configured('pc')) && (!enabled() || o.test || o.backupAttempt)) {o.status='failed';o.error='Local generation failed';}
+    if((o.testDevice||role==='pc'||!configured('pc')) && (!enabled() || o.test || o.backupAttempt)) {o.status='failed';o.error='Local generation failed';}
     return await swap(before,o)?json({status:o.status}):conflict();
   }
   const size=Number(req.headers.get('content-length'));
@@ -145,5 +157,7 @@ export async function runner(req,action) {
   if(b.length!==size||!(b[0]===73&&b[1]===68&&b[2]===51||b[0]===255&&(b[1]&224)===224)) return json({error:'Expected MP3'},415);
   l.hold=true;
   if(l.until<=Date.now()||!await swap(before,o)) return conflict();
-  return finish(o,audio);
+  const held=JSON.stringify(o);
+  o.generatedBy=role;
+  return finish(o,audio,held);
 }

@@ -509,7 +509,7 @@ footer .help .card{margin-top:10px}
   <p class="note" role="status" id="syncState"></p><p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
   <div class="adtabs hidden" id="adTabs" role="tablist"></div>
   <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
-  <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
+  <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p id="localTestNote" class="note" hidden>Run one device at a time. These tests never use a paid backup. Open the finished song to check playback.</p><div id="deviceTests" hidden><button type="button" class="btn ghost" id="testMac">Test Mac</button> <button type="button" class="btn ghost" id="testPC">Test desktop</button></div><p id="normalTestNote" class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
   <div class="card hidden" id="oldCard" style="margin-bottom:14px"><label for="oldIds" style="margin-top:0">Bring back old orders</label><p class="note" style="margin:0 0 10px">Paste the order codes from the old site. Their songs and links come back as they were.</p><textarea id="oldIds" style="min-height:64px" placeholder="LZB3XN LZFJS1"></textarea><button class="btn dark" type="button" id="oldGo" style="margin-top:10px;width:100%">Bring them back</button></div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
@@ -1012,6 +1012,16 @@ $('rGo').addEventListener('click', async () => {
   catch (e) { toast('Could not reach the server.', 1); }
   done();
 });
+function generationLabel(o){
+  if(o.generatedBy==='mac') return 'Mac';
+  if(o.generatedBy==='pc') return 'Desktop';
+  if(o.backupAttempt) return 'DeepInfra backup';
+  return o.engine==='local'?'Local':ENG_NAME[o.engine]||'';
+}
+function costStatus(o){
+  if(o.backupAttempt) return o.backupCost?.status||'unconfirmed';
+  return o.engine==='local'?'local':o.hasAudio?'estimated':'';
+}
 const ENG_NAME = {lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'}, ENG_WHERE = {lyria:'Google AI Studio',acestep:'DeepInfra',fal:'fal'};
 try { adPass = sessionStorage.getItem('lozey.admin'); } catch (e) {}
 const adHead = () => ({'content-type':'application/json','x-lozey-encoding':'uri','x-admin-pass':encodeURIComponent(adPass || '')});
@@ -1058,6 +1068,9 @@ async function adLoad(quiet=false,editing=()=>false){
     if (d.slang?.text) slang = d.slang.text; $('slang').value = slang;
     $('adWho').textContent = d.me ? `Logged in as ${d.me} · ${ROLE_NAME[d.role]||d.role}` : ''; $('adWho').classList.toggle('hidden', !d.me); engines = d.engines || []; $('login').classList.add('hidden'); $('loginNote').classList.add('hidden'); $('adBar').classList.remove('hidden'); try { localStorage.setItem('lozey.isAdmin','1'); } catch(e) {} $('n-admin').classList.remove('hidden');
     if (!engines.some(e=>e.id===engine)) engine = d.defaultEngine;
+    const localTests=engine==='local';
+    for(const id of ['deviceTests','localTestNote']) $(id).hidden=!localTests;
+    for(const id of ['normalTestNote','testSong']) $(id).style.display=localTests?'none':'';
     const tg = d.telegram || {};
     $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Cloudflare and redeploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
     $('tgGo').classList.toggle('hidden', !tg.token);
@@ -1102,10 +1115,10 @@ $('oldGo').addEventListener('click', async () => {
   } catch (err) { toast('Could not reach the server.', 1); }
   done(); adLoad();
 });
-$('testSong').addEventListener('click', async () => {
-  const done = press($('testSong'), 'Starting…');
+for(const [id,device] of [['testSong',null],['testMac','mac'],['testPC','pc']]) $(id).addEventListener('click', async () => {
+  const done = press($(id), 'Starting…');
   try {
-    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'test', engine})});
+    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'test', engine, device})});
     const d = await r.json(); toast(r.ok ? `Test song ${d.id} started with ${engines.find(e=>e.id===engine)?.name||'the song maker'}. It shows below when it's ready.` : (d.error||'That did not work.'), !r.ok);
   } catch (err) { toast('Could not reach the server.', 1); }
   done(); adLoad();
@@ -1138,7 +1151,7 @@ $('resetHistory').onclick=()=>{ $('orderSearch').value=$('orderStatus').value=''
 function moneyCard(all){
   for (const id of ['credList','credEng']) $(id).closest('.pw') ? $(id).closest('.pw').classList.toggle('hidden', !areas.includes('credits')) : $(id).classList.toggle('hidden', !areas.includes('credits'));
   $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
-  $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
+  $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since${c.pending?' · '+Number(c.pending)+' backup charges to verify':''}</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
     : '<p class="note" style="margin:0">No balance typed yet.</p>';
   const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = approvedNu(o)>0 && o.approvedBy; if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += approvedNu(o); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
@@ -1153,9 +1166,9 @@ $('credGo').addEventListener('click', async () => {
   done();
 });
 $('csv').addEventListener('click', () => {
-  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by'];
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by','cost_status','backup_seconds_requested','backup_estimate_usd','backup_fx_nu_per_usd'];
   const q = v => `"${String(v??'').replace(/^(?=\s*[=+@-])/,"'").replace(/"/g,'""')}"`;
-  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', ENG_NAME[o.engine]||'', o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||''].map(q).join(','));
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', generationLabel(o), o.backupAttempt?(o.backupCost?.estimateNu??''):o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||'',costStatus(o),o.backupCost?.seconds,o.backupCost?.estimateUsd,o.backupCost?.usdNu].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
@@ -1201,7 +1214,7 @@ function adList(){
   const card = o=>`<div class="card">
     <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):o.price==null?'Amount unconfirmed':'Nu '+o.price}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
-    <p class="note"><b>${paymentState(o)}</b>${!o.test && o.title?' · '+esc(o.title):''}</p>
+    <p class="note"><b>${paymentState(o)}</b>${o.generatedBy?' · '+esc(generationLabel(o)):''}${o.backupAttempt?' · DeepInfra '+(costStatus(o)==='estimated'?'estimate Nu. '+Number(o.backupCost.estimateNu).toFixed(2):'charge unconfirmed'):''}${!o.test && o.title?' · '+esc(o.title):''}</p>
     ${needsHelp(o)?'<p class="warn">Do not charge again. Check mBoB privately and coordinate any retry or manual refund with the team.</p>':''}
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}
