@@ -2,6 +2,9 @@
 import { getStore } from './store.mjs';
 import { timingSafeEqual, createHash } from 'node:crypto';
 
+// This is the existing Worker. Keep callbacks on its direct URL while the branded
+// hostname is a registrar redirect. Never derive webhook addresses from callers.
+export const LIVE_ORIGIN = 'https://lozey.samdhen.workers.dev';
 export const PRICE = 49;
 export const STYLES = ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'];
 export const OCCS = ['Birthday', 'Farewell', 'Graduation', 'Just because'];
@@ -253,11 +256,11 @@ export async function telegramChat() {
 export const tgSecret = () => createHash('sha256').update('lozey-tg:' + env('TELEGRAM_BOT_TOKEN')).digest('hex').slice(0, 48);
 export async function ensureTgWebhook(origin, force) {
   const token = env('TELEGRAM_BOT_TOKEN');
-  if (!token || !/^https:\/\//.test(origin || '')) return 'off';
-  const url = origin + '/api/telegram';
+  if (!token || origin !== LIVE_ORIGIN) return 'off';
+  const url = LIVE_ORIGIN + '/api/telegram';
   const s = (await settings().get('telegram', { type: 'json' }).catch(() => null)) || {};
-  // v2: the webhook also gets group messages and "added to group" notices, so Connect works while it is on.
-  const mark = createHash('sha256').update('v2' + url + tgSecret()).digest('hex').slice(0, 16);
+  // Reassert the production callback once after switching away from the legacy hosts.
+  const mark = createHash('sha256').update('v3' + url + tgSecret()).digest('hex').slice(0, 16);
   if (!force && s.hook === mark) return 'ok';
   const r = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ url, secret_token: tgSecret(), allowed_updates: ['callback_query', 'message', 'my_chat_member'] }) }).catch(() => null);
@@ -268,6 +271,7 @@ export async function ensureTgWebhook(origin, force) {
 }
 
 export async function connectTelegram(origin) {
+  if (origin !== LIVE_ORIGIN) return { error: 'Connect Telegram from the live Lozey Team page.' };
   const token = env('TELEGRAM_BOT_TOKEN');
   if (!token) return { error: 'Add TELEGRAM_BOT_TOKEN in Cloudflare first, then redeploy.' };
   const base = `https://api.telegram.org/bot${token}`;

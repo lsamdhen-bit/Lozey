@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { localMode, enqueue, backup } from './local.mjs';
+import { historyCheck, recoverSongs } from '../lib/history.mjs';
 import { financeReferences, resolveFailure } from '../lib/refunds.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
-import { orders, songs, json, ID_RE, blocked, adminOk, adminWho, adminNames, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { orders, json, ID_RE, blocked, adminOk, adminWho, adminNames, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 
 // A tap on Paid / Not paid in the Telegram group reaches here from /api/telegram, which logs in as the owner
 // and names the person who tapped. Only the owner login can name someone else.
@@ -81,7 +82,7 @@ async function begin(req, o, engine, remake = null) {
   if (!await orders().compareJSON(o.id,claimed,o)) return changed();
   if (r.background) {
     // The slow work runs after this answer goes back. If it gets cut off, checkSong restarts it.
-    const run = makeSong(o.id, new URL(req.url).origin).catch(e => console.log('make', String(e).slice(0, 160)));
+    const run = makeSong(o.id).catch(e => console.log('make', String(e).slice(0, 160)));
     if (globalThis.__waitUntil) globalThis.__waitUntil(run); else await run;
   }
   return json(o);
@@ -168,8 +169,13 @@ export default async (req) => {
 
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
-  const need = { idea: 'overview', 'fb-yes': 'feedback', 'fb-no': 'feedback', 'fb-prio': 'feedback', 'fb-built': 'feedback', 'fb-reopen': 'feedback', telegram: 'tools', 'import-old': 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
+  const need = { idea: 'overview', 'fb-yes': 'feedback', 'fb-no': 'feedback', 'fb-prio': 'feedback', 'fb-built': 'feedback', 'fb-reopen': 'feedback', telegram: 'tools', 'import-old': 'tools', 'history-check': 'tools', test: 'tools', credits: 'credits', rules: 'settings', 'promo-ok': 'promos', 'promo-no': 'promos', slang: can(role, 'settings') ? 'settings' : 'promos' }[b.action] || 'orders';
   if (!can(role, need)) return json({ error: `Your login (${role}) can't do that. Ask Samdhen.` }, 403);
+
+  if (b.action === 'history-check' || b.action === 'import-old') {
+    if (role !== 'owner' || req.headers.get('x-tg-by')) return json({error:'Owner login required.'},403);
+    return b.action === 'history-check' ? historyCheck(b.ids) : recoverSongs(b.ids);
+  }
 
   if (b.action === 'idea') {
     // Any teammate can add an idea or a problem they noticed. It waits for Samdhen and Visi like member feedback.
@@ -236,30 +242,6 @@ export default async (req) => {
   if(!engine && ['approve','retry','test'].includes(b.action)) return json({error:'Song generation is unavailable. Keep the payment pending until a song maker is connected.'},503);
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
 
-  if (b.action === 'import-old') {
-    // Owner only: copy orders and their songs from the old Lozey copy at lozey.pages.dev, by order code.
-    if (roleOf(adminWho(req)) !== 'owner') return json({ error: 'Only Samdhen can bring back old orders.' }, 403);
-    const ids = [...new Set(String(b.ids || '').toUpperCase().match(/LZ[A-Z0-9]{4}/g) || [])].slice(0, 30);
-    if (!ids.length) return json({ error: 'Paste the old order codes, like LZB3XN.' }, 400);
-    const OLD = 'https://lozey.pages.dev', done = [], skipped = [], missing = [];
-    for (const id of ids) {
-      if (await orders().get(id)) { skipped.push(id); continue; }
-      const r = await fetch(`${OLD}/api/orders?id=${id}`).catch(() => null);
-      if (!r || !r.ok) { missing.push(id); continue; }
-      const o = await r.json().catch(() => null); if (!o || o.id !== id) { missing.push(id); continue; }
-      if (o.audio) {
-        const a = await fetch(`${OLD}/api/audio?id=${id}`).catch(() => null);
-        if (a && a.ok) { await songs().set(id, await a.arrayBuffer()); o.hasAudio = true; }
-      }
-      delete o.audio;
-      if (!await orders().compareJSON(id,null,{...o, imported:'old site', approvedBy:o.status==='ready'?'Old site':undefined,counted:true})) {
-        skipped.push(id); continue;
-      }
-      done.push(id);
-    }
-    return json({ done, skipped, missing });
-  }
-
   if (b.action === 'telegram') {
     const t = await connectTelegram(new URL(req.url).origin).catch(e => ({ error: String(e.message || e).slice(0, 160) }));
     return json(t, t.error ? 409 : 200);
@@ -307,7 +289,7 @@ export default async (req) => {
   } else if (b.action === 'check') {
     const c = await checkSong(o);
     if (c.status === 'making' && c.engine && c.engine !== 'local' && c.engine !== 'fal' && (!c.startedAt || Date.now() - c.startedAt > STALE_MS)) {
-      const run = makeSong(c.id, new URL(req.url).origin).catch(() => {});
+      const run = makeSong(c.id).catch(() => {});
       if (globalThis.__waitUntil) globalThis.__waitUntil(run);
     }
     return json(c);

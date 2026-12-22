@@ -1,5 +1,5 @@
 // Buyers: send a paid order (POST) and check an order by its code (GET ?id=LZxxxx).
-import { orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, ensureTgWebhook, PRICE, STICKERS, pickSound } from '../lib/shared.mjs';
+import { LIVE_ORIGIN, orders, shots, json, ID_RE, STYLES, OCCS, blocked, publicView, checkSong, alertTeam, ensureTgWebhook, PRICE, STICKERS, pickSound } from '../lib/shared.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { members, rules, quote, memberFrom } from '../lib/club.mjs';
 
@@ -85,7 +85,7 @@ export default async (req) => {
   }
   const [insert]=await db.batch(batch);
   if(!insert.meta.changes) return existing();
-  const admin = `${url.origin}/#admin`;
+  const admin = `${LIVE_ORIGIN}/#admin`;
   try {
     await ensureTgWebhook(url.origin).catch(() => {});
     await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot, id);
