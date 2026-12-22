@@ -292,6 +292,15 @@ footer .help .card{margin-top:10px}
 .drop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:88px;border:2px dashed #cfcbbd;border-radius:16px;background:#fbfaf5;font-weight:700;cursor:pointer;margin:0}.dropIc{width:34px;height:34px;border-radius:50%;background:#c8f31d;display:grid;place-items:center;font-size:20px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .ph{}
+.resolution{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.resolution p{margin:6px 0}.resolution summary,[data-resolution]>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.refundForm{display:grid;gap:12px;margin-top:8px;min-width:0}
+.refundForm label{font-size:14px;margin:0}
+.refundForm .verify{display:flex;align-items:flex-start;gap:10px;font-weight:500}
+.refundForm input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--maroon)}
+.refundForm input[type=date]{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:inherit}
+.refundForm .note:empty{display:none}
+.stat b{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -400,6 +409,7 @@ footer .help .card{margin-top:10px}
       <p style="margin:0" id="coFor"></p>
       <div class="lyrics" id="coLyrics" style="margin-top:10px"></div>
       <div class="btns"><button class="btn ghost" type="button" id="coBack">Change the lyrics</button></div>
+      <p class="note" id="refundNotice">If we cannot deliver within 24 hours, you can choose a full refund to the paying account or a free remake at an agreed time. We aim to return payments within three working days of the decision. Keep your order code.</p>
       <button class="btn go" type="button" id="payNow">Pay Nu 49</button>
     </div>
     <div id="payStep" class="hidden">
@@ -525,7 +535,8 @@ footer .help .card{margin-top:10px}
     <div id="credList"></div>
     <div class="pw" style="margin-top:8px"><select id="credEng" aria-label="Song maker"></select><input id="credUsd" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Balance in $, like 10" aria-label="Balance in dollars"><button class="btn dark" type="button" id="credGo">Save</button></div>
     <label>Payment approvals</label>
-    <div id="byAdmin"></div><p class="note">Gross approvals include failed songs. Tests, free songs, imports and unconfirmed amounts are excluded. Check mBoB for deposits and refunds.</p>
+    <div id="byAdmin"></div><p class="note">Gross approvals include failed songs. Tests, free songs, imports and unconfirmed amounts are excluded. Net subtracts completed refunds only. Reconcile with mBoB.</p>
+    <p class="note" id="refundRate"></p>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" type="button" id="csv">Download orders (CSV)</button></div>
   </div>
   <div class="card hidden" id="ideaCard" style="margin-bottom:14px"><label for="ideaText" style="margin-top:0">Spotted a problem or have an idea?</label><textarea id="ideaText" maxlength="280" placeholder="The pay QR is hard to scan on small phones"></textarea><div class="btns" style="margin-top:8px"><button class="btn dark" type="button" id="ideaGo">Send to Samdhen and Visi</button></div></div>
@@ -538,13 +549,16 @@ footer .help .card{margin-top:10px}
     <input type="search" id="orderSearch" placeholder="Code, title, recipient or team member" autocomplete="off">
     <div class="pw" style="margin-top:8px">
       <select id="orderStatus" aria-label="Filter order history" style="min-width:0">
-        <option value="">All history</option><option value="attention">Approved payment, failed song</option>
+        <option value="">All history</option><option value="attention">Paid failures to resolve</option>
+        <option value="review">24-hour review due</option><option value="pending">Refund pending</option>
+        <option value="refunded">Refunded</option><option value="restored">Member benefits returned</option>
         <option value="failed">All failed songs</option><option value="making">Making</option>
         <option value="ready">Ready</option><option value="rejected">Payment not found</option><option value="test">Tests</option>
       </select>
       <button class="btn ghost" type="button" id="resetHistory">Clear</button>
     </div>
     <p class="note" id="historyCount" role="status" style="margin:8px 0 0"></p>
+    <p class="note" id="refundQueue"></p>
   </div>
   <div id="adList"></div>
   <div class="hidden" id="promoBox">
@@ -602,6 +616,7 @@ footer .help .card{margin-top:10px}
   <p>Message @randombhutanese with your order code and we'll sort it out.</p>
   <h3>Refunds</h3>
   <p>If we can't match your payment or can't make your song, we refund the amount you paid to the account you paid from.</p>
+  <p>For a paid song still undelivered after 24 hours, ask for a full refund or choose a free remake at an agreed time. We aim to complete refunds within three working days of the decision. Please do not pay twice.</p>
   <h3>Your friend's info</h3>
   <p>We only use the names and jokes you type to write and sing this song. They're kept with your order so the song link works. We never post them anywhere. Keep jokes to habits and stories, nothing about looks, and nothing your friend would really be hurt by.</p>
 </div></details>
@@ -877,6 +892,16 @@ $('slangSave').addEventListener('click', async () => {
 });
 $('slangReset').addEventListener('click', () => { $('slang').value = SLANG0; });
 const PILL = {checking:['Checking payment','wait'], making:['Making song','wait'], ready:['Ready','ready'], rejected:['Payment not found','rej'], failed:['Song hit a problem','rej']};
+const returnLabels={pending:['Refund pending','wait'],refunded:['Refunded','ready'],restored:['Benefit returned','ready']};
+const buyerPill=o=>returnLabels[o.refundState]||PILL[o.status];
+const inProgress=o=>['checking','making','failed'].includes(o.status) && !['refunded','restored'].includes(o.refundState);
+function failureNotice(o){
+  if(o.refundState==='refunded') return 'Finance recorded the return to your original account. Keep your order code if you need help.';
+  if(o.refundState==='restored') return 'Your member benefit has been returned. Check your balance in Dheytshen.';
+  if(o.refundState==='pending') return 'Finance is handling your refund. Keep your order code. Do not pay again.';
+  if(o.price===0) return 'Generation stopped. Keep your order code and contact the team about your free remake or member balance.';
+  return 'Generation stopped. Message @randombhutanese with your order code to discuss a refund or a free remake. Do not pay again.';
+}
 function visibleOrders(){
   const map=new Map(orders.filter(o=>o.status!=='draft').map(o=>[o.id,o]));
   if(club.member) for(const song of club.songs||[]){
@@ -892,14 +917,14 @@ async function refreshMine(manual=false){
   if(!API) return;
   clearTimeout(refreshMine.t);
   if(location.hash==='#orders' && club.token) await clubLoad();
-  const open=orders.filter(o=>['checking','making','failed'].includes(o.status));
+  const open=orders.filter(inProgress);
   let changed=false, missed=false;
   for(let i=0;i<open.length;i+=5) await Promise.all(open.slice(i,i+5).map(async o=>{
     try {
       const r=await fetch(API+'/orders?id='+encodeURIComponent(o.id),{cache:'no-store'});
       if(!r.ok) throw Error();
       const s=await r.json();
-      if(s.status!==o.status || s.audio!==o.audio){
+      if(s.status!==o.status || s.audio!==o.audio || s.refundState!==o.refundState){
         Object.assign(o,s);changed=true;
       }
     }catch{missed=true;}
@@ -909,16 +934,16 @@ async function refreshMine(manual=false){
   if(changed && location.hash==='#club')clubRender();
   if(manual && missed)toast('Some orders could not refresh. Check your connection.',1);
   clearTimeout(refreshMine.t);
-  if(location.hash==='#orders' && visibleOrders().some(o=>['checking','making','failed'].includes(o.status))) refreshMine.t=setTimeout(refreshMine,20000);
+  if(location.hash==='#orders' && visibleOrders().some(inProgress)) refreshMine.t=setTimeout(refreshMine,20000);
 }
 function myList(){
   const l=visibleOrders();
   $('myList').innerHTML = l.length ? l.map(o=>`<div class="card order">
     <div><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)} · ${ago(o.paidAt||o.created)}</small></div>
-    <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span>
+    <span class="pill ${buyerPill(o)[1]}">${buyerPill(o)[0]}</span>
     ${o.status==='ready'?`<div class="btns" style="grid-column:1/-1;margin-top:4px"><a class="btn dark" href="#peek-${esc(o.id)}">Listen now</a><button class="btn ghost" type="button" data-copy="${esc(o.id)}">Copy link to send</button></div>`:''}
     ${o.lock&&o.bday&&surpriseDate(o)>today0()?`<p class="note" style="grid-column:1/-1">Your shared page opens on ${(d=>d.getDate()+' '+MON[d.getMonth()])(surpriseDate(o))}.</p>`:''}
-    ${o.status==='failed'?`<p class="note" style="grid-column:1/-1">Generation stopped. Keep your code and contact the team. Do not pay again.</p>`:''}
+    ${o.status==='failed'?`<p class="note" style="grid-column:1/-1">${failureNotice(o)}</p>`:''}
     ${o.status==='rejected'?`<p class="note" style="grid-column:1/-1">We couldn't match this payment. Message us with your order code.</p>`:''}
   </div>`).join('') : '<p class="empty">No orders yet. <a href="#make">Make a song</a></p>';
 }
@@ -1045,7 +1070,7 @@ function clearTeam(){
   ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
   try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
   for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','loginCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
-  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
+  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','refundRate','refundQueue','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
   for(const id of ['orderSearch','orderStatus','pass','oldIds','credUsd','ideaText']) $(id).value='';
   $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
   $('login').classList.remove('hidden'); $('loginNote').classList.add('hidden');
@@ -1054,7 +1079,7 @@ const stampTeam=()=>{ $('syncState').textContent='Last checked '+new Date().toLo
 $('syncTeam').onclick=()=>adLoad();
 setInterval(async()=>{
   if(!adPass || !adRole || location.hash!=='#admin' || document.hidden || syncing || $('v-admin').querySelector('.busy')) return;
-  const editing=()=>!!$('adList').querySelector('details[data-proof][open]')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||['settings','feedback'].includes(adTab)||$('ideaText').value.trim()||$('slang').value!==slang;
+  const editing=()=>!!$('adList').querySelector('details[data-proof][open], details[data-resolution][open], .refundForm .busy')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||['settings','feedback'].includes(adTab)||$('ideaText').value.trim()||$('slang').value!==slang;
   if(editing()) { $('syncState').textContent='Auto-refresh paused while editing. Refresh when ready.';return; }
   syncing=true;
   try {await adLoad(true,editing);} finally {syncing=false;}
@@ -1109,7 +1134,7 @@ async function adCheck(){
     if (o.status==='failed') toast(o.id+': the song did not work. '+(o.error||''), 1);
   }
   if (!srv.some(o=>o.status==='making')) clearInterval(poll);
-  if(!$('adList').querySelector('details[data-proof][open]')) adList();
+  if(!$('adList').querySelector('details[data-proof][open], details[data-resolution][open], .refundForm .busy')) adList();
 }
 $('engine').addEventListener('change', e => { engine = e.target.value; });
 $('tgGo').addEventListener('click', async () => {
@@ -1154,11 +1179,97 @@ function paymentState(o){
   return o.approvedBy && ['making','ready','failed'].includes(o.status) ? 'Payment approved' : 'Approval unconfirmed';
 }
 function approvedNu(o){return paymentState(o)==='Payment approved' ? o.price : 0;}
-function needsHelp(o){return o.status==='failed' && approvedNu(o)>0;}
+function needsHelp(o){return o.status==='failed' && approvedNu(o)>0 && !o.refund;}
+// Keep the bank outcome independent from both the song and original approval.
+function refundDay(ms) { return new Date(ms+21600000).toISOString().slice(0,10); }
+function refundedNu(o){return o.refund?.state==='refunded' ? o.refund.amount : 0;}
+function reviewDue(o){
+  return !o.refund && ['failed','making'].includes(o.status) && approvedNu(o)>0 &&
+    !!(o.paidAt||o.created) && Date.now()-(o.paidAt||o.created)>=86400000;
+}
+function refundSummary(all){
+  const approved=all.filter(o=>approvedNu(o)>0);
+  const completed=approved.filter(o=>refundedNu(o)>0);
+  const pending=approved.filter(o=>o.refund?.state==='pending');
+  const sum=list=>list.reduce((n,o)=>n+approvedNu(o),0);
+  const month=refundDay(Date.now()).slice(0,7);
+  const cohort=approved.filter(o=>refundDay(o.paidAt||o.created||0).slice(0,7)===month);
+  const count=cohort.filter(o=>refundedNu(o)>0).length;
+  return {gross:sum(approved),pending:sum(pending),refunded:sum(completed),net:sum(approved)-sum(completed),
+    count,total:cohort.length,month,rate:cohort.length?100*count/cohort.length:0};
+}
+function resolutionCard(o){
+  const f=o.refund, id=esc(o.id);
+  if (!f && !needsHelp(o) && !reviewDue(o) && !(o.status==='failed' && o.price===0 && !o.test && (o.creditUsed||o.freeUsed))) return '';
+  const credit=o.creditUsed?'Nu '+o.creditUsed+' member credit':o.freeUsed?'one free song':'';
+  if (f?.state==='restored') return '<p class="note">Returned '+esc(credit)+' · '+esc(f.completedBy)+' · '+refundDay(f.completedAt)+'. No bank payment.</p>';
+  if (f?.state==='refunded') return '<div class="resolution"><b>Refunded · Nu '+f.amount+'</b><p class="note">'+esc(f.sentOn)+' · '+esc(f.completedBy)+
+    (o.transferReference?' · Bank ref '+esc(o.transferReference):'')+(credit?' · Returned '+esc(credit):'')+'</p></div>';
+  const form=(action,fields,button)=>'<form class="refundForm" data-action="'+action+'" data-id="'+id+'" autocomplete="off">'+fields+
+    '<button type="submit" class="btn dark">'+button+'</button><p class="note" role="status"></p></form>';
+  const check=label=>'<label class="verify"><input type="checkbox" required name="verified"> <span>'+label+'</span></label>';
+  if (f?.state==='pending'){
+    const mine=adData.canRefund && f.openedBy===adData.me;
+    const overdue=refundDay(Date.now())>f.target;
+    return '<div class="resolution"><b>Refund pending · Nu '+f.amount+'</b><p class="note">'+esc(f.openedBy)+' · Opened '+refundDay(f.openedAt)+' · '+(overdue?'Past target ':'Target ')+esc(f.target)+' (weekdays, check bank holidays)</p>'+
+      (mine?'<p>Check mBoB for a previous refund first. Return Nu '+f.amount+' to the original payer using <b>'+id+'</b> in remarks. Lozey only records the transfer.</p>'+
+      '<details data-resolution><summary>Record a completed transfer</summary>'+
+      form('refund-complete',
+        '<label>Outgoing bank reference<input type="text" name="reference" required minlength="4" maxlength="64" autocapitalize="characters" spellcheck="false"></label>'+
+        '<label>Transfer date in Bhutan<input type="date" name="sentOn" required min="'+refundDay(f.openedAt)+'" max="'+refundDay(Date.now())+'"></label>'+
+        check('I verified the successful return of Nu '+f.amount+' to the original payer for '+id+'.'),
+        'Mark refunded'+(credit?' and return credit':''))+'</details>':
+        '<p>Assigned to '+esc(f.openedBy)+'. Do not send a second payment.</p>')+'</div>';
+  }
+  if (o.status==='making') return '<p class="warn">24 hours since submission. Check delivery with the buyer and investigate the running job before settling.</p>';
+  if (!o.price) return adData.canRefund && !o.imported && o.approvedBy?
+    '<details data-resolution><summary>Return '+esc(credit)+'</summary>'+form('restore-benefit',check('Close '+id+' without a remake. No money was received.'),'Return benefit')+'</details>':'';
+  return '<div class="resolution"><b>'+(reviewDue(o)?'24-hour review due':'Payment approved · song failed')+'</b>'+
+    '<p>Do not charge again. Offer a full refund or agree a new delivery time if the buyer prefers a free remake.</p>'+
+    (adData.canRefund?'<details data-resolution><summary>Start refund · Nu '+o.price+'</summary>'+
+      form('refund-open',check('I matched '+id+' and Nu '+o.price+' to the deposit in mBoB, checked for an earlier return and confirmed a refund is due.'),
+        'Assign refund to me')+'<p class="note">Wait until the pending refund appears under your name before using mBoB. This stops retries.</p></details>':
+        '<p class="note">Finance handles the return in mBoB.</p>')+'</div>';
+}
+$('adList').addEventListener('submit',async e=>{
+  const form=e.target.closest('form.refundForm');
+  if(!form) return;
+  e.preventDefault();
+  const {id,action}=form.dataset;
+  const o=srv.find(order=>order.id===id), button=form.querySelector('button');
+  if(!o || !adData.canRefund || !API || button.disabled || !form.reportValidity()) return;
+  const checked=form.elements.verified.checked, pass=adPass;
+  const body={id,action,amount:o.price};
+  if(action==='refund-open') body.depositChecked=checked;
+  if(action==='restore-benefit') body.restoreConfirmed=checked;
+  if(action==='refund-complete') Object.assign(body,{bankConfirmed:checked,reference:form.elements.reference.value.trim(),sentOn:form.elements.sentOn.value});
+  const done=press(button,'Saving…'), msg=form.querySelector('[role="status"]');
+  try {
+    const response=await fetch(API+'/admin',{method:'POST',headers:adHead(),body:JSON.stringify(body)});
+    const data=await response.json();
+    if(adPass!==pass) return;
+    if(!response.ok){
+      msg.textContent=data.error||'Check the order and try again.';
+      if([401,403,409].includes(response.status)){toast(msg.textContent,1);await adLoad();}
+      return;
+    }
+    if(!data.refund) throw Error();
+    Object.assign(o,{refund:data.refund});
+    $('orderSearch').value=id;
+    $('orderStatus').value=data.refund.state;
+    adList();
+    toast(action==='refund-open'?'Refund pending. Check the assignment before transferring.':action==='refund-complete'?'Refund recorded. No transfer was sent by Lozey.':'Member benefit returned.');
+    await adLoad();
+  } catch {
+    if(adPass===pass) msg.textContent='Could not confirm the update. Refresh Orders and reconcile mBoB. Do not transfer again.';
+  } finally {done();}
+});
 function historyMatches(o,q,status){
   if(o.status==='draft'||(!o.test && o.status==='checking')) return false;
-  if(status && !(status==='attention'?needsHelp(o):status==='test'?o.test:o.status===status)) return false;
-  return !q || [o.id,o.title,o.name,o.approvedBy,o.rejectedBy,o.retriedBy].some(v=>String(v||'').toLowerCase().includes(q));
+  if (status==='review' && !reviewDue(o)) return false;
+  if (['pending','refunded','restored'].includes(status) && o.refund?.state!==status) return false;
+  if (status && !['review','pending','refunded','restored'].includes(status) && !(status==='attention'?needsHelp(o):status==='test'?o.test:o.status===status)) return false;
+  return !q || [o.id,o.title,o.name,o.approvedBy,o.rejectedBy,o.retriedBy,o.refund?.openedBy,o.refund?.completedBy].some(v=>String(v||'').toLowerCase().includes(q));
 }
 $('orderSearch').oninput=()=>adList();
 $('orderStatus').onchange=()=>adList();
@@ -1171,6 +1282,8 @@ function moneyCard(all){
   const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = approvedNu(o)>0 && o.approvedBy; if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += approvedNu(o); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
   $('byAdmin').innerHTML = rows.length ? rows.map(([k,v])=>`<div class="crow"><div>${esc(k)}</div><div>${v.n} approved · Nu ${v.nu}${v.rej?` · ${v.rej} not found`:''}</div></div>`).join('') : '<p class="note" style="margin:0">Nothing approved yet.</p>';
+  const m=refundSummary(all);
+  $('refundRate').textContent=m.total ? m.month+' · '+m.count+' of '+m.total+' paid orders placed this month refunded ('+m.rate.toFixed(1)+'%).'+(m.rate>5?' Above 5%. Review payment checks and song generation.':'') : 'No approved payments for orders placed this month.';
 }
 $('credGo').addEventListener('click', async () => {
   const usd = parseFloat($('credUsd').value); if (!(usd >= 0)) return toast('Type the dollars you see on the billing page, like 10.', 1);
@@ -1181,9 +1294,15 @@ $('credGo').addEventListener('click', async () => {
   done();
 });
 $('csv').addEventListener('click', () => {
-  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by','cost_status','backup_seconds_requested','backup_estimate_usd','backup_fx_nu_per_usd'];
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by','cost_status','backup_seconds_requested','backup_estimate_usd','backup_fx_nu_per_usd','refund_state','pending_nu','refunded_nu','net_nu','refund_opened_by','refund_opened_at_utc','target_bhutan','completed_by','completed_at_utc','transfer_date_bhutan','transfer_reference','credit_returned_nu','free_song_returned','remakes_agreed','last_remake_by','last_remake_at_utc'];
+  const iso=ms=>ms?new Date(ms).toISOString():'';
+  const resolution=o=>{
+    const f=o.refund, returned=f?.state==='refunded'?f.amount:0;
+    return [f?.state,f?.state==='pending'?f.amount:0,returned,approvedNu(o)-returned,f?.openedBy,iso(f?.openedAt),f?.target,f?.completedBy,
+      iso(f?.completedAt),f?.sentOn,o.transferReference,f?.credit||0,f?.free?'yes':'no',o.remakes?.length||0,o.remakes?.at(-1)?.by,iso(o.remakes?.at(-1)?.at)];
+  };
   const q = v => `"${String(v??'').replace(/^(?=\s*[=+@-])/,"'").replace(/"/g,'""')}"`;
-  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', generationLabel(o), o.backupAttempt?(o.backupCost?.estimateNu??''):o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||'',costStatus(o),o.backupCost?.seconds,o.backupCost?.estimateUsd,o.backupCost?.usdNu].map(q).join(','));
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created||0).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', generationLabel(o), o.backupAttempt?(o.backupCost?.estimateNu??''):o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||'',costStatus(o),o.backupCost?.seconds,o.backupCost?.estimateUsd,o.backupCost?.usdNu,...resolution(o)].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
@@ -1220,8 +1339,10 @@ function adList(){
   if(API && !adRole){ $('stats').classList.add('hidden'); $('adList').classList.add('hidden');return; }
   const all = API ? (srv||[]) : orders;
   const paid = all.filter(o=>approvedNu(o)>0);
-  const rev = paid.reduce((n,o)=>n+approvedNu(o),0);
-  $('stats').innerHTML = [['To check', all.filter(o=>!o.test && o.status==='checking').length],['Payments approved', paid.length],['Gross approved', 'Nu '+rev],['Paid but failed',all.filter(needsHelp).length]]
+  const m = refundSummary(all);
+  $('refundQueue').textContent=all.filter(needsHelp).length+' unresolved paid failures · '+all.filter(o=>o.refund?.state==='pending').length+' pending refunds · '+all.filter(reviewDue).length+' due for review';
+  $('stats').innerHTML = [['To check', all.filter(o=>!o.test && o.status==='checking').length],['Payments approved', paid.length],['Gross approved', 'Nu '+m.gross],['Paid failures to resolve',all.filter(needsHelp).length],
+    ['Pending refunds','Nu '+m.pending],['Refunded','Nu '+m.refunded],['Net approved','Nu '+m.net],['24-hour review',all.filter(reviewDue).length]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
   const q=$('orderSearch').value.trim().toLowerCase(), status=$('orderStatus').value;
@@ -1230,13 +1351,13 @@ function adList(){
     <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):o.price==null?'Amount unconfirmed':'Nu '+o.price}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
     <p class="note"><b>${paymentState(o)}</b>${o.generatedBy?' · '+esc(generationLabel(o)):''}${o.backupAttempt?' · DeepInfra '+(costStatus(o)==='estimated'?'estimate Nu. '+Number(o.backupCost.estimateNu).toFixed(2):'charge unconfirmed'):''}${!o.test && o.title?' · '+esc(o.title):''}</p>
-    ${needsHelp(o)?'<p class="warn">Do not charge again. Check mBoB privately and coordinate any retry or manual refund with the team.</p>':''}
+    ${resolutionCard(o)}
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
     ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
     ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a>${o.test?'':o.wa?`<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${esc(o.wa)}?text=${encodeURIComponent(sendText(o))}">Send on WhatsApp</a>`:`<button class="btn dark" type="button" data-send="${esc(o.id)}">Send to buyer</button>`}</div>${o.wa&&!o.test?`<p class="note">Buyer's WhatsApp: +${esc(o.wa)}. WhatsApp opens with the message ready; you tap send.</p>`:''}${API&&!(o.hasAudio||o.imported)?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
-    ${o.status==='failed'?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">Try the song again</button></div>`:''}
+    ${o.status==='failed'&&!o.refund?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">${!o.test&&o.price>0?'Free remake with buyer agreement':'Try the song again'}</button></div>`:''}
     ${o.status==='making'?`<p class="making">Making the song… usually 1 to 3 minutes. This updates by itself.</p>`:''}
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
   </div>`;
@@ -1251,7 +1372,7 @@ function adList(){
   </div>`)(waitQ[0]) : '';
   $('historyCount').textContent=(l.length?l.length+' history '+(l.length===1?'result':'results'):'No matching history')+(checker?' · Next payment stays pinned below, outside these filters.':'');
   const rest = groups.filter(g => g[0]!=='checking');
-  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${esc(k)}"${(q || status || (k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||'')))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed')?' <span class="pill rej">song problem</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
+  $('adList').innerHTML = checker + (rest.length || checker ? rest.map(([k,label,os]) => `<details class="ogroup" data-g="${esc(k)}"${(q || status || (k in grpOpen ? grpOpen[k] : GROUP_OPEN.includes(k) || k==='who:'+(adData?.me||'')))?' open':''}><summary>${esc(label)} <span class="cnt">${os.length}</span>${k.startsWith('who:')&&os.some(o=>o.status==='failed'&&!o.refund)?' <span class="pill rej">song problem</span>':os.some(o=>o.refund?.state==='pending')?' <span class="pill wait">refund pending</span>':''}</summary>${os.map(card).join('')}</details>`).join('') : '')
     || `<p class="empty">${q||status?'No matches. Clear the filters to show all history.':'No order history yet.'}</p>`;
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">Song generation is unavailable. Payments will stay pending until a song maker is connected.</p>');
 }
@@ -1265,9 +1386,12 @@ $('adList').addEventListener('click', async e => {
   const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), re = e.target.closest('[data-retry]');
   if (API) {
     const id = ok?.dataset.ok || no?.dataset.no || re?.dataset.retry; if (!id) return;
+    const old=(srv||[]).find(o=>o.id===id);
+    const buyerAgreed=!!(re && old && !old.test && old.price>0);
+    if (buyerAgreed && !confirm('Has the buyer chosen a free remake for '+id+' and agreed to a new delivery time? This will start generation on the same order.')) return;
     const btn = ok || no || re, done = press(btn, no ? 'Saving…' : 'Starting the song…');
     try {
-      const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: no?'reject':re?'retry':'approve', id, engine})});
+      const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action: no?'reject':re?'retry':'approve', id, engine, buyerAgreed})});
       const d = await r.json(); if (!r.ok) { toast(d.error || 'That did not work.', 1); done(); if([401,409].includes(r.status)) await adLoad(); return; }
       toast(d.status==='making' ? id+': making the song now with '+(engines.find(e=>e.id===engine)?.name||'the song maker')+'. Keep this page open.' : d.status==='ready' ? id+' is ready.' : d.status==='rejected' ? id+' marked as payment not found.' : id+': '+(d.error||d.status), d.status==='failed');
     } catch (err) { toast('Could not reach the server.', 1); done(); return; }
@@ -1524,6 +1648,7 @@ function showPay(){
   $('toPay').textContent = payPrice > 0 ? `Sing it, Nu ${payPrice}` : 'Sing it, free';
   // Checkout: the order and its lyrics first; the bank QR only shows once they tap Pay.
   $('payNow').textContent = payPrice > 0 ? `Pay Nu ${payPrice}` : 'Get it sung, free';
+  $('refundNotice').hidden=payPrice===0;
   if (cur) { $('coFor').innerHTML = `<b>${esc(cur.title || 'Your song')}</b> for ${esc(cur.name || '')}`;
     $('coLyrics').textContent = String(cur.lyrics || '').split('\n').filter(l => l.trim() && !/^\[/.test(l.trim())).slice(0, 4).join('\n') + '\n…'; }
   $('checkout').classList.toggle('hidden', payOpen); $('payStep').classList.toggle('hidden', !payOpen);

@@ -12,12 +12,14 @@ async function swap(before,o) {
     .bind(JSON.stringify(o),Date.now(),o.id,before).run();
   return r.meta.changes === 1;
 }
-export async function enqueue(o,by,count) {
+export async function enqueue(o,by,count,remake=null) {
+  if (o.refund) return conflict();
   if (o.test && o.testDevice) {
     if (!['mac','pc'].includes(o.testDevice) || !configured(o.testDevice))
       return json({error:'Selected device is not configured'},503);
   } else if (!configured('mac')) return json({error:'Configure a distinct Mac key first'},503);
   const before = JSON.stringify(o);
+  if (remake) o.remakes = [...(o.remakes || []),remake];
   if (o.approvedAt) o.previousApproval = o.previousApproval || o.approvedAt;
   if(o.status==='failed') o.retriedBy=by;
   o.approvedBy ||= by;
@@ -82,12 +84,14 @@ function exhausted(o,now) {
   if(!l || l.hold || l.until>now || o.status!=='making') return false;
   return !!l.pc || (l.mac && !configured('pc')) || now-o.approvedAt >= (l.mac ? 360000 : 120000);
 }
-async function attempt(o,automatic) {
+async function attempt(o,automatic,remake=null) {
+  if (o.refund) return conflict();
   if(!enabled()) return json({error:'Backup disabled'},403);
   const now=Date.now();
   if(o.engine!=='local'||o.test||o.backupAttempt||o.hasAudio||!o.approvedAt||!ID_RE.test(o.id)||
     (automatic ? !exhausted(o,now) : o.status!=='failed')) return conflict();
   const before=JSON.stringify(o);
+  if (remake) o.remakes = [...(o.remakes || []),remake];
   o.local={hold:true}; o.approvedAt=now; o.status='making';
   o.backupLock=crypto.randomUUID();
   if(!await swap(before,o)) return conflict();
@@ -125,7 +129,7 @@ async function attempt(o,automatic) {
   Object.assign(o.backupCost,{estimateUsd,estimateNu:o.costNu,status:'estimated'});
   return finish(o,audio,persisted);
 }
-export const backup=o=>attempt(o,false);
+export const backup=(o,remake)=>attempt(o,false,remake);
 export async function tick() {
   if(!enabled()) return;
   await read('init');

@@ -51,7 +51,7 @@ export default async (req) => {
 
   let line;
   if (r?.ok) line = act === 'ok'
-    ? (d.status === 'failed' ? `\u2713 Paid, checked by ${who}. The song maker hit a problem: open Lozey Admin and tap Try the song again.` : `\u2713 Paid, checked by ${who}. Making the song now.`)
+    ? (d.status === 'failed' ? `\u2713 Paid, checked by ${who}. The song maker hit a problem: review the order in Lozey Admin. Do not charge again.` : `\u2713 Paid, checked by ${who}. Making the song now.`)
     : `\u2717 Not paid, marked by ${who}.`;
   else if (r?.status === 409) line = `Already handled: ${String(d.error || '').replace(/^can't \w+ an order that is /, 'it is ')}.`;
   else { await answer('That did not work. Open Lozey Admin instead.'); return ok(); }
