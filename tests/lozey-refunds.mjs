@@ -155,5 +155,15 @@ check(render('refunded').includes('MOCK-0001') && !render('refunded').includes('
 check(render('review').includes(remake) && !render('review').includes(guest),'24 hour filter');
 check(elements.myList.innerHTML.includes('Refunded') && elements.myList.innerHTML.includes('Refund pending') && !elements.myList.innerHTML.includes('MOCK-'),'buyer status without reference');
 
+// Strategy sees aggregate totals without ever rendering the private order controls.
+const strategy=await (await request('visi')).json();
+const privatePending=strategy.orders.find(o=>o.refund?.state==='pending');
+check(privatePending && !privatePending.refund.openedBy && !privatePending.refund.target,'strategy has only summary fields');
+elements.adList.replaceChildren=()=>{elements.adList.innerHTML='';};
+const renderSummary=new Function('srv','$',
+  "const API=true,adRole='strategy',areas=['money'],adPass=null;"+
+  helpers+segment('function adList()',"$('adList').addEventListener('click'")+'adList();');
+renderSummary(strategy.orders,id=>elements[id]);
+check(!elements.adList.innerHTML && elements.stats.innerHTML.includes('Pending refunds'),'strategy totals without private cards');
 db.close();
 console.log(checks+' refund checks passed');

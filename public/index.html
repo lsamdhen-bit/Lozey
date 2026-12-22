@@ -1093,7 +1093,13 @@ async function adLoad(quiet=false,editing=()=>false){
     const since=quiet && adData.revision ? '?since='+adData.revision : '';
     const r = await fetch(API+'/admin'+since, {headers: adHead(),cache:'no-store'});
     if(seq!==loadId) return;
-    if(r.status===304){stampTeam();return;}
+    if(r.status===304){
+      if(seq!==loadId) return;
+      stampTeam();
+      // A review deadline can pass even if no order has changed.
+      if(!editing() && adList.clock!==Math.floor(Date.now()/60000)) adList();
+      return;
+    }
     if(r.status===401 || r.status===501){
       clearTeam(); $('loginNote').classList.remove('hidden');
       $('loginNote').textContent=r.status===501?'Team access is not configured. Contact Samdhen.':'Login failed. Check your individual password or ask Samdhen to reset it.'; return;
@@ -1122,7 +1128,7 @@ async function adLoad(quiet=false,editing=()=>false){
   }
   adList(); if (adPass && adRole) { renderClub(); showTab(adTab); }
   clearInterval(poll);
-  if (srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 5000);
+  if (areas.includes('orders') && srv?.some(o=>o.status==='making')) poll = setInterval(adCheck, 5000);
 }
 async function adCheck(){
   const seq=loadId;
@@ -1337,6 +1343,7 @@ $('adList').addEventListener('toggle',async e=>{
 },true);
 function adList(){
   if(API && !adRole){ $('stats').classList.add('hidden'); $('adList').classList.add('hidden');return; }
+  adList.clock=Math.floor(Date.now()/60000);
   const all = API ? (srv||[]) : orders;
   const paid = all.filter(o=>approvedNu(o)>0);
   const m = refundSummary(all);
@@ -1345,6 +1352,10 @@ function adList(){
     ['Pending refunds','Nu '+m.pending],['Refunded','Nu '+m.refunded],['Net approved','Nu '+m.net],['24-hour review',all.filter(reviewDue).length]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
   if (API && srv && adPass && areas.includes('money')) moneyCard(all);
+  if (API && !areas.includes('orders')) {
+    $('adList').replaceChildren();
+    return;
+  }
   const q=$('orderSearch').value.trim().toLowerCase(), status=$('orderStatus').value;
   const l=all.filter(o=>historyMatches(o,q,status));
   const card = o=>`<div class="card">
