@@ -43,6 +43,7 @@ export const STICKERS = ['momo','chilli','cake','party','sleep','clock','fire','
 // What a buyer or a friend with the link may see. No screenshot, no fal ids.
 export const publicView = o => ({ // never includes wa (the buyer's number) or edit
   id: o.id, status: o.status, title: o.title, lyrics: o.lyrics, name: o.name, nick: o.nick,
+  refundState:o.refund?.state || null,
   occ: o.occ, style: o.style, bday: o.bday, age: o.age, lock: o.lock,
   price: o.price ?? PRICE, member: !!o.memberId, spice: o.spice || 3, sound: o.sound || null, created: o.created, paidAt: o.paidAt, stickers: Array.isArray(o.stickers) ? o.stickers : [], audio: o.status === 'ready' && (o.hasAudio || o.imported) ? `/api/audio?id=${o.id}` : null,
 });
@@ -214,7 +215,7 @@ export async function checkSong(o) {
   const original=JSON.stringify(o);
   o.checkedAt = Date.now();
   if (o.engine && o.engine !== 'fal') {
-    if (Date.now() - (o.approvedAt || 0) > 10 * 60 * 1000) { o.status = 'failed'; o.error = 'No song after 10 minutes. Try again.'; if(!await orders().compareJSON(o.id,original,o)) return orders().get(o.id,{type:'json'}); }
+    if (Date.now() - (o.approvedAt || 0) > 10 * 60 * 1000) { o.status = 'failed'; o.error = 'No song after 10 minutes. Review the order.'; if(!await orders().compareJSON(o.id,original,o)) return orders().get(o.id,{type:'json'}); }
     return o;
   }
   if (!o.falId) return o;
@@ -235,7 +236,7 @@ export async function checkSong(o) {
   } else if (Date.now() - (o.approvedAt || 0) > 15 * 60 * 1000) {
     o.error = 'Still not done after 15 minutes. Check it on fal, or try again.';
   }
-  await orders().setJSON(o.id, o);
+  if (!await orders().compareJSON(o.id,original,o)) return orders().get(o.id,{type:'json'});
   return o;
 }
 

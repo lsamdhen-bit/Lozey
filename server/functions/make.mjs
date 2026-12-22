@@ -14,6 +14,7 @@ export async function makeSong(id, origin) {
   const before=JSON.stringify(o);
   o.startedAt = Date.now(); o.tries = (o.tries || 0) + 1;
   if(!await orders().compareJSON(id,before,o)) return;
+  const claimed = JSON.stringify(o);
   try {
     const mp3 = o.engine === 'lyria' ? await makeWithLyria(o) : o.engine === 'acestep' ? await makeWithAceStep(o) : null;
     if (!mp3) throw new Error('unknown song maker ' + o.engine);
@@ -22,11 +23,11 @@ export async function makeSong(id, origin) {
     o.status = 'failed'; o.error = String(e.message || e).slice(0, 200);
   }
   o.tookMs = Date.now() - o.startedAt;
-  await orders().setJSON(id, o);
+  if (!await orders().compareJSON(id,claimed,o)) return;
   try {
     await alertTeam(o.status === 'ready'
       ? `Song ready for order ${id} (${o.name}). Send it to the buyer: Lozey > Orders > Send on WhatsApp. ${origin || ''}/#admin`
-      : `Song failed for order ${id} (${o.name}): ${o.error}. Try again in Admin.`);
+      : `Song failed for order ${id} (${o.name}): ${o.error}. Review the failure in Orders. Do not charge again.`);
   } catch {}
   if (o.status === 'ready') { try { await warnIfLow(o.engine); } catch (e) { console.log('credit check', String(e).slice(0, 120)); } }
 }

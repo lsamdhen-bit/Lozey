@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { localMode, enqueue, backup } from './local.mjs';
+import { financeReferences, resolveFailure } from '../lib/refunds.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
@@ -16,25 +17,28 @@ import { members, promos, pics, rules, setRules, roleOf, can, areasFor } from '.
 import { collect, addIdea, decide } from '../lib/feedback.mjs';
 import { makeSong, STALE_MS } from './make.mjs';
 
-// Loyalty: count a paid member song once, and give a free song every freeEvery paid songs.
+// Count a paid member song once, even across remakes.
 async function countForMember(o) {
   if (o.test || !o.memberId || o.counted) return;
-  const m = await members().get(o.memberId, { type: 'json' }); if (!m) return;
-  const r = await rules();
-  m.songs = (m.songs || 0) + 1;
-  if ((o.price || 0) > 0) { m.paid = (m.paid || 0) + 1; if (r.freeEvery && m.paid % r.freeEvery === 0) m.free = (m.free || 0) + 1; }
-  o.counted = true;
-  await members().setJSON(m.phone, m);
+  // Keep concurrent credit returns and sign-ins intact. Promotional rewards are paused.
+  const addPaid = o.price > 0 ? 1 : 0;
+  const result = await globalThis.__LOZEY_DB.prepare(
+    "UPDATE kv SET v=json_set(v,'$.songs',coalesce(json_extract(v,'$.songs'),0)+1,'$.paid',coalesce(json_extract(v,'$.paid'),0)+?),at=? WHERE s='lozey-members' AND k=?"
+  ).bind(addPaid,Date.now(),o.memberId).run();
+  if (result.meta.changes === 1) o.counted = true;
 }
-// Payment not found: give back the credit or free song the order used.
+// Only for rejected proof. This returns account benefits, never a bank payment.
 async function refundMember(o) {
   if (!o.memberId || o.refunded) return;
-  const m = await members().get(o.memberId, { type: 'json' }); if (!m) return;
-  m.credit = (m.credit || 0) + (o.creditUsed || 0); if (o.freeUsed) m.free = (m.free || 0) + 1;
-  o.refunded = true;
-  await members().setJSON(m.phone, m);
+  const result = await globalThis.__LOZEY_DB.prepare(
+    "UPDATE kv SET v=json_set(v,'$.credit',coalesce(json_extract(v,'$.credit'),0)+?,'$.free',coalesce(json_extract(v,'$.free'),0)+?),at=? WHERE s='lozey-members' AND k=?"
+  ).bind(o.creditUsed||0,o.freeUsed?1:0,Date.now(),o.memberId).run();
+  if (result.meta.changes === 1) o.refunded = true;
 }
-const STRIP = ({ shot, wa, lyrics, edit, submission, local, backupLock, ...rest }) => rest;
+const STRIP = ({ shot, wa, lyrics, edit, submission, local, backupLock, refund, remakes, memberId, ...rest }) => ({
+  ...rest, memberId: !!memberId,
+  ...(refund ? {refund:{state:refund.state,amount:refund.amount,completedAt:refund.completedAt}} : {})
+});
 
 const TEST_LYRICS = `[Intro]
 Oi oi, it's Pema's day, kuzu zangpo la
@@ -56,15 +60,17 @@ Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 
 const changed=()=>json({error:'Another teammate updated this item. Review the latest status.'},409);
-async function begin(req, o, engine) {
-  if (localMode()) return enqueue(o, whoDid(req), countForMember);
+async function begin(req, o, engine, remake = null) {
+  if (localMode()) return enqueue(o, whoDid(req), countForMember, remake);
   const before=JSON.stringify(o);
+  if (remake) o.remakes = [...(o.remakes || []),remake];
   const actor=whoDid(req) || null;
   if(o.status==='failed') o.retriedBy=actor;
   o.approvedBy ||= actor;
   const original=o.test && o.status==='checking' ? null : before;
   o.status='making'; o.approvedAt=Date.now(); o.engine=engine; o.startedAt=o.approvedAt;
   if(!await orders().compareJSON(o.id,original,o)) return changed();
+  const claimed = JSON.stringify(o);
   await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
@@ -72,7 +78,7 @@ async function begin(req, o, engine) {
   if (r.error) { o.status = 'failed'; o.error = r.error; }
   else if (r.mocked) { o.status = 'ready'; o.hasAudio = false; o.mocked = true; o.readyAt = Date.now(); o.costNu = 0; }
   else { o.status = 'making'; delete o.error; if (r.requestId) o.falId = r.requestId; }
-  await orders().setJSON(o.id, o);
+  if (!await orders().compareJSON(o.id,claimed,o)) return changed();
   if (r.background) {
     // The slow work runs after this answer goes back. If it gets cut off, checkSong restarts it.
     const run = makeSong(o.id, new URL(req.url).origin).catch(e => console.log('make', String(e).slice(0, 160)));
@@ -101,6 +107,8 @@ export default async (req) => {
   if (ok !== 'ok') return json({ error: 'wrong password' }, 401);
 
   const me = adminWho(req), role = roleOf(me);
+  // Unmapped team login names retain existing access, but never inherit refund privileges.
+  const canRefund = roleOf(me,null) === 'finance';
   if (req.method === 'GET') {
     const url = new URL(req.url);
     if(url.searchParams.has('proof')){
@@ -116,15 +124,17 @@ export default async (req) => {
     if(can(role,'feedback')) scopes.push('lozey-ideas');
     const teamRules=await rules();
     const stamps=await globalThis.__LOZEY_DB.prepare('SELECT s,k,at FROM kv WHERE s IN ('+scopes.map(()=>'?').join(',')+') ORDER BY s,k').bind(...scopes).all();
-    const revision=createHash('sha256').update(JSON.stringify([me,role,stamps.results])).digest('hex');
+    const revision=createHash('sha256').update(JSON.stringify([me,role,canRefund,stamps.results])).digest('hex');
     if(url.searchParams.get('since')===revision) return new Response(null,{status:304,headers:{'Cache-Control':'private, no-store'}});
     await ensureTgWebhook(new URL(req.url).origin).catch(() => {});
     const list = can(role,'money') || can(role,'orders') ? (await orders().entriesJSON()).map(([,o])=>o) : [];
     list.sort((a, b) => (b.paidAt || b.created) - (a.paidAt || a.created));
-    const out = { revision, me, role, areas: areasFor(role), rules: teamRules, slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
+    const out = { revision, me, role, canRefund, areas: areasFor(role), rules: teamRules, slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
     if (can(role,'orders')) {
       const first=list.filter(o=>!o.test && o.status==='checking').sort((a,b)=>(a.paidAt||a.created)-(b.paidAt||b.created))[0];
-      out.orders=list.map(({edit,submission,local,backupLock,...o})=>o);
+      const refs = canRefund ? await financeReferences() : {};
+      out.orders=list.map(({edit,submission,local,backupLock,...o}) =>
+        refs[o.id] ? {...o, transferReference:refs[o.id]} : o);
       if(first) out.orders.find(o=>o.id===first.id).shot=await shots().get(first.id);
     }
     else if (can(role, 'money')) out.orders = list.map(STRIP);
@@ -214,6 +224,14 @@ export default async (req) => {
     return json(p);
   }
 
+  if (['refund-open','refund-complete','restore-benefit'].includes(b.action)) {
+    if (!canRefund || req.headers.get('x-tg-by')) return json({error:'Use your individual Finance login.'},403);
+    if (typeof b.id !== 'string' || !ID_RE.test(b.id)) return json({error:'Invalid order code.'},400);
+    const order = await orders().get(b.id,{type:'json'});
+    if (!order || order.id !== b.id) return json({error:'Order missing.'},404);
+    return resolveFailure(order,b,me);
+  }
+
   const engine = localMode() ? "local" : b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();
   if(!engine && ['approve','retry','test'].includes(b.action)) return json({error:'Song generation is unavailable. Keep the payment pending until a song maker is connected.'},503);
   if (b.engine && !engine) return json({ error: `${ENGINES[b.engine]?.name || b.engine} has no key in Cloudflare yet` }, 409);
@@ -234,7 +252,9 @@ export default async (req) => {
         if (a && a.ok) { await songs().set(id, await a.arrayBuffer()); o.hasAudio = true; }
       }
       delete o.audio;
-      await orders().setJSON(id, { ...o, imported: 'old site', approvedBy: o.status === 'ready' ? 'Old site' : undefined, counted: true });
+      if (!await orders().compareJSON(id,null,{...o, imported:'old site', approvedBy:o.status==='ready'?'Old site':undefined,counted:true})) {
+        skipped.push(id); continue;
+      }
       done.push(id);
     }
     return json({ done, skipped, missing });
@@ -270,14 +290,20 @@ export default async (req) => {
   let o = await orders().get(b.id, { type: 'json' });
   if (!o) return json({ error: 'not found' }, 404);
 
-  if (b.action === 'backup' && role === 'owner') return backup(o);
+  if ((b.action === 'retry' || b.action === 'backup') && o.refund)
+    return json({error:'This order has a refund or benefit return. Do not retry.'},409);
+  const paidRetry = o.status==='failed' && !o.test && o.price>0 && ['retry','backup'].includes(b.action);
+  if (paidRetry && b.buyerAgreed !== true)
+    return json({error:'Confirm the customer wants a free remake and has agreed on a new delivery time.'},400);
+  const remake = paidRetry ? {at:Date.now(),by:me,buyerAgreed:true} : null;
+  if (b.action === 'backup' && role === 'owner') return backup(o,remake);
   if (b.action === 'reject' && o.status === 'checking') {
     const before=JSON.stringify(o);
     o.status = 'rejected'; o.rejectedBy = whoDid(req) || null;
     if(!await orders().compareJSON(o.id,before,o)) return changed();
     await refundMember(o).catch(e => console.log('refund', String(e).slice(0, 120)));
   } else if ((b.action === 'approve' && o.status === 'checking') || (b.action === 'retry' && o.status === 'failed')) {
-    return begin(req, o, engine);
+    return begin(req, o, engine, remake);
   } else if (b.action === 'check') {
     const c = await checkSong(o);
     if (c.status === 'making' && c.engine && c.engine !== 'local' && c.engine !== 'fal' && (!c.startedAt || Date.now() - c.startedAt > STALE_MS)) {

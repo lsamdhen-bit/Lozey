@@ -24,7 +24,7 @@ export default async (req) => {
     if (m) {
       for (const [,p] of await promos().entriesJSON()) { if (p?.phone === m.phone) mine.push({ kind: p.kind, orderId: p.orderId, tag: p.tag, text: p.kind === 'note' ? p.text : undefined, status: p.status, at: p.at }); }
       // Songs this member ordered while logged in, so they show on any phone.
-      for (const [,o] of await orders().entriesJSON()) { if (o?.memberId === m.phone && !o.test) songs.push({ id: o.id, title: o.title, name: o.name, status: o.status, at: o.paidAt || o.created }); }
+      for (const [,o] of await orders().entriesJSON()) { if (o?.memberId === m.phone && !o.test) songs.push({ id: o.id, title: o.title, name: o.name, status: o.status, refundState:o.refund?.state || null, price:o.price, at: o.paidAt || o.created }); }
       songs.sort((a, b) => b.at - a.at);
     }
     const slang = await settings().get('slang', { type: 'json' }).catch(() => null);
