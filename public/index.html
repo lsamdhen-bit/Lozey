@@ -1030,10 +1030,12 @@ $('rGo').addEventListener('click', async () => {
 function generationLabel(o){
   if(o.generatedBy==='mac') return 'Mac';
   if(o.generatedBy==='pc') return 'Desktop';
+  if(o.engine==='acestep') return 'DeepInfra ACE-Step';
   if(o.backupAttempt) return 'DeepInfra backup';
   return o.engine==='local'?'Local':ENG_NAME[o.engine]||'';
 }
 function costStatus(o){
+  if(o.engine==='acestep') return o.directCost?.status||'unconfirmed';
   if(o.backupAttempt) return o.backupCost?.status||'unconfirmed';
   return o.engine==='local'?'local':o.hasAudio?'estimated':'';
 }
@@ -1089,7 +1091,7 @@ async function adLoad(quiet=false,editing=()=>false){
     const tg = d.telegram || {};
     $('tgNote').textContent = !tg.token ? 'Add TELEGRAM_BOT_TOKEN in Cloudflare and redeploy, then come back here.' : tg.chat ? `Alerts go to ${tg.chat}. Tap again to switch to a newer group.` : 'Add your bot to your team group, send /start there, then tap Connect.';
     $('tgGo').classList.toggle('hidden', !tg.token);
-    $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · about Nu ${e.costNu} a song</option>`).join('');
+    $('engine').innerHTML = engines.map(e=>`<option value="${esc(e.id)}"${e.id===engine?' selected':''}>${esc(e.name)} · ${e.id==='acestep'?'US$0.001 per second':'about Nu '+e.costNu+' a song'}</option>`).join('');
   } catch (e) {
     if(seq!==loadId) return;
     $('syncState').textContent=adRole?'Refresh failed. Showing the last saved view.':'Could not load the team workspace. Try again.';
@@ -1165,8 +1167,8 @@ $('orderStatus').onchange=()=>adList();
 $('resetHistory').onclick=()=>{ $('orderSearch').value=$('orderStatus').value=''; adList(); $('orderSearch').focus(); };
 function moneyCard(all){
   for (const id of ['credList','credEng']) $(id).closest('.pw') ? $(id).closest('.pw').classList.toggle('hidden', !areas.includes('credits')) : $(id).classList.toggle('hidden', !areas.includes('credits'));
-  $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
-  $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since${c.pending?' · '+Number(c.pending)+' backup charges to verify':''}</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
+  $('credEng').innerHTML = Object.keys(ENG_NAME).filter(e => engines.some(x=>x.id===e || (x.id==='local' && e==='acestep')) || credits.some(c=>c.id===e)).map(e=>`<option value="${e}">${ENG_NAME[e]} (${ENG_WHERE[e]})</option>`).join('');
+  $('credList').innerHTML = credits.length ? credits.map(c=>`<div class="crow"><div>${esc(c.name)} on ${esc(c.where)}<br><small class="note">Set to $${c.set.toFixed(2)} by ${esc(c.by||'an admin')} ${ago(c.at)} · ${c.made} song${c.made===1?'':'s'} since${c.pending?' · '+Number(c.pending)+' charges to verify':''}</small></div><div style="text-align:right"><b class="${c.low?'low':''}">about $${c.left.toFixed(2)}</b><br><small class="${c.low?'low':'note'}">${c.low?'Low: ':''}about ${c.songsLeft} songs left</small></div></div>`).join('')
     : '<p class="note" style="margin:0">No balance typed yet.</p>';
   const by = Object.create(null); for (const o of all) { if (o.test) continue; const k = approvedNu(o)>0 && o.approvedBy; if (k) { by[k] = by[k] || {n:0, rej:0, nu:0}; by[k].n++; by[k].nu += approvedNu(o); } if (o.rejectedBy) { by[o.rejectedBy] = by[o.rejectedBy] || {n:0, rej:0, nu:0}; by[o.rejectedBy].rej++; } }
   const rows = Object.entries(by);
@@ -1181,9 +1183,9 @@ $('credGo').addEventListener('click', async () => {
   done();
 });
 $('csv').addEventListener('click', () => {
-  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by','cost_status','backup_seconds_requested','backup_estimate_usd','backup_fx_nu_per_usd'];
+  const cols = ['order','date','for','status','approved_by','rejected_by','song_maker','song_cost_nu','paid_nu','club_member','credit_used_nu','free_song','test','payment_status','retried_by','cost_status','backup_seconds_requested','backup_estimate_usd','backup_fx_nu_per_usd','direct_seconds_requested','direct_estimate_usd','direct_fx_nu_per_usd'];
   const q = v => `"${String(v??'').replace(/^(?=\s*[=+@-])/,"'").replace(/"/g,'""')}"`;
-  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', generationLabel(o), o.backupAttempt?(o.backupCost?.estimateNu??''):o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||'',costStatus(o),o.backupCost?.seconds,o.backupCost?.estimateUsd,o.backupCost?.usdNu].map(q).join(','));
+  const rows = (srv||[]).map(o => [o.id, new Date(o.paidAt||o.created).toISOString().slice(0,16).replace('T',' '), o.name, o.status, o.approvedBy||'', o.rejectedBy||'', generationLabel(o), o.engine==='acestep'?(o.directCost?.estimateNu??''):o.backupAttempt?(o.backupCost?.estimateNu??''):o.hasAudio?(o.costNu??''):0, approvedNu(o), o.memberId?'yes':'', o.creditUsed||0, o.freeUsed?'yes':'', o.test?'yes':'',paymentState(o),o.retriedBy||'',costStatus(o),o.backupCost?.seconds,o.backupCost?.estimateUsd,o.backupCost?.usdNu,o.directCost?.seconds,o.directCost?.estimateUsd,o.directCost?.usdNu].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...rows].join('\n')], {type:'text/csv'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lozey-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toast('Orders saved as a spreadsheet file.');
@@ -1229,7 +1231,7 @@ function adList(){
   const card = o=>`<div class="card">
     <div class="order"><div><h3 style="font-size:17px">${esc(o.id)} · ${o.test?esc(o.title):o.price==null?'Amount unconfirmed':'Nu '+o.price}${o.memberId?' · Dheytshen':''}${o.freeUsed?' · free song':''}</h3><small class="note">For ${esc(o.name)} · ${o.spice?SPICE(o.spice):'🌶️🌶️ Medium'} · ${ago(o.paidAt||o.created)}${o.engine?' · '+esc(({lyria:'Google Lyria',acestep:'ACE-Step',fal:'MiniMax on fal'})[o.engine]||o.engine):''}${o.tookMs?' · took '+Math.round(o.tookMs/1000)+'s':''}${o.approvedBy?' · approved by '+esc(o.approvedBy):''}${o.retriedBy?' · retried by '+esc(o.retriedBy):''}${o.rejectedBy?' · rejected by '+esc(o.rejectedBy):''}</small></div>
     <span class="pill ${PILL[o.status][1]}">${PILL[o.status][0]}</span></div>
-    <p class="note"><b>${paymentState(o)}</b>${o.generatedBy?' · '+esc(generationLabel(o)):''}${o.backupAttempt?' · DeepInfra '+(costStatus(o)==='estimated'?'estimate Nu. '+Number(o.backupCost.estimateNu).toFixed(2):'charge unconfirmed'):''}${!o.test && o.title?' · '+esc(o.title):''}</p>
+    <p class="note"><b>${paymentState(o)}</b>${o.generatedBy?' · '+esc(generationLabel(o)):''}${o.engine==='acestep'||o.backupAttempt?' · DeepInfra '+(costStatus(o)==='estimated'?'estimate Nu. '+Number((o.engine==='acestep'?o.directCost:o.backupCost).estimateNu).toFixed(2):'charge unconfirmed'):''}${!o.test && o.title?' · '+esc(o.title):''}</p>
     ${needsHelp(o)?'<p class="warn">Do not charge again. Check mBoB privately and coordinate any retry or manual refund with the team.</p>':''}
     ${o.shot?`<img class="shot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:''}
     ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}

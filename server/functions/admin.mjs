@@ -57,6 +57,10 @@ Love you anyway, Pema, happy birthday`;
 
 const changed=()=>json({error:'Another teammate updated this item. Review the latest status.'},409);
 async function begin(req, o, engine) {
+  if (o.test && o.testDevice) {
+    if (!can(roleOf(adminWho(req)), 'tools')) return json({error:'Test access required'},403);
+    if (!localMode()) return json({error:'Local mode is off. No paid song was requested.'},409);
+  }
   if (localMode()) return enqueue(o, whoDid(req), countForMember);
   const before=JSON.stringify(o);
   const actor=whoDid(req) || null;
@@ -68,7 +72,11 @@ async function begin(req, o, engine) {
   await countForMember(o).catch(e => console.log('loyalty', String(e).slice(0, 120)));
   const r = await startSong(o, engine).catch(e => ({ error: String(e.message || e).slice(0, 200) }));
   o.approvedAt = Date.now(); o.engine = engine || null; delete o.startedAt; delete o.falId;
-  if (engine) o.costNu = ENGINES[engine].costNu;
+  if (engine === 'acestep') {
+    // A direct request may still fail or be retried without a duration.
+    o.costNu = null;
+    o.directCost = {status:'unconfirmed'};
+  } else if (engine) o.costNu = ENGINES[engine].costNu;
   if (r.error) { o.status = 'failed'; o.error = r.error; }
   else if (r.mocked) { o.status = 'ready'; o.hasAudio = false; o.mocked = true; o.readyAt = Date.now(); o.costNu = 0; }
   else { o.status = 'making'; delete o.error; if (r.requestId) o.falId = r.requestId; }
@@ -263,7 +271,7 @@ export default async (req) => {
     const o = { id, test: true, ...(b.device ? {testDevice:b.device} : {}), name: 'Pema', nick: 'Momo Queen', title: `Test: ${engine === 'local' ? (b.device==='pc'?'Desktop':b.device==='mac'?'Mac':'Local ACE-Step') : engine ? ENGINES[engine].name : 'no song maker'}`,
       lyrics: TEST_LYRICS, occ: 'Birthday', style: ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'].includes(b.style) ? b.style : 'Rigsar pop',
       bday: '', age: '', lock: false, status: 'checking', created: Date.now(), paidAt: Date.now() };
-    return b.device ? enqueue(o,whoDid(req),async()=>{}) : begin(req, o, engine);
+    return begin(req, o, engine);
   }
 
   if (!ID_RE.test(b.id || '')) return json({ error: 'bad id' }, 400);
