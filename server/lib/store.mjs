@@ -2,7 +2,7 @@
 //   getStore({name}).get(key, {type:'json'|'arrayBuffer'}), .set, .setJSON, .delete, .list({prefix}) -> {blobs:[{key}]}
 // One table: kv(s = store name, k = key, t = 'j' text or 'b' bytes, v = text, b = bytes, n = chunk count).
 // Big files (songs) are split into 900 KB chunks in store "<name>#parts", because a D1 row holds at most 2 MB.
-const CHUNK = 900 * 1024;
+export const CHUNK = 900 * 1024;
 let ready = null;
 const db = () => {
   const d = globalThis.__LOZEY_DB;

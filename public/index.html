@@ -346,6 +346,11 @@ footer .help .card{margin-top:10px}
 </div></section>
 
 <main>
+  <aside id="originNotice" class="card hidden" style="margin-bottom:16px">
+    <strong id="originTitle"></strong>
+    <p class="note" id="originDetail"></p>
+    <a id="originLink" class="btn dark" rel="noreferrer">Open live Lozey</a>
+  </aside>
 <!-- MAKE -->
 <section id="v-make">
   <div class="card" id="samples">
@@ -416,7 +421,7 @@ footer .help .card{margin-top:10px}
     <ol class="psteps" aria-label="Two steps"><li class="on"><b>1</b>Pay</li><li><b>2</b>Send the screenshot</li></ol>
     <div id="payBox">
       <div class="qrcard" id="jcard">
-        <div class="qrimg"><img id="qrPlain" src="mbob-qr.png" alt="Bank QR to pay Lozey" style="width:100%;display:block"><svg id="qr" class="hidden" viewBox="-4 -4 57 57" shape-rendering="crispEdges" role="img" aria-label="Bank QR that pays Lozey Nu 49"><rect x="-4" y="-4" width="57" height="57" fill="#fff"/><path fill="#111" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h3v1h-3zM21 0h1v1h-1zM25 0h5v1h-5zM32 0h2v1h-2zM37 0h1v1h-1zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM17 1h3v1h-3zM21 1h2v1h-2zM26 1h4v1h-4zM31 1h1v1h-1zM33 1h3v1h-3zM38 1h3v1h-3zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM27 2h1v1h-1zM29 2h1v1h-1zM32 2h6v1h-6zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h6v1h-6zM21 3h3v1h-3zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM33 3h4v1h-4zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h2v1h-2zM19 4h1v1h-1zM22 4h8v1h-8zM32 4h1v1h-1zM35 4h1v1h-1zM37 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h3v1h-3zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h4v1h-4zM33 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM8 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h2v1h-2zM26 7h1v1h-1zM31 7h1v1h-1zM33 7h1v1h-1zM36 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h1v1h-1zM13 8h2v1h-2zM18 8h2v1h-2zM22 8h8v1h-8zM31 8h1v1h-1zM33 8h2v1h-2zM39 8h1v1h-1zM42 8h1v1h-1zM45 8h1v1h-1zM47 8h2v1h-2zM1 9h5v1h-5zM8 9h2v1h-2zM11 9h6v1h-6zM18 9h2v1h-2zM21 9h2v1h-2zM30 9h1v1h-1zM33 9h1v1h-1zM35 9h2v1h-2zM39 9h1v1h-1zM41 9h2v1h-2zM47 9h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM16 10h6v1h-6zM24 10h2v1h-2zM30 10h8v1h-8zM40 10h5v1h-5zM47 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h3v1h-3zM11 11h1v1h-1zM13 11h5v1h-5zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h2v1h-2zM32 11h5v1h-5zM40 11h1v1h-1zM43 11h4v1h-4zM0 12h3v1h-3zM5 12h2v1h-2zM10 12h1v1h-1zM18 12h2v1h-2zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM40 12h3v1h-3zM48 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM14 13h5v1h-5zM20 13h1v1h-1zM25 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM37 13h2v1h-2zM41 13h1v1h-1zM44 13h1v1h-1zM48 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h3v1h-3zM14 14h2v1h-2zM21 14h2v1h-2zM25 14h1v1h-1zM28 14h6v1h-6zM40 14h4v1h-4zM1 15h1v1h-1zM3 15h1v1h-1zM7 15h3v1h-3zM13 15h2v1h-2zM17 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h2v1h-2zM39 15h1v1h-1zM42 15h3v1h-3zM48 15h1v1h-1zM1 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM14 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM26 16h1v1h-1zM32 16h2v1h-2zM39 16h2v1h-2zM42 16h1v1h-1zM44 16h1v1h-1zM47 16h1v1h-1zM2 17h2v1h-2zM11 17h1v1h-1zM16 17h1v1h-1zM21 17h3v1h-3zM25 17h1v1h-1zM27 17h2v1h-2zM34 17h2v1h-2zM37 17h1v1h-1zM40 17h1v1h-1zM43 17h1v1h-1zM46 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM14 18h3v1h-3zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h5v1h-5zM29 18h2v1h-2zM34 18h1v1h-1zM37 18h3v1h-3zM41 18h1v1h-1zM45 18h1v1h-1zM47 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM10 19h3v1h-3zM14 19h1v1h-1zM16 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM26 19h4v1h-4zM31 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM38 19h2v1h-2zM41 19h1v1h-1zM43 19h1v1h-1zM48 19h1v1h-1zM0 20h2v1h-2zM3 20h6v1h-6zM12 20h2v1h-2zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM28 20h1v1h-1zM31 20h1v1h-1zM33 20h3v1h-3zM39 20h1v1h-1zM43 20h1v1h-1zM45 20h1v1h-1zM47 20h2v1h-2zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h3v1h-3zM15 21h2v1h-2zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM39 21h1v1h-1zM42 21h1v1h-1zM45 21h1v1h-1zM48 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h3v1h-3zM20 22h1v1h-1zM22 22h6v1h-6zM30 22h1v1h-1zM33 22h2v1h-2zM36 22h2v1h-2zM40 22h5v1h-5zM0 23h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM35 23h2v1h-2zM40 23h1v1h-1zM44 23h1v1h-1zM46 23h1v1h-1zM48 23h1v1h-1zM0 24h1v1h-1zM3 24h2v1h-2zM6 24h1v1h-1zM8 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h3v1h-3zM33 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM42 24h1v1h-1zM44 24h1v1h-1zM46 24h2v1h-2zM2 25h3v1h-3zM8 25h5v1h-5zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM35 25h1v1h-1zM38 25h1v1h-1zM40 25h1v1h-1zM44 25h2v1h-2zM48 25h1v1h-1zM0 26h1v1h-1zM4 26h5v1h-5zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h6v1h-6zM28 26h4v1h-4zM33 26h1v1h-1zM35 26h1v1h-1zM38 26h9v1h-9zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h3v1h-3zM17 27h3v1h-3zM21 27h1v1h-1zM24 27h2v1h-2zM28 27h1v1h-1zM30 27h3v1h-3zM35 27h1v1h-1zM37 27h1v1h-1zM40 27h2v1h-2zM48 27h1v1h-1zM2 28h2v1h-2zM5 28h2v1h-2zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM34 28h2v1h-2zM38 28h1v1h-1zM40 28h1v1h-1zM42 28h2v1h-2zM45 28h1v1h-1zM47 28h1v1h-1zM0 29h3v1h-3zM7 29h5v1h-5zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM27 29h2v1h-2zM31 29h1v1h-1zM34 29h2v1h-2zM41 29h2v1h-2zM46 29h3v1h-3zM2 30h1v1h-1zM5 30h3v1h-3zM10 30h3v1h-3zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h2v1h-2zM27 30h1v1h-1zM29 30h1v1h-1zM34 30h1v1h-1zM38 30h7v1h-7zM46 30h1v1h-1zM48 30h1v1h-1zM2 31h1v1h-1zM10 31h1v1h-1zM14 31h2v1h-2zM18 31h2v1h-2zM21 31h3v1h-3zM25 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM38 31h2v1h-2zM41 31h2v1h-2zM44 31h2v1h-2zM47 31h1v1h-1zM0 32h1v1h-1zM3 32h6v1h-6zM11 32h1v1h-1zM15 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h3v1h-3zM38 32h1v1h-1zM40 32h1v1h-1zM43 32h3v1h-3zM47 32h1v1h-1zM0 33h3v1h-3zM7 33h1v1h-1zM10 33h3v1h-3zM14 33h3v1h-3zM24 33h1v1h-1zM27 33h3v1h-3zM32 33h2v1h-2zM36 33h1v1h-1zM39 33h1v1h-1zM42 33h1v1h-1zM45 33h1v1h-1zM0 34h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM6 34h4v1h-4zM11 34h1v1h-1zM13 34h1v1h-1zM19 34h2v1h-2zM22 34h8v1h-8zM31 34h1v1h-1zM37 34h1v1h-1zM40 34h2v1h-2zM44 34h1v1h-1zM0 35h3v1h-3zM4 35h1v1h-1zM8 35h1v1h-1zM15 35h2v1h-2zM19 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM27 35h1v1h-1zM32 35h3v1h-3zM36 35h2v1h-2zM39 35h5v1h-5zM46 35h1v1h-1zM48 35h1v1h-1zM0 36h3v1h-3zM4 36h4v1h-4zM9 36h1v1h-1zM11 36h1v1h-1zM14 36h2v1h-2zM17 36h1v1h-1zM24 36h2v1h-2zM27 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM35 36h2v1h-2zM38 36h2v1h-2zM42 36h3v1h-3zM46 36h1v1h-1zM48 36h1v1h-1zM0 37h1v1h-1zM3 37h2v1h-2zM9 37h3v1h-3zM16 37h1v1h-1zM18 37h3v1h-3zM26 37h2v1h-2zM29 37h1v1h-1zM38 37h4v1h-4zM44 37h2v1h-2zM47 37h1v1h-1zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h1v1h-1zM11 38h2v1h-2zM14 38h2v1h-2zM17 38h3v1h-3zM21 38h2v1h-2zM25 38h1v1h-1zM28 38h4v1h-4zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM44 38h4v1h-4zM1 39h3v1h-3zM7 39h2v1h-2zM10 39h3v1h-3zM16 39h7v1h-7zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM41 39h1v1h-1zM45 39h1v1h-1zM47 39h2v1h-2zM0 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h2v1h-2zM14 40h2v1h-2zM17 40h1v1h-1zM19 40h1v1h-1zM22 40h6v1h-6zM31 40h2v1h-2zM35 40h1v1h-1zM38 40h1v1h-1zM40 40h7v1h-7zM8 41h2v1h-2zM12 41h1v1h-1zM17 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM26 41h3v1h-3zM31 41h2v1h-2zM34 41h1v1h-1zM36 41h2v1h-2zM39 41h2v1h-2zM44 41h1v1h-1zM46 41h3v1h-3zM0 42h7v1h-7zM8 42h5v1h-5zM16 42h3v1h-3zM21 42h2v1h-2zM24 42h1v1h-1zM26 42h4v1h-4zM34 42h1v1h-1zM36 42h5v1h-5zM42 42h1v1h-1zM44 42h2v1h-2zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM14 43h1v1h-1zM17 43h2v1h-2zM20 43h1v1h-1zM22 43h1v1h-1zM26 43h6v1h-6zM36 43h1v1h-1zM40 43h1v1h-1zM44 43h1v1h-1zM47 43h1v1h-1zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM17 44h2v1h-2zM21 44h6v1h-6zM28 44h1v1h-1zM31 44h1v1h-1zM37 44h1v1h-1zM40 44h5v1h-5zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM8 45h2v1h-2zM11 45h3v1h-3zM15 45h1v1h-1zM17 45h2v1h-2zM21 45h1v1h-1zM23 45h1v1h-1zM25 45h3v1h-3zM30 45h1v1h-1zM33 45h1v1h-1zM36 45h2v1h-2zM39 45h6v1h-6zM48 45h1v1h-1zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM13 46h8v1h-8zM22 46h2v1h-2zM30 46h1v1h-1zM32 46h4v1h-4zM39 46h1v1h-1zM41 46h2v1h-2zM44 46h2v1h-2zM47 46h2v1h-2zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h4v1h-4zM14 47h2v1h-2zM19 47h1v1h-1zM22 47h2v1h-2zM26 47h3v1h-3zM31 47h1v1h-1zM34 47h4v1h-4zM39 47h2v1h-2zM43 47h4v1h-4zM0 48h7v1h-7zM8 48h3v1h-3zM14 48h2v1h-2zM18 48h4v1h-4zM23 48h2v1h-2zM27 48h1v1h-1zM29 48h2v1h-2zM33 48h1v1h-1zM36 48h1v1h-1zM40 48h2v1h-2zM46 48h3v1h-3z"/></svg></div>
+        <div class="qrimg"><img id="qrPlain" alt="Bank QR to pay Lozey" style="width:100%;display:block"><svg id="qr" class="hidden" viewBox="-4 -4 57 57" shape-rendering="crispEdges" role="img" aria-label="Bank QR that pays Lozey Nu 49"><rect x="-4" y="-4" width="57" height="57" fill="#fff"/><path fill="#111" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h3v1h-3zM21 0h1v1h-1zM25 0h5v1h-5zM32 0h2v1h-2zM37 0h1v1h-1zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM17 1h3v1h-3zM21 1h2v1h-2zM26 1h4v1h-4zM31 1h1v1h-1zM33 1h3v1h-3zM38 1h3v1h-3zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM27 2h1v1h-1zM29 2h1v1h-1zM32 2h6v1h-6zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h6v1h-6zM21 3h3v1h-3zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM33 3h4v1h-4zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h2v1h-2zM19 4h1v1h-1zM22 4h8v1h-8zM32 4h1v1h-1zM35 4h1v1h-1zM37 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h3v1h-3zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h4v1h-4zM33 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM8 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h2v1h-2zM26 7h1v1h-1zM31 7h1v1h-1zM33 7h1v1h-1zM36 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h1v1h-1zM13 8h2v1h-2zM18 8h2v1h-2zM22 8h8v1h-8zM31 8h1v1h-1zM33 8h2v1h-2zM39 8h1v1h-1zM42 8h1v1h-1zM45 8h1v1h-1zM47 8h2v1h-2zM1 9h5v1h-5zM8 9h2v1h-2zM11 9h6v1h-6zM18 9h2v1h-2zM21 9h2v1h-2zM30 9h1v1h-1zM33 9h1v1h-1zM35 9h2v1h-2zM39 9h1v1h-1zM41 9h2v1h-2zM47 9h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM16 10h6v1h-6zM24 10h2v1h-2zM30 10h8v1h-8zM40 10h5v1h-5zM47 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h3v1h-3zM11 11h1v1h-1zM13 11h5v1h-5zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h2v1h-2zM32 11h5v1h-5zM40 11h1v1h-1zM43 11h4v1h-4zM0 12h3v1h-3zM5 12h2v1h-2zM10 12h1v1h-1zM18 12h2v1h-2zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM40 12h3v1h-3zM48 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM14 13h5v1h-5zM20 13h1v1h-1zM25 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM37 13h2v1h-2zM41 13h1v1h-1zM44 13h1v1h-1zM48 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h3v1h-3zM14 14h2v1h-2zM21 14h2v1h-2zM25 14h1v1h-1zM28 14h6v1h-6zM40 14h4v1h-4zM1 15h1v1h-1zM3 15h1v1h-1zM7 15h3v1h-3zM13 15h2v1h-2zM17 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h2v1h-2zM39 15h1v1h-1zM42 15h3v1h-3zM48 15h1v1h-1zM1 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM14 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM26 16h1v1h-1zM32 16h2v1h-2zM39 16h2v1h-2zM42 16h1v1h-1zM44 16h1v1h-1zM47 16h1v1h-1zM2 17h2v1h-2zM11 17h1v1h-1zM16 17h1v1h-1zM21 17h3v1h-3zM25 17h1v1h-1zM27 17h2v1h-2zM34 17h2v1h-2zM37 17h1v1h-1zM40 17h1v1h-1zM43 17h1v1h-1zM46 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM14 18h3v1h-3zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h5v1h-5zM29 18h2v1h-2zM34 18h1v1h-1zM37 18h3v1h-3zM41 18h1v1h-1zM45 18h1v1h-1zM47 18h2v1h-2zM1 19h2v1h-2zM4 19h2v1h-2zM10 19h3v1h-3zM14 19h1v1h-1zM16 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM26 19h4v1h-4zM31 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM38 19h2v1h-2zM41 19h1v1h-1zM43 19h1v1h-1zM48 19h1v1h-1zM0 20h2v1h-2zM3 20h6v1h-6zM12 20h2v1h-2zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM28 20h1v1h-1zM31 20h1v1h-1zM33 20h3v1h-3zM39 20h1v1h-1zM43 20h1v1h-1zM45 20h1v1h-1zM47 20h2v1h-2zM2 21h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h3v1h-3zM15 21h2v1h-2zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM35 21h2v1h-2zM39 21h1v1h-1zM42 21h1v1h-1zM45 21h1v1h-1zM48 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h5v1h-5zM10 22h1v1h-1zM13 22h1v1h-1zM15 22h3v1h-3zM20 22h1v1h-1zM22 22h6v1h-6zM30 22h1v1h-1zM33 22h2v1h-2zM36 22h2v1h-2zM40 22h5v1h-5zM0 23h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM17 23h1v1h-1zM19 23h2v1h-2zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM35 23h2v1h-2zM40 23h1v1h-1zM44 23h1v1h-1zM46 23h1v1h-1zM48 23h1v1h-1zM0 24h1v1h-1zM3 24h2v1h-2zM6 24h1v1h-1zM8 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h1v1h-1zM26 24h1v1h-1zM29 24h3v1h-3zM33 24h1v1h-1zM36 24h1v1h-1zM39 24h2v1h-2zM42 24h1v1h-1zM44 24h1v1h-1zM46 24h2v1h-2zM2 25h3v1h-3zM8 25h5v1h-5zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h4v1h-4zM35 25h1v1h-1zM38 25h1v1h-1zM40 25h1v1h-1zM44 25h2v1h-2zM48 25h1v1h-1zM0 26h1v1h-1zM4 26h5v1h-5zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h6v1h-6zM28 26h4v1h-4zM33 26h1v1h-1zM35 26h1v1h-1zM38 26h9v1h-9zM7 27h2v1h-2zM10 27h1v1h-1zM12 27h3v1h-3zM17 27h3v1h-3zM21 27h1v1h-1zM24 27h2v1h-2zM28 27h1v1h-1zM30 27h3v1h-3zM35 27h1v1h-1zM37 27h1v1h-1zM40 27h2v1h-2zM48 27h1v1h-1zM2 28h2v1h-2zM5 28h2v1h-2zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM34 28h2v1h-2zM38 28h1v1h-1zM40 28h1v1h-1zM42 28h2v1h-2zM45 28h1v1h-1zM47 28h1v1h-1zM0 29h3v1h-3zM7 29h5v1h-5zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM27 29h2v1h-2zM31 29h1v1h-1zM34 29h2v1h-2zM41 29h2v1h-2zM46 29h3v1h-3zM2 30h1v1h-1zM5 30h3v1h-3zM10 30h3v1h-3zM14 30h3v1h-3zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h2v1h-2zM27 30h1v1h-1zM29 30h1v1h-1zM34 30h1v1h-1zM38 30h7v1h-7zM46 30h1v1h-1zM48 30h1v1h-1zM2 31h1v1h-1zM10 31h1v1h-1zM14 31h2v1h-2zM18 31h2v1h-2zM21 31h3v1h-3zM25 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM38 31h2v1h-2zM41 31h2v1h-2zM44 31h2v1h-2zM47 31h1v1h-1zM0 32h1v1h-1zM3 32h6v1h-6zM11 32h1v1h-1zM15 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h3v1h-3zM38 32h1v1h-1zM40 32h1v1h-1zM43 32h3v1h-3zM47 32h1v1h-1zM0 33h3v1h-3zM7 33h1v1h-1zM10 33h3v1h-3zM14 33h3v1h-3zM24 33h1v1h-1zM27 33h3v1h-3zM32 33h2v1h-2zM36 33h1v1h-1zM39 33h1v1h-1zM42 33h1v1h-1zM45 33h1v1h-1zM0 34h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM6 34h4v1h-4zM11 34h1v1h-1zM13 34h1v1h-1zM19 34h2v1h-2zM22 34h8v1h-8zM31 34h1v1h-1zM37 34h1v1h-1zM40 34h2v1h-2zM44 34h1v1h-1zM0 35h3v1h-3zM4 35h1v1h-1zM8 35h1v1h-1zM15 35h2v1h-2zM19 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM27 35h1v1h-1zM32 35h3v1h-3zM36 35h2v1h-2zM39 35h5v1h-5zM46 35h1v1h-1zM48 35h1v1h-1zM0 36h3v1h-3zM4 36h4v1h-4zM9 36h1v1h-1zM11 36h1v1h-1zM14 36h2v1h-2zM17 36h1v1h-1zM24 36h2v1h-2zM27 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM35 36h2v1h-2zM38 36h2v1h-2zM42 36h3v1h-3zM46 36h1v1h-1zM48 36h1v1h-1zM0 37h1v1h-1zM3 37h2v1h-2zM9 37h3v1h-3zM16 37h1v1h-1zM18 37h3v1h-3zM26 37h2v1h-2zM29 37h1v1h-1zM38 37h4v1h-4zM44 37h2v1h-2zM47 37h1v1h-1zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h1v1h-1zM11 38h2v1h-2zM14 38h2v1h-2zM17 38h3v1h-3zM21 38h2v1h-2zM25 38h1v1h-1zM28 38h4v1h-4zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM44 38h4v1h-4zM1 39h3v1h-3zM7 39h2v1h-2zM10 39h3v1h-3zM16 39h7v1h-7zM25 39h2v1h-2zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM41 39h1v1h-1zM45 39h1v1h-1zM47 39h2v1h-2zM0 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h2v1h-2zM14 40h2v1h-2zM17 40h1v1h-1zM19 40h1v1h-1zM22 40h6v1h-6zM31 40h2v1h-2zM35 40h1v1h-1zM38 40h1v1h-1zM40 40h7v1h-7zM8 41h2v1h-2zM12 41h1v1h-1zM17 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM26 41h3v1h-3zM31 41h2v1h-2zM34 41h1v1h-1zM36 41h2v1h-2zM39 41h2v1h-2zM44 41h1v1h-1zM46 41h3v1h-3zM0 42h7v1h-7zM8 42h5v1h-5zM16 42h3v1h-3zM21 42h2v1h-2zM24 42h1v1h-1zM26 42h4v1h-4zM34 42h1v1h-1zM36 42h5v1h-5zM42 42h1v1h-1zM44 42h2v1h-2zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM14 43h1v1h-1zM17 43h2v1h-2zM20 43h1v1h-1zM22 43h1v1h-1zM26 43h6v1h-6zM36 43h1v1h-1zM40 43h1v1h-1zM44 43h1v1h-1zM47 43h1v1h-1zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM17 44h2v1h-2zM21 44h6v1h-6zM28 44h1v1h-1zM31 44h1v1h-1zM37 44h1v1h-1zM40 44h5v1h-5zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM8 45h2v1h-2zM11 45h3v1h-3zM15 45h1v1h-1zM17 45h2v1h-2zM21 45h1v1h-1zM23 45h1v1h-1zM25 45h3v1h-3zM30 45h1v1h-1zM33 45h1v1h-1zM36 45h2v1h-2zM39 45h6v1h-6zM48 45h1v1h-1zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM13 46h8v1h-8zM22 46h2v1h-2zM30 46h1v1h-1zM32 46h4v1h-4zM39 46h1v1h-1zM41 46h2v1h-2zM44 46h2v1h-2zM47 46h2v1h-2zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h4v1h-4zM14 47h2v1h-2zM19 47h1v1h-1zM22 47h2v1h-2zM26 47h3v1h-3zM31 47h1v1h-1zM34 47h4v1h-4zM39 47h2v1h-2zM43 47h4v1h-4zM0 48h7v1h-7zM8 48h3v1h-3zM14 48h2v1h-2zM18 48h4v1h-4zM23 48h2v1h-2zM27 48h1v1h-1zM29 48h2v1h-2zM33 48h1v1h-1zM36 48h1v1h-1zM40 48h2v1h-2zM46 48h3v1h-3z"/></svg></div>
         <p class="amt" id="tapeP"><b>Nu 49</b>type this amount in your bank app</p>
         <div class="remark"><span>Remark</span><b id="jRemark"></b><button class="btn ghost" type="button" id="copyCode">Copy</button></div>
         <span class="hidden" id="payCode"></span>
@@ -526,7 +531,18 @@ footer .help .card{margin-top:10px}
   <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p id="localTestNote" class="note" hidden>Run one device at a time. These tests never use a paid backup. Open the finished song to check playback.</p><div id="deviceTests" hidden><button type="button" class="btn ghost" id="testMac">Test Mac</button> <button type="button" class="btn ghost" id="testPC">Test desktop</button></div><p id="normalTestNote" class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
-  <div class="card hidden" id="oldCard" style="margin-bottom:14px"><label for="oldIds" style="margin-top:0">Bring back old orders</label><p class="note" style="margin:0 0 10px">Paste the order codes from the old site. Their songs and links come back as they were.</p><textarea id="oldIds" style="min-height:64px" placeholder="LZB3XN LZFJS1"></textarea><button class="btn dark" type="button" id="oldGo" style="margin-top:10px;width:100%">Bring them back</button></div>
+  <div class="card hidden" id="oldCard" style="margin-bottom:14px">
+    <label for="oldIds" style="margin-top:0">Check order history</label>
+    <p class="note">Enter up to 50 codes from the old sites, or leave blank to check the whole live database. This check changes nothing.</p>
+    <textarea id="oldIds" style="min-height:64px" placeholder="Order codes separated by spaces"></textarea>
+    <button class="btn dark" type="button" id="historyCheck" style="margin-top:10px;width:100%">Check live records</button>
+    <div id="historyReport" role="status" class="note" style="white-space:pre-line;overflow-wrap:anywhere;margin-top:12px"></div>
+    <p class="note">This checks stored files and links between records. Verify playback, bank deposits, member balances and original customer links separately before retiring either old site.</p>
+    <details><summary>Recover a finished Pages song</summary>
+      <p class="note">Enter up to 10 missing codes above. Copies public details and audio from Pages. Payment proofs, private contacts, edit keys and member accounts need a separate comparison. Existing orders stay untouched.</p>
+      <button class="btn ghost" type="button" id="oldGo">Copy finished songs by code</button>
+    </details>
+  </div>
   <div class="card" id="demoCard" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">Want to see what happens when someone pays? Add a pretend order from a buyer who paid Nu 49, then approve it.</p><button class="btn dark" type="button" id="demoPaid">Add a pretend paid order</button></div>
   <div class="stats" id="stats"></div>
   <div class="card hidden" id="moneyCard" style="margin-bottom:14px">
@@ -629,7 +645,16 @@ footer .help .card{margin-top:10px}
 /* ---------- settings ---------- */
 const PRICE = 49;            // Nu per song
 const SONG_COST = 14;        // Nu, rough music API cost per song (MiniMax Music on fal, ~$0.15)
-const API = /netlify\.app$|pages\.dev$|^lozey\.|localhost$|^127\./.test(location.hostname) ? '/api' : null; // live server only; the preview keeps orders on the phone
+// Never treat a preview or an old storefront as a live checkout.
+const LIVE_ORIGIN = 'https://lozey.samdhen.workers.dev';
+const LIVE = location.origin === LIVE_ORIGIN;
+const ARCHIVE = ['https://lozey.pages.dev','https://lozey.netlify.app'].includes(location.origin);
+const DEV = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const API = LIVE || ARCHIVE || DEV ? '/api' : null;
+const songRoute = h => /^(song|peek)-LZ[A-Z0-9]{4}$/.test(h);
+const destination = h => LIVE_ORIGIN + '/#' + (songRoute(h) || ['admin','club','wall','orders'].includes(h) ? h : 'make');
+// Only historical shares retain the original host. Drop all query strings and preview flags.
+const songLink = id => (ARCHIVE ? location.origin : LIVE_ORIGIN) + '/#song-' + encodeURIComponent(id);
 const STYLES = ['Rigsar pop','Rap','Boedra folk','Acoustic'];
 const VIBES = ['','Sweet','Mild','Medium spicy','Hot','Savage'];
 const KEY = 'lozey.orders.v1';
@@ -675,6 +700,18 @@ let style = STYLES[0];
 let soft = 0;       // how many times "make it softer" was pressed
 
 const $ = id => document.getElementById(id);
+if (!LIVE) {
+  $('originNotice').classList.remove('hidden');
+  $('originTitle').textContent = ARCHIVE ? 'Your earlier Lozey songs' : 'Preview only';
+  $('originDetail').textContent = ARCHIVE
+    ? 'Listen here. New orders and team access are on live Lozey. If you already paid, keep your code and contact the team. Please do not pay again.'
+    : 'Payments are disabled here. Start a new song on live Lozey to place an order.';
+  $('originLink').href = destination('make');
+  $('toPay').textContent = 'Open live Lozey';
+  for (const id of ['send','payNow','saveQR','shot']) $(id).disabled = true;
+} else {
+  $('qrPlain').src = 'mbob-qr.png';
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const code = () => 'LZ' + Math.random().toString(36).slice(2,6).toUpperCase();
 let tt; const toast = (m, bad) => { const t=$('toast'); t.textContent=m; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'), bad ? 7000 : Math.max(2600, m.length*55)); };
@@ -806,7 +843,7 @@ $('jchips').addEventListener('click', e => { const b = e.target.closest('button'
 $('f').addEventListener('submit', e => { e.preventDefault(); soft = 0; makeLyrics(); });
 $('again').addEventListener('click', () => makeLyrics());
 $('softer').addEventListener('click', () => { soft = Math.min(soft+1, 3); $('vibe').value = Math.max(1, +$('vibe').value - 1); tapeLabel(); makeLyrics(); });
-$('toPay').addEventListener('click', () => { if (cur) { payOpen = false; location.hash = 'pay'; } });
+$('toPay').addEventListener('click', () => { if (!LIVE) return location.assign(destination('make')); if (cur) { payOpen = false; location.hash = 'pay'; } });
 
 /* ---------- pay ---------- */
 { const a = $('smpAud'); let on = null;
@@ -820,6 +857,7 @@ $('toPay').addEventListener('click', () => { if (cur) { payOpen = false; locatio
 }
 $('copyCode').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('jRemark').textContent); toast('Code copied. Paste it in the remark.'); } catch (e) { toast('Copy did not work. Type the code instead.', 1); } });
 $('saveQR').addEventListener('click', async () => {
+  if (!LIVE || !cur || !payOpen || payPrice <= 0) return;
   const S = 1080, c = document.createElement('canvas'); c.width = S; c.height = 1350;
   const g = c.getContext('2d');
   g.fillStyle = '#111'; g.fillRect(0,0,S,1350);
@@ -840,6 +878,7 @@ $('saveQR').addEventListener('click', async () => {
 });
 let shotData = null, sending=false, shotSeq=0;
 $('shot').addEventListener('change', async e => {
+  if (!LIVE) return;
   const seq=++shotSeq;
   shotData=null; $('shotPrev').classList.add('hidden'); $('send').disabled=payPrice>0;
   const f = e.target.files?.[0]; if (!f) return;
@@ -855,21 +894,25 @@ $('shot').addEventListener('change', async e => {
   } catch(err) { toast('That file did not open as a picture. Try the screenshot again.'); }
 });
 $('send').addEventListener('click', async () => {
-  if (sending || !cur || (!shotData && payPrice > 0)) return;
-  if(API){ cur.submission ||= crypto.randomUUID(); sending=true; }
-  if (API) {
-    $('send').disabled = true; $('send').textContent = 'Sending...';
-    try {
-      const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, spice:cur.vibe, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
-      if (r.status === 412) { const q = (await r.json()).quote; if (q) club.quote = q; showPay(); toast('Your price changed to Nu '+payPrice+'. Check it and send again.', 1); return; }
-      if (r.status === 409) { toast((await r.json()).error || 'Contact the team with your payment code. Do not pay again.',1); return; }
-      if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
-      if (!r.ok) { const problem=await r.json().catch(()=>({})); toast(problem.error || 'Could not send. Retry with the same screenshot. Do not pay again.',1); return; }
-      try { cur.edit = (await r.json()).edit; } catch (e) {}
-    } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
-    finally { sending=false; $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
-  }
-  cur.status = 'checking'; cur.shot = API ? null : shotData; cur.paidAt = Date.now();
+  if (!LIVE || !API || !payOpen || sending || !cur || (!shotData && payPrice > 0)) return;
+  cur.submission ||= crypto.randomUUID();
+  sending=true;
+  $('send').disabled = true; $('send').textContent = 'Sending...';
+  try {
+    const r = await fetch(API+'/orders', {method:'POST', headers:clubHead(), body:JSON.stringify({...cur, spice:cur.vibe, shot:shotData||undefined, wa:$('wa').value, price:payPrice})});
+    if (r.status === 412) { const q = (await r.json()).quote; if (q) club.quote = q; showPay(); toast('Your price changed to Nu '+payPrice+'. Check it and send again.', 1); return; }
+    if (r.status === 409) { toast((await r.json()).error || 'Contact the team with your payment code. Do not pay again.',1); return; }
+    if (r.status === 422) { toast('These lyrics hit our "too mean" filter. Go back and make it softer.'); return; }
+    if (!r.ok) { const problem=await r.json().catch(()=>({})); toast(problem.error || 'Could not send. Retry with the same screenshot. Do not pay again.',1); return; }
+    const saved = await r.json().catch(() => null);
+    if (saved?.id !== cur.id || typeof saved.edit !== 'string' || !saved.edit) {
+      toast('Could not confirm this order. Keep the code and contact the team. Do not pay again.',1);
+      return;
+    }
+    cur.edit = saved.edit;
+  } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
+  finally { sending=false; $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
+  cur.status = 'checking'; cur.shot = null; cur.paidAt = Date.now();
   orders = orders.filter(o=>o.id!==cur.id); orders.unshift(cur); save();
   shotData = null; $('shot').value=''; $('shotPrev').classList.add('hidden'); $('send').disabled = true;
   const id = cur.id; cur = null; soft = 0;
@@ -1070,7 +1113,7 @@ function clearTeam(){
   ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
   try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
   for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','loginCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
-  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','refundRate','refundQueue','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
+  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','refundRate','refundQueue','promoList','promoDone','memberList','fbList','engine','credEng','tgNote','historyReport']) $(id).replaceChildren();
   for(const id of ['orderSearch','orderStatus','pass','oldIds','credUsd','ideaText']) $(id).value='';
   $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
   $('login').classList.remove('hidden'); $('loginNote').classList.add('hidden');
@@ -1151,13 +1194,36 @@ $('tgGo').addEventListener('click', async () => {
   } catch (err) { toast('Could not reach the server.', 1); }
   done(); adLoad();
 });
+$('oldIds').addEventListener('input', () => $('historyReport').replaceChildren());
+$('historyCheck').addEventListener('click', async () => {
+  const done = press($('historyCheck'), 'Checking…');
+  const ids = $('oldIds').value, account = adPass;
+  const current = () => adRole === 'owner' && account === adPass && ids === $('oldIds').value;
+  const report = $('historyReport');
+  report.replaceChildren();
+  try {
+    const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'history-check', ids})});
+    const d = await r.json();
+    if (!current()) return;
+    if (!r.ok) { report.textContent = d.error || 'Could not check records.'; return; }
+    const count = (n, label) => n + ' ' + label + (n === 1 ? '' : 's');
+    const lines = [
+      (ids.trim() ? 'Selected codes' : 'Live database') + ' · ' + count(d.orders, 'order') + ' · ' + count(d.tests, 'test') + ' counted separately',
+      'Audio stored for ' + d.recordings + ' of ' + count(d.ready, 'ready song') + ' · ' + count(d.proofs, 'payment image') + ' · ' + count(d.imported, 'import'),
+      d.flagged + ' to review' + (d.flagged > d.details.length ? ' (first 50 shown)' : ''),
+      ...d.details.map(item => item.id + ' · ' + item.status + ' · ' + (item.issues.join(', ') || 'No storage gaps found'))
+    ];
+    report.textContent = lines.join('\n');
+  } catch { if (current()) report.textContent = 'Check failed. Try again before making any changes.'; }
+  finally { done(); }
+});
 $('oldGo').addEventListener('click', async () => {
   const done = press($('oldGo'), 'Bringing them back…');
   try {
     const r = await fetch(API+'/admin', {method:'POST', headers:adHead(), body:JSON.stringify({action:'import-old', ids:$('oldIds').value})});
     const d = await r.json();
-    toast(r.ok ? `Brought back ${d.done.length} order${d.done.length===1?'':'s'}.${d.skipped.length?' '+d.skipped.length+' were already here.':''}${d.missing.length?' Not found: '+d.missing.join(', ')+'.':''}` : (d.error||'That did not work.'), !r.ok);
-    if (r.ok) $('oldIds').value = '';
+    toast(r.ok ? `Brought back ${d.done.length} order${d.done.length===1?'':'s'}.${d.skipped.length?' Skipped existing orders or files for '+d.skipped.join(', ')+'.':''}${d.missing.length?' No complete recording found for '+d.missing.join(', ')+'.':''}` : (d.error||'That did not work.'), !r.ok);
+    if (r.ok) $('historyReport').replaceChildren();
   } catch (err) { toast('Could not reach the server.', 1); }
   done(); adLoad();
 });
@@ -1173,7 +1239,6 @@ $('passShow').addEventListener('click', () => { const s = $('pass').type === 'pa
 $('logout').addEventListener('click', () => {clearTeam(); $('pass').focus(); toast('Logged out.');});
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
-const songLink = id => location.href.split('#')[0] + '#song-' + id;
 const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
 function paymentState(o){
   if(o.test) return 'Test';
@@ -1418,7 +1483,7 @@ $('adList').addEventListener('click', async e => {
 
 $('myList').addEventListener('click', async e => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
-  const url = location.href.split('#')[0] + '#song-' + b.dataset.copy;
+  const url = songLink(b.dataset.copy);
   try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to them.'); } catch(err) { toast('Copy did not work here. The link is: ' + url); }
 });
 
@@ -1453,7 +1518,8 @@ $('play').addEventListener('click', () => {
   }
   try { playing ? stopBeat() : playBeat(); } catch(e) { toast('This phone blocked the sound.'); } });
 $('copy').addEventListener('click', async () => {
-  const url = location.href.replace('#peek-','#song-');
+  if (!curSong) return;
+  const url = songLink(curSong.id);
   try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to them on their birthday.'); }
   catch(e) { toast('Copy did not work here. The link is: '+url); }
 });
@@ -1534,7 +1600,7 @@ async function makePoster(song){
       g.restore();
     }
     g.fillStyle = '#f2f2ec'; g.font = '600 46px Inter, system-ui, sans-serif'; g.fillText('Scan to hear the roast song 🎧', 540, 1240);
-    const link = location.href.split('#')[0] + '#song-' + song.id;
+    const link = songLink(song.id);
     try {
       const QR = (await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')).default;
       const q = document.createElement('canvas'); await QR.toCanvas(q, link, {width:420, margin:2, color:{dark:'#111111', light:'#ffffff'}});
@@ -1576,7 +1642,7 @@ function showSong(song, peek){
   }
   const mine = orders.find(o=>o.id===song.id);
   stickers = (song.stickers || mine?.stickers || []).map(t=>({...t}));
-  canDecor = !!peek && !!mine && (!API || !!mine.edit);
+  canDecor = !ARCHIVE && !!peek && !!mine && (!API || !!mine.edit);
   $('decor').classList.toggle('hidden', !canDecor); drawStickers();
   $('lockCard').classList.toggle('hidden', !locked);
   for (const id of ['songBody']) $(id).classList.toggle('hidden', locked);
@@ -1615,6 +1681,7 @@ Kadrinchey la for always being late
 Love you anyway, Pema, happy birthday`;
 const demoShot = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400"><rect width="320" height="400" rx="18" fill="#f4f4f0"/><rect width="320" height="70" rx="18" fill="#2e2e2e"/><text x="160" y="44" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="18" font-weight="700" fill="#c6ff00">PRETEND PAYMENT</text><text x="160" y="140" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="15" fill="#55554f">Demo only, no money moved</text><text x="160" y="205" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="44" font-weight="800" fill="#111">Nu 49</text><text x="160" y="250" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="15" fill="#111">Remark: ${id}</text><text x="160" y="330" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="13" fill="#55554f">Not a real bank screenshot</text></svg>`);
 function addDemoPaid(){
+  if (LIVE || ARCHIVE) return;
   const t = today0(), pad = n => String(n).padStart(2,'0');
   const id = code();
   const o = {id, name:'Pema', nick:'Momo Queen', jokes:'Always late. Sleeps in class.', vibe:3, lang:'mix', occ:'Birthday', style:'Rigsar pop', soft:0,
@@ -1632,7 +1699,7 @@ let club = { token: null, member: null, quote: null, rules: {guest:49, member:39
 try { club.token = localStorage.getItem(CLUB_KEY); } catch (e) {}
 const clubHead = () => ({'content-type':'application/json', ...(club.token ? {'x-member': club.token} : {})});
 async function clubLoad(){
-  if (!API) return;
+  if (!API || ARCHIVE) return;
   const token=club.token;
   try { const r = await fetch(API+'/members', {headers: clubHead(),cache:'no-store'}); if (!r.ok) return; const d = await r.json(); if(token!==club.token) return;
     club.rules = d.rules || club.rules; club.member = d.member; club.quote = d.quote; club.claims = d.claims || [];
@@ -1644,6 +1711,7 @@ async function clubLoad(){
   if (location.hash==='#orders') myList();
 }
 function showPay(){
+  if (!LIVE) return;
   const q = club.quote || {price: club.rules.guest, free:false, member:false, credit:0};
   payPrice = API ? q.price : 49;
   const pre = false; // the QR with Nu 49 built in was refused by mBoB (Dec 20), so always show the bank's own QR
@@ -1665,7 +1733,7 @@ function showPay(){
   $('checkout').classList.toggle('hidden', payOpen); $('payStep').classList.toggle('hidden', !payOpen);
   if (!payOpen && payPrice > 0) $('payH').textContent = 'Checkout';
 }
-$('payNow').addEventListener('click', () => { payOpen = true; showPay(); $('payStep').scrollIntoView({behavior:'smooth', block:'start'}); });
+$('payNow').addEventListener('click', () => { if (!LIVE) return; payOpen = true; showPay(); $('payStep').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('coBack').addEventListener('click', () => { location.hash = 'make'; });
 
 let joinMode = true;
@@ -1829,8 +1897,20 @@ clubLoad();
 let fromServer = null;
 function route(){
   stopBeat();
-  if (!API && location.hash === '#demo-paid') { addDemoPaid(); return; }
-  const h = location.hash.slice(1) || 'make';
+  let h = location.hash.slice(1) || (ARCHIVE && orders.length ? 'orders' : 'make');
+  // Keep old browser history on its own origin. Never forward local storage, query strings,
+  // arbitrary fragments, payment data or login credentials to another host.
+  if (location.origin === 'https://lozey.urna.works' ||
+      (ARCHIVE && h !== 'orders' && !songRoute(h) && h !== 'pay')) {
+    location.replace(destination(h));
+    return;
+  }
+  if (!LIVE) {
+    $('originLink').href = destination(ARCHIVE && !songRoute(h) ? 'make' : h);
+    if (ARCHIVE && h === 'pay') h = 'orders';
+    if (!DEV && !ARCHIVE) h = 'make';
+    if (h === 'pay') h = 'make';
+  }
   let song = /^(song|peek)-/.test(h) ? orders.find(o=>o.id===h.slice(5)) : null;
   if (/^(song|peek)-/.test(h) && API && fromServer?.id===h.slice(5)) song = fromServer;
   else if (/^(song|peek)-/.test(h) && API && (!song || song.status!=='ready' || !('audio' in song))) {
@@ -1842,7 +1922,7 @@ function route(){
     }).catch(()=>toast('Could not load the song. Check your internet.'));
     song = null;
   }
-  const view = song ? 'song' : (h==='pay' && !cur) ? 'make' : h==='wall' ? 'club' : (['make','pay','orders','admin','club'].includes(h) ? h : 'make');
+  const view = song ? 'song' : ARCHIVE ? 'orders' : (h==='pay' && !cur) ? 'make' : h==='wall' ? 'club' : (['make','pay','orders','admin','club'].includes(h) ? h : 'make');
   for (const v of ['make','pay','orders','admin','song','club']) $('v-'+v).classList.toggle('hidden', v!==view);
   for (const n of ['make','orders','admin','club']) $('n-'+n).classList.toggle('on', n===view);
   if (view!=='club') wallAud?.pause();

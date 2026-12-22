@@ -1,4 +1,4 @@
-# Lozey moved to Cloudflare Pages (Dec 20, 2026). This stops Netlify from building, so pushes don't use its credits.
+# Historical deploy only. The lozey Cloudflare Worker is the single live application.
 [build]
   publish = "public"
   ignore = "exit 0"
