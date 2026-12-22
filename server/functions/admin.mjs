@@ -3,7 +3,7 @@ import { localMode, enqueue, backup } from './local.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
-import { orders, songs, json, ID_RE, blocked, adminOk, adminWho, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
+import { orders, songs, json, ID_RE, blocked, adminOk, adminWho, adminNames, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 
 // A tap on Paid / Not paid in the Telegram group reaches here from /api/telegram, which logs in as the owner
 // and names the person who tapped. Only the owner login can name someone else.
@@ -81,6 +81,20 @@ async function begin(req, o, engine) {
   return json(o);
 }
 
+
+// Team login record: when each person last opened the Team page and how many separate visits.
+// A visit is counted after 30 minutes away. Only Samdhen's login can see it.
+async function noteLogin(me) {
+  if (!me || me === 'unset') return;
+  const now = Date.now();
+  const all = (await settings().get('logins', { type: 'json' }).catch(() => null)) || {};
+  const r = all[me] || { first: now, last: 0, visits: 0 };
+  if (now - r.last < 10 * 60e3) return;
+  if (now - r.last > 30 * 60e3) r.visits = (r.visits || 0) + 1;
+  r.last = now; all[me] = r;
+  await settings().setJSON('logins', all);
+}
+
 export default async (req) => {
   const ok = adminOk(req);
   if (ok === 'unset') return json({ error: 'ADMIN_PASSWORD is not set in Cloudflare yet' }, 501);
@@ -96,6 +110,7 @@ export default async (req) => {
       const shot=await shots().get(id);
       return Response.json(shot?{shot}:{error:'No screenshot saved for this order'},{status:shot?200:404,headers:{'cache-control':'no-store'}});
     }
+    await noteLogin(me).catch(e => console.log('login log', String(e).slice(0, 120)));
     const scopes=['lozey-members','lozey-promos','lozey-settings'];
     if(can(role,'money') || can(role,'orders')) scopes.push('lozey-orders');
     if(can(role,'feedback')) scopes.push('lozey-ideas');
@@ -113,6 +128,7 @@ export default async (req) => {
       if(first) out.orders.find(o=>o.id===first.id).shot=await shots().get(first.id);
     }
     else if (can(role, 'money')) out.orders = list.map(STRIP);
+    if (role === 'owner') out.logins = { seen: (await settings().get('logins', { type: 'json' }).catch(() => null)) || {}, team: adminNames() };
     if (can(role, 'credits')) out.credits = await creditState(list).catch(() => []);
     if (can(role, 'orders') || can(role, 'tools')) {
       if (localMode()) Object.assign(out,{engines:[{id:'local',name:'Local ACE-Step',costNu:0}],defaultEngine:'local',falReady:true});

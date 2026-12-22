@@ -64,6 +64,8 @@ function adminList() {
   }
   return out;
 }
+// Names of everyone who has a team password set (no passwords), for Samdhen's login list.
+export const adminNames = () => adminList().map(([n]) => n);
 export function adminWho(req) {
   const list = adminList();
   if (!list.length) return 'unset';

@@ -512,6 +512,7 @@ footer .help .card{margin-top:10px}
   <div class="btns hidden" id="adBar" style="margin:0 0 10px"><button class="btn dark" type="button" id="syncTeam">Refresh</button><button class="btn ghost" type="button" id="logout">Switch account / log out</button></div>
   <p class="note" role="status" id="syncState"></p><p class="note hidden" id="adWho" style="margin:0 0 10px"></p>
   <div class="adtabs hidden" id="adTabs" role="tablist"></div>
+  <div class="card hidden" id="loginCard" style="margin-bottom:14px"><label style="margin-top:0">Team logins</label><p class="note" style="margin:0 0 8px">Who opened the Team page and when. Only you can see this. Started Dec 22.</p><div id="loginList"></div></div>
   <div class="card hidden" id="clubCard" style="margin-bottom:14px"><label style="margin-top:0">Lozey Dheytshen</label><div class="stats" id="clubStats" style="margin:8px 0 0"></div></div>
   <div class="card hidden" id="engCard" style="margin-bottom:14px"><label for="engine" style="margin-top:0">Song maker</label><select id="engine"></select><p class="note" id="engNote">Approving uses the song maker picked here.</p><details class="tools" id="testTools"><summary>Test tools</summary><p id="localTestNote" class="note" hidden>Run one device at a time. These tests never use a paid backup. Open the finished song to check playback.</p><div id="deviceTests" hidden><button type="button" class="btn ghost" id="testMac">Test Mac</button> <button type="button" class="btn ghost" id="testPC">Test desktop</button></div><p id="normalTestNote" class="note">A test song costs the same as a real one and does not count as takings.</p><button class="btn ghost" type="button" id="testSong">Make a test song (Pema roast)</button></details></div>
   <div class="card hidden" id="tgCard" style="margin-bottom:14px"><label style="margin-top:0">Order alerts on Telegram</label><p class="note" id="tgNote" style="margin:0 0 10px"></p><button class="btn ghost" type="button" id="tgGo">Connect Telegram group</button></div>
@@ -936,7 +937,16 @@ function showTab(t){
   show('rulesCard', t==='settings' && areas.includes('settings')); show('tgCard', t==='settings' && areas.includes('tools')); show('oldCard', t==='settings' && adRole==='owner');
   show('slangCard', (t==='promos' && areas.includes('promos')) || (t==='settings' && areas.includes('settings')));
   $('testTools').classList.toggle('hidden', !areas.includes('tools'));
+  show('loginCard', t==='overview' && adRole==='owner'); if (t==='overview' && adRole==='owner') renderLogins();
   show('ideaCard', t==='overview'); show('fbBox', t==='feedback'); if (t==='feedback') renderFb();
+}
+function renderLogins(){
+  const L = adData.logins || {seen:{}, team:[]}, seen = L.seen || {};
+  const names = [...new Set([...(L.team||[]), ...Object.keys(seen)])];
+  const when = t => new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Thimphu',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  names.sort((a,b)=>(seen[b]?.last||0)-(seen[a]?.last||0));
+  $('loginList').innerHTML = names.length ? names.map(n=>{ const r=seen[n]; const who=n==='randombhutanese'?'You':esc(n);
+    return `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line,#e5e2d8)"><b>${who}</b><span class="note" style="margin:0;text-align:right">${r?`Last: ${when(r.last)} · ${r.visits||1} visit${(r.visits||1)>1?'s':''}`:'Not logged in yet'}</span></div>`; }).join('') : '<p class="empty">No team passwords set.</p>';
 }
 const fbWaiting = () => (adData.feedback||[]).filter(i=>i.state==='waiting').length;
 const FB_PRIO = {1:'🔴 Fix now', 2:'🟡 Soon', 3:'⚪ Later'};
@@ -1034,7 +1044,7 @@ let loadId=0, syncing=false;
 function clearTeam(){
   ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
   try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
-  for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
+  for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','loginCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
   for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','promoList','promoDone','memberList','fbList','engine','credEng','tgNote']) $(id).replaceChildren();
   for(const id of ['orderSearch','orderStatus','pass','oldIds','credUsd','ideaText']) $(id).value='';
   $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
