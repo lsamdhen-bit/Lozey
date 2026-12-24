@@ -6,6 +6,14 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 // hostname is a registrar redirect. Never derive webhook addresses from callers.
 export const LIVE_ORIGIN = 'https://lozey.samdhen.workers.dev';
 export const PRICE = 49;
+// Buyers can ask for a refund for this many days, counted from when they paid.
+// Orders paid before the window was announced keep the earlier terms.
+export const REFUND_DAYS = 7;
+export const REFUND_WINDOW_FROM = Date.parse('2026-12-24T12:00:00Z');
+export const refundUntil = o => {
+  const paid = o.paidAt || o.created || 0;
+  return paid >= REFUND_WINDOW_FROM ? paid + REFUND_DAYS * 864e5 : null;
+};
 export const STYLES = ['Rigsar pop', 'Rap', 'Boedra folk', 'Acoustic'];
 export const OCCS = ['Birthday', 'Farewell', 'Graduation', 'Just because'];
 export const MODEL = 'fal-ai/minimax-music/v2.6';

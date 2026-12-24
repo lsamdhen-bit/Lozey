@@ -1,7 +1,7 @@
 // Finance records a manual return to the original payer. No bank or provider calls.
 import { getStore } from './store.mjs';
 import { members } from './club.mjs';
-import { json, orders } from './shared.mjs';
+import { json, orders, refundUntil } from './shared.mjs';
 
 const shift = 6 * 3600000;
 const localDay = ms => new Date(ms + shift).toISOString().slice(0,10);
@@ -43,8 +43,11 @@ export async function resolveFailure(o, b, me, now = Date.now()) {
   if (b.action === 'refund-open') {
     if (!cash || prev) return conflict();
     if (b.depositChecked !== true) return invalid('Match the code, amount and payer in mBoB first.');
+    // The window is for the buyer's request. A request made in time can still be settled later.
+    const until = refundUntil(o), late = !!until && now > until;
+    if (late && b.askedInTime !== true) return invalid('The refund window for this order closed on '+localDay(until)+'. Continue only if the buyer asked before then.');
     if (o.creditUsed && !await members().get(o.memberId,{type:'json'})) return conflict();
-    const refund = {state:'pending', amount:o.price, openedAt:now, openedBy:me, target:targetDay(now)};
+    const refund = {state:'pending', amount:o.price, openedAt:now, openedBy:me, target:targetDay(now), ...(late ? {askedInTime:true} : {})};
     if (!await orders().compareJSON(o.id,before,{...o,refund})) return conflict();
     return json({id:o.id,refund});
   }

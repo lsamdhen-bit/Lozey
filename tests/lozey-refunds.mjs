@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import admin from '../server/functions/admin.mjs';
 import memberApi from '../server/functions/members.mjs';
-import { orders, publicView, checkSong } from '../server/lib/shared.mjs';
+import { orders, publicView, checkSong, refundUntil } from '../server/lib/shared.mjs';
 import { members } from '../server/lib/club.mjs';
 import { targetDay, resolveFailure, financeReferences } from '../server/lib/refunds.mjs';
 
@@ -135,10 +135,10 @@ check(value(0,'paid_nu')==='49' && value(0,'refunded_nu')==='49' && value(0,'net
 check(value(1,'refunded_nu')==='29' && value(1,'credit_returned_nu')==='10' && value(2,'free_song_returned')==='yes','mixed and reward CSV');
 check(value(3,'net_nu')==='49' && value(3,'pending_nu')==='49' && value(4,'remakes_agreed')==='1','pending and remake CSV');
 
-const elements={orderSearch:{value:''},orderStatus:{value:'pending'},adList:{},stats:{},historyCount:{},refundQueue:{},myList:{}};
+const elements={orderSearch:{value:''},orderStatus:{value:'pending'},adList:{},stats:{},historyCount:{},refundQueue:{},savedNote:{},myList:{}};
 const paint=new Function('srv','$','adData','visibleOrders',
   "const API=true,adRole='finance',adPass=null,areas=['orders'],falReady=true,esc=String,ago=()=>'',SPICE=()=>'';"+
-  segment('const PILL =','function visibleOrders')+segment('function myList()','let srv =')+
+  segment('const BUYER_MSG =','function visibleOrders')+segment('function myList()','let srv =')+
   helpers+segment('function historyMatches',"$('orderSearch').oninput")+
   segment('const whoOf =','document.addEventListener')+
   segment('function adList()',"$('adList').addEventListener('click'")+
@@ -154,6 +154,29 @@ check(!render('pending','Phuntsho').includes('refund-complete'),'second handler 
 check(render('refunded').includes('MOCK-0001') && !render('refunded').includes('data-retry'),'no refunded retry control');
 check(render('review').includes(remake) && !render('review').includes(guest),'24 hour filter');
 check(elements.myList.innerHTML.includes('Refunded') && elements.myList.innerHTML.includes('Refund pending') && !elements.myList.innerHTML.includes('MOCK-'),'buyer status without reference');
+
+// Refund window: 7 days from payment, and only for orders paid since it was announced.
+const w0=Date.parse('2026-12-24T12:00:00Z'), day=864e5;
+const fresh=await seed('LZW001',{paidAt:w0+1000,created:w0+1000}), older=await seed('LZW002',{paidAt:w0-1000,created:w0-1000});
+check(refundUntil(fresh)===w0+1000+7*day && refundUntil(older)===null,'window counts from payment');
+const ask=(o,at,extra={})=>resolveFailure(o,{...open(o.id),...extra},'Sus',at);
+check((await ask(fresh,w0+7*day+5000)).status===400,'late refund needs an in-time request');
+check((await ask(fresh,w0+7*day+5000,{askedInTime:true})).status===200 && (await read('LZW001')).refund.askedInTime===true,'in-time request settled later');
+check((await ask(older,w0+30*day)).status===200,'earlier orders keep earlier terms');
+const intime=await seed('LZW003',{paidAt:w0+1000,created:w0+1000});
+check((await ask(intime,w0+6*day)).status===200 && !('askedInTime' in (await read('LZW003')).refund),'inside the window');
+
+// Buyer messages: exact words, one entry per kind, order access only, never automatic.
+const buyer=await seed('LZW004',{status:'ready',hasAudio:true,wa:'97500000001'});
+await status('sus',{action:'msg-opened',id:buyer.id,kind:'ready'},200,'record opened message');
+await status('sus',{action:'msg-opened',id:buyer.id,kind:'other'},400,'known messages only');
+await status('visi',{action:'msg-opened',id:buyer.id,kind:'ready'},403,'order access needed');
+const told=(await (await request('sus')).json()).orders.find(o=>o.id===buyer.id);
+check(told.msgs.ready.by==='Sus' && JSON.stringify(await read(buyer.id))===JSON.stringify(buyer),'log kept apart from the order');
+const words=new Function('esc','songLink',segment('const BUYER_MSG =','const PILL =')+segment('const sendText =','function paymentState')+helpers+';return {buyerMsg,BUYER_MSG}')(String,id=>'https://x/#song-'+id);
+check(decodeURIComponent(words.buyerMsg({...buyer,status:'ready'},'ready')).includes('?text=Your song is ready,\nhttps://x/#song-LZW004'),'ready words with link');
+check(decodeURIComponent(words.buyerMsg({...buyer,status:'checking'},'paid')).includes('?text=Got your payment, your song unlocks within a few hours."'),'payment words');
+check(!words.buyerMsg({...buyer,price:0},'paid') && !words.buyerMsg({...buyer,wa:''},'paid'),'no payment message without a payment or number');
 
 // Strategy sees aggregate totals without ever rendering the private order controls.
 const strategy=await (await request('visi')).json();

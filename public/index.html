@@ -414,7 +414,7 @@ footer .help .card{margin-top:10px}
       <p style="margin:0" id="coFor"></p>
       <div class="lyrics" id="coLyrics" style="margin-top:10px"></div>
       <div class="btns"><button class="btn ghost" type="button" id="coBack">Change the lyrics</button></div>
-      <p class="note" id="refundNotice">If we cannot deliver within 24 hours, you can choose a full refund to the paying account or a free remake at an agreed time. We aim to return payments within three working days of the decision. Keep your order code.</p>
+      <p class="note" id="refundNotice">If we cannot deliver within 24 hours, you can choose a full refund to the paying account or a free remake at an agreed time. You can ask for a refund for 7 days from when you pay. We aim to return payments within three working days of the decision. Keep your order code.</p>
       <button class="btn go" type="button" id="payNow">Pay Nu 49</button>
     </div>
     <div id="payStep" class="hidden">
@@ -440,7 +440,7 @@ footer .help .card{margin-top:10px}
     <img id="shotPrev" class="shot hidden" alt="Your payment screenshot">
     <label for="wa">Your WhatsApp number <span class="note">(<span class="ph" title="Placeholder: optional or required">optional</span>)</span></label>
     <input id="wa" type="tel" inputmode="tel" maxlength="16" placeholder="17 12 34 56" autocomplete="tel">
-    <p class="note" style="margin:4px 0 0">We send the song there.</p>
+    <p class="note" style="margin:4px 0 0">We only message you there about this order.</p>
     <button class="btn go" id="send" type="button" disabled>Send for checking</button>
     <p class="note">Your song is ready <span class="ph" title="Placeholder: how soon">within a few hours</span> after we see your payment.</p>
     </div>
@@ -575,6 +575,7 @@ footer .help .card{margin-top:10px}
     </div>
     <p class="note" id="historyCount" role="status" style="margin:8px 0 0"></p>
     <p class="note" id="refundQueue"></p>
+    <p class="note" id="savedNote"></p>
   </div>
   <div id="adList"></div>
   <div class="hidden" id="promoBox">
@@ -632,6 +633,7 @@ footer .help .card{margin-top:10px}
   <p>Message @randombhutanese with your order code and we'll sort it out.</p>
   <h3>Refunds</h3>
   <p>If we can't match your payment or can't make your song, we refund the amount you paid to the account you paid from.</p>
+  <p>You can ask for a refund for 7 days from when you pay.</p>
   <p>For a paid song still undelivered after 24 hours, ask for a full refund or choose a free remake at an agreed time. We aim to complete refunds within three working days of the decision. Please do not pay twice.</p>
   <h3>Your friend's info</h3>
   <p>We only use the names and jokes you type to write and sing this song. They're kept with your order so the song link works. We never post them anywhere. Keep jokes to habits and stories, nothing about looks, and nothing your friend would really be hurt by.</p>
@@ -909,7 +911,7 @@ $('send').addEventListener('click', async () => {
       toast('Could not confirm this order. Keep the code and contact the team. Do not pay again.',1);
       return;
     }
-    cur.edit = saved.edit;
+    cur.edit = saved.edit; cur.price = saved.price;
   } catch (err) { toast('Could not send just now. Check your internet and try again.'); return; }
   finally { sending=false; $('send').textContent = 'Send for checking'; $('send').disabled = !shotData && payPrice > 0; }
   cur.status = 'checking'; cur.shot = null; cur.paidAt = Date.now();
@@ -917,7 +919,7 @@ $('send').addEventListener('click', async () => {
   shotData = null; $('shot').value=''; $('shotPrev').classList.add('hidden'); $('send').disabled = true;
   const id = cur.id; cur = null; soft = 0;
   $('preview').classList.add('hidden'); $('f').reset(); style = STYLES[0]; tapeLabel(); bdayToggle();
-  toast(payPrice > 0 ? 'Sent. We\'ll check your payment for ' + id + '.' : 'Sent. Your song for ' + id + ' is on its way to the team.');
+  toast(payPrice > 0 ? BUYER_MSG.paid : 'Sent. Your song for ' + id + ' is on its way to the team.');
   clubLoad();
   location.hash = 'orders';
 });
@@ -934,6 +936,8 @@ $('slangSave').addEventListener('click', async () => {
   done();
 });
 $('slangReset').addEventListener('click', () => { $('slang').value = SLANG0; });
+// The exact words buyers get, on their order page and in the team's WhatsApp messages.
+const BUYER_MSG = {paid:'Got your payment, your song unlocks within a few hours.', ready:'Your song is ready,'};
 const PILL = {checking:['Checking payment','wait'], making:['Making song','wait'], ready:['Ready','ready'], rejected:['Payment not found','rej'], failed:['Song hit a problem','rej']};
 const returnLabels={pending:['Refund pending','wait'],refunded:['Refunded','ready'],restored:['Benefit returned','ready']};
 const buyerPill=o=>returnLabels[o.refundState]||PILL[o.status];
@@ -968,6 +972,7 @@ async function refreshMine(manual=false){
       if(!r.ok) throw Error();
       const s=await r.json();
       if(s.status!==o.status || s.audio!==o.audio || s.refundState!==o.refundState){
+        if(s.status==='ready' && o.status!=='ready') toast('Your song is ready.');
         Object.assign(o,s);changed=true;
       }
     }catch{missed=true;}
@@ -984,6 +989,9 @@ function myList(){
   $('myList').innerHTML = l.length ? l.map(o=>`<div class="card order">
     <div><h3 style="font-size:17px">${esc(o.title)}</h3><small class="note">${esc(o.id)} · for ${esc(o.name)} · ${ago(o.paidAt||o.created)}</small></div>
     <span class="pill ${buyerPill(o)[1]}">${buyerPill(o)[0]}</span>
+    ${['checking','making'].includes(o.status)&&o.price>0?`<p style="grid-column:1/-1;margin:4px 0 0">${BUYER_MSG.paid}</p>`:''}
+    ${o.status==='ready'?`<p style="grid-column:1/-1;margin:4px 0 0">Your song is ready, <a href="#peek-${esc(o.id)}">open it here</a>.</p>`:''}
+    ${['checking','making','failed'].includes(o.status)&&o.price>0&&!o.refundState&&refundUntil(o)>Date.now()?`<p class="note" style="grid-column:1/-1">You can ask for a refund until ${dayMon(refundUntil(o))}.</p>`:''}
     ${o.status==='ready'?`<div class="btns" style="grid-column:1/-1;margin-top:4px"><a class="btn dark" href="#peek-${esc(o.id)}">Listen now</a><button class="btn ghost" type="button" data-copy="${esc(o.id)}">Copy link to send</button></div>`:''}
     ${o.lock&&o.bday&&surpriseDate(o)>today0()?`<p class="note" style="grid-column:1/-1">Your shared page opens on ${(d=>d.getDate()+' '+MON[d.getMonth()])(surpriseDate(o))}.</p>`:''}
     ${o.status==='failed'?`<p class="note" style="grid-column:1/-1">${failureNotice(o)}</p>`:''}
@@ -1113,7 +1121,7 @@ function clearTeam(){
   ++loadId; clearInterval(poll); adPass=null; adRole=null; adTab=null; adData={}; areas=[]; srv=[]; credits=[]; engines=[]; engine=null; adLoad.hi=false;
   try {sessionStorage.removeItem('lozey.admin');localStorage.removeItem('lozey.isAdmin');} catch {}
   for(const id of ['orderTools','adBar','adWho','adTabs','stats','adList','engCard','tgCard','oldCard','loginCard','clubCard','moneyCard','promoBox','rulesCard','slangCard','ideaCard','fbBox']) $(id).classList.add('hidden');
-  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','refundRate','refundQueue','promoList','promoDone','memberList','fbList','engine','credEng','tgNote','historyReport']) $(id).replaceChildren();
+  for(const id of ['adWho','adTabs','syncState','stats','adList','clubStats','credList','byAdmin','refundRate','refundQueue','savedNote','promoList','promoDone','memberList','fbList','engine','credEng','tgNote','historyReport']) $(id).replaceChildren();
   for(const id of ['orderSearch','orderStatus','pass','oldIds','credUsd','ideaText']) $(id).value='';
   $('pass').type='password'; $('passShow').textContent='Show'; $('passShow').setAttribute('aria-pressed','false');
   $('login').classList.remove('hidden'); $('loginNote').classList.add('hidden');
@@ -1239,7 +1247,7 @@ $('passShow').addEventListener('click', () => { const s = $('pass').type === 'pa
 $('logout').addEventListener('click', () => {clearTeam(); $('pass').focus(); toast('Logged out.');});
 $('passGo').addEventListener('click', () => { if (!$('pass').value.trim()) { $('loginNote').classList.remove('hidden'); $('loginNote').textContent = 'Type your password first.'; return; } adPass = $('pass').value; $('pass').value=''; const done = press($('passGo'), 'Checking…'); adLoad().finally(done); });
 $('pass').addEventListener('keydown', e => { if (e.key==='Enter') $('passGo').click(); });
-const sendText = o => `Kuzu zangpo la! Your Lozey roast song for ${o.name} is ready 🎧 ${songLink(o.id)} Open it on the phone you ordered from to add stickers and save the story picture.`;
+const sendText = o => BUYER_MSG.ready+'\n'+songLink(o.id);
 function paymentState(o){
   if(o.test) return 'Test';
   if(o.status==='rejected') return 'Payment not found';
@@ -1253,6 +1261,25 @@ function approvedNu(o){return paymentState(o)==='Payment approved' ? o.price : 0
 function needsHelp(o){return o.status==='failed' && approvedNu(o)>0 && !o.refund;}
 // Keep the bank outcome independent from both the song and original approval.
 function refundDay(ms) { return new Date(ms+21600000).toISOString().slice(0,10); }
+// Same rule as the server: 7 days from payment, for orders paid since the window was announced.
+function refundUntil(o) {
+  const paid=o.paidAt||o.created||0;
+  return paid>=Date.parse('2026-12-24T12:00:00Z') ? paid+7*86400000 : 0;
+}
+function dayMon(ms) { return new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Thimphu'}); }
+// One tap opens WhatsApp with the message typed. The teammate still presses send there.
+function buyerMsg(o,kind) {
+  if (o.test || (kind==='paid' && !(o.price>0))) return '';
+  const id=esc(o.id), m=o.msgs?.[kind];
+  if (!o.wa) return kind==='ready' ? '<button class="btn dark" type="button" data-send="'+id+'">Send to buyer</button>' : '';
+  const text=kind==='paid' ? BUYER_MSG.paid : sendText(o);
+  return '<a class="btn '+(m||kind==='paid'?'ghost':'dark')+'" target="_blank" rel="noopener" data-msg="'+kind+'" data-id="'+id+'" href="https://wa.me/'+esc(o.wa)+'?text='+encodeURIComponent(text)+'">'+
+    (kind==='paid' ? 'WhatsApp: got your payment' : 'Send on WhatsApp')+'</a>';
+}
+function msgNote(o,kind) {
+  const m=o.msgs?.[kind];
+  return m ? '<p class="note">WhatsApp opened by '+esc(m.by||'the team')+' on '+dayMon(m.at)+'. Check the chat there before sending again.</p>' : '';
+}
 function refundedNu(o){return o.refund?.state==='refunded' ? o.refund.amount : 0;}
 function reviewDue(o){
   return !o.refund && ['failed','making'].includes(o.status) && approvedNu(o)>0 &&
@@ -1276,7 +1303,8 @@ function resolutionCard(o){
   if (f?.state==='restored') return '<p class="note">Returned '+esc(credit)+' · '+esc(f.completedBy)+' · '+refundDay(f.completedAt)+'. No bank payment.</p>';
   if (f?.state==='refunded') return '<div class="resolution"><b>Refunded · Nu '+f.amount+'</b><p class="note">'+esc(f.sentOn)+' · '+esc(f.completedBy)+
     (o.transferReference?' · Bank ref '+esc(o.transferReference):'')+(credit?' · Returned '+esc(credit):'')+'</p></div>';
-  const form=(action,fields,button)=>'<form class="refundForm" data-action="'+action+'" data-id="'+id+'" autocomplete="off">'+fields+
+  const until=refundUntil(o), late=!!until && Date.now()>until;
+  const form=(action,fields,button,extra='')=>'<form class="refundForm" data-action="'+action+'" data-id="'+id+'" autocomplete="off">'+fields+extra+
     '<button type="submit" class="btn dark">'+button+'</button><p class="note" role="status"></p></form>';
   const check=label=>'<label class="verify"><input type="checkbox" required name="verified"> <span>'+label+'</span></label>';
   if (f?.state==='pending'){
@@ -1297,9 +1325,10 @@ function resolutionCard(o){
     '<details data-resolution><summary>Return '+esc(credit)+'</summary>'+form('restore-benefit',check('Close '+id+' without a remake. No money was received.'),'Return benefit')+'</details>':'';
   return '<div class="resolution"><b>'+(reviewDue(o)?'24-hour review due':'Payment approved · song failed')+'</b>'+
     '<p>Do not charge again. Offer a full refund or agree a new delivery time if the buyer prefers a free remake.</p>'+
+    (until?'<p class="note">'+(late?'The 7-day refund window closed on ':'The buyer can ask for a refund until ')+dayMon(until)+'.</p>':'')+
     (adData.canRefund?'<details data-resolution><summary>Start refund · Nu '+o.price+'</summary>'+
       form('refund-open',check('I matched '+id+' and Nu '+o.price+' to the deposit in mBoB, checked for an earlier return and confirmed a refund is due.'),
-        'Assign refund to me')+'<p class="note">Wait until the pending refund appears under your name before using mBoB. This stops retries.</p></details>':
+        'Assign refund to me',late?'<label class="verify"><input type="checkbox" required name="intime"> <span>The buyer asked for this refund on or before '+dayMon(until)+'.</span></label>':'')+'<p class="note">Wait until the pending refund appears under your name before using mBoB. This stops retries.</p></details>':
         '<p class="note">Finance handles the return in mBoB.</p>')+'</div>';
 }
 $('adList').addEventListener('submit',async e=>{
@@ -1311,7 +1340,7 @@ $('adList').addEventListener('submit',async e=>{
   if(!o || !adData.canRefund || !API || button.disabled || !form.reportValidity()) return;
   const checked=form.elements.verified.checked, pass=adPass;
   const body={id,action,amount:o.price};
-  if(action==='refund-open') body.depositChecked=checked;
+  if(action==='refund-open') Object.assign(body,{depositChecked:checked,askedInTime:!!form.elements.intime?.checked});
   if(action==='restore-benefit') body.restoreConfirmed=checked;
   if(action==='refund-complete') Object.assign(body,{bankConfirmed:checked,reference:form.elements.reference.value.trim(),sentOn:form.elements.sentOn.value});
   const done=press(button,'Saving…'), msg=form.querySelector('[role="status"]');
@@ -1413,6 +1442,8 @@ function adList(){
   const paid = all.filter(o=>approvedNu(o)>0);
   const m = refundSummary(all);
   $('refundQueue').textContent=all.filter(needsHelp).length+' unresolved paid failures · '+all.filter(o=>o.refund?.state==='pending').length+' pending refunds · '+all.filter(reviewDue).length+' due for review';
+  const saved=all.filter(o=>!o.test && !o.imported).map(o=>o.created||o.paidAt||0).sort((a,b)=>b-a);
+  $('savedNote').textContent=saved.length?'Newest saved order: '+new Date(saved[0]).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Thimphu'})+' · '+saved.filter(t=>Date.now()-t<7*86400000).length+' in the last 7 days':'No orders saved yet.';
   $('stats').innerHTML = [['To check', all.filter(o=>!o.test && o.status==='checking').length],['Payments approved', paid.length],['Gross approved', 'Nu '+m.gross],['Paid failures to resolve',all.filter(needsHelp).length],
     ['Pending refunds','Nu '+m.pending],['Refunded','Nu '+m.refunded],['Net approved','Nu '+m.net],['24-hour review',all.filter(reviewDue).length]]
     .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
@@ -1432,7 +1463,8 @@ function adList(){
     ${!o.test && o.price!==0 && o.status!=='checking'?`<details data-proof="${esc(o.id)}"><summary>Payment screenshot</summary><div></div></details>`:''}
     <details><summary>Lyrics</summary><div class="lyrics">${esc(o.lyrics)}</div></details>
     ${o.status==='checking'?`<div class="btns"><button class="btn dark" data-ok="${esc(o.id)}" type="button">Payment found, make song</button><button class="btn ghost" data-no="${esc(o.id)}" type="button">Not found</button></div>`:''}
-    ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a>${o.test?'':o.wa?`<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${esc(o.wa)}?text=${encodeURIComponent(sendText(o))}">Send on WhatsApp</a>`:`<button class="btn dark" type="button" data-send="${esc(o.id)}">Send to buyer</button>`}</div>${o.wa&&!o.test?`<p class="note">Buyer's WhatsApp: +${esc(o.wa)}. WhatsApp opens with the message ready; you tap send.</p>`:''}${API&&!(o.hasAudio||o.imported)?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
+    ${o.status==='making'&&buyerMsg(o,'paid')?`<div class="btns">${buyerMsg(o,'paid')}</div>${msgNote(o,'paid')}`:''}
+    ${o.status==='ready'?`<div class="btns"><a class="btn ghost" href="#peek-${esc(o.id)}">Open song page</a>${buyerMsg(o,'ready')}</div>${msgNote(o,'ready')}${o.wa&&!o.test?`<p class="note">Buyer's WhatsApp: +${esc(o.wa)}. WhatsApp opens with the message ready; you tap send.</p>`:''}${API&&!(o.hasAudio||o.imported)?'<p class="note">No sung song: the music key was not set when you approved this. The page plays the demo beat.</p>':''}`:''}
     ${o.status==='failed'&&!o.refund?`<p class="note">The music maker said: ${esc(o.error||'unknown problem')}</p><div class="btns"><button class="btn dark" data-retry="${esc(o.id)}" type="button">${!o.test&&o.price>0?'Free remake with buyer agreement':'Try the song again'}</button></div>`:''}
     ${o.status==='making'?`<p class="making">Making the song… usually 1 to 3 minutes. This updates by itself.</p>`:''}
     ${o.status==='making'&&o.error?`<p class="note">${esc(o.error)}</p>`:''}
@@ -1445,6 +1477,7 @@ function adList(){
     ${o.shot?`<img class="ckShot" src="${esc(o.shot)}" alt="Payment screenshot for ${esc(o.id)}">`:`<p class="ckNone">${(o.price??PRICE)>0?'No screenshot':'Nothing to pay (free song)'}</p>`}
     <div class="ckFind"><span>Look for</span><b>Nu ${o.price ?? PRICE}</b><span>remark</span><b>${esc(o.id)}</b></div>
     <div class="ckBtns"><button class="btn go" type="button" data-ok="${esc(o.id)}">✓ Paid</button><button class="btn ghost" type="button" data-no="${esc(o.id)}">✗ Not paid</button></div>
+    ${buyerMsg(o,'paid')?`<div class="btns" style="margin-top:10px">${buyerMsg(o,'paid')}</div>${msgNote(o,'paid')}`:''}
   </div>`)(waitQ[0]) : '';
   $('historyCount').textContent=(l.length?l.length+' history '+(l.length===1?'result':'results'):'No matching history')+(checker?' · Next payment stays pinned below, outside these filters.':'');
   const rest = groups.filter(g => g[0]!=='checking');
@@ -1452,6 +1485,13 @@ function adList(){
     || `<p class="empty">${q||status?'No matches. Clear the filters to show all history.':'No order history yet.'}</p>`;
   if (API && srv && !falReady) $('adList').insertAdjacentHTML('afterbegin','<p class="warn">Song generation is unavailable. Payments will stay pending until a song maker is connected.</p>');
 }
+$('adList').addEventListener('click', e => {
+  const link=e.target.closest('a[data-msg]');
+  if(!link || !API || !adPass) return;
+  const {id,msg:kind}=link.dataset, o=(srv||[]).find(x=>x.id===id), pass=adPass;
+  fetch(API+'/admin',{method:'POST',keepalive:true,headers:adHead(),body:JSON.stringify({action:'msg-opened',id,kind})})
+    .then(r=>r.ok?r.json():null).then(d=>{ if(d && o && adPass===pass){o.msgs=d.msgs; if(!$('adList').querySelector('details[data-proof][open], details[data-resolution][open]')) adList();} }).catch(()=>{});
+});
 $('adList').addEventListener('click', async e => {
   const sb = e.target.closest('[data-send]');
   if (sb) { const o = (srv||[]).find(x=>x.id===sb.dataset.send); if (!o) return;

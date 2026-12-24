@@ -5,6 +5,7 @@ import { financeReferences, resolveFailure } from '../lib/refunds.mjs';
 // The team's Admin: orders and approvals, money, song credits, promos and settings.
 // Needs the header x-admin-pass to match ADMIN_PASSWORD (Samdhen) or an ADMIN_PASSWORD_<NAME> (a teammate).
 // What each person can see and do depends on their role (see roleOf in lib/club.mjs).
+import { getStore } from '../lib/store.mjs';
 import { orders, json, ID_RE, blocked, adminOk, adminWho, adminNames, startSong, checkSong, ENGINES, enginesReady, defaultEngine, shots, settings, connectTelegram, ensureTgWebhook, env, creditState, setCredit, alertTeam } from '../lib/shared.mjs';
 
 // A tap on Paid / Not paid in the Telegram group reaches here from /api/telegram, which logs in as the owner
@@ -36,6 +37,9 @@ async function refundMember(o) {
   ).bind(o.creditUsed||0,o.freeUsed?1:0,Date.now(),o.memberId).run();
   if (result.meta.changes === 1) o.refunded = true;
 }
+// Which buyer messages a teammate opened in WhatsApp, kept apart from the order record.
+// Opening is all we can see. WhatsApp does not tell Lozey whether the message was sent.
+const buyerMsgs = () => getStore({ name: 'lozey-msgs', consistency: 'strong' });
 const STRIP = ({ shot, wa, lyrics, edit, submission, local, backupLock, refund, remakes, memberId, ...rest }) => ({
   ...rest, memberId: !!memberId,
   ...(refund ? {refund:{state:refund.state,amount:refund.amount,completedAt:refund.completedAt}} : {})
@@ -121,7 +125,7 @@ export default async (req) => {
     }
     await noteLogin(me).catch(e => console.log('login log', String(e).slice(0, 120)));
     const scopes=['lozey-members','lozey-promos','lozey-settings'];
-    if(can(role,'money') || can(role,'orders')) scopes.push('lozey-orders');
+    if(can(role,'money') || can(role,'orders')) scopes.push('lozey-orders','lozey-msgs');
     if(can(role,'feedback')) scopes.push('lozey-ideas');
     const teamRules=await rules();
     const stamps=await globalThis.__LOZEY_DB.prepare('SELECT s,k,at FROM kv WHERE s IN ('+scopes.map(()=>'?').join(',')+') ORDER BY s,k').bind(...scopes).all();
@@ -133,9 +137,10 @@ export default async (req) => {
     const out = { revision, me, role, canRefund, areas: areasFor(role), rules: teamRules, slang: (await settings().get('slang', { type: 'json' }).catch(() => null)) || null };
     if (can(role,'orders')) {
       const first=list.filter(o=>!o.test && o.status==='checking').sort((a,b)=>(a.paidAt||a.created)-(b.paidAt||b.created))[0];
+      const msgs = Object.fromEntries(await buyerMsgs().entriesJSON());
       const refs = canRefund ? await financeReferences() : {};
       out.orders=list.map(({edit,submission,local,backupLock,...o}) =>
-        refs[o.id] ? {...o, transferReference:refs[o.id]} : o);
+        ({...o, ...(refs[o.id] ? {transferReference:refs[o.id]} : {}), ...(msgs[o.id] ? {msgs:msgs[o.id]} : {})}));
       if(first) out.orders.find(o=>o.id===first.id).shot=await shots().get(first.id);
     }
     else if (can(role, 'money')) out.orders = list.map(STRIP);
@@ -236,6 +241,15 @@ export default async (req) => {
     const order = await orders().get(b.id,{type:'json'});
     if (!order || order.id !== b.id) return json({error:'Order missing.'},404);
     return resolveFailure(order,b,me);
+  }
+
+  if (b.action === 'msg-opened') {
+    if (typeof b.id !== 'string' || !ID_RE.test(b.id) || !['paid','ready'].includes(b.kind)) return json({error:'bad message'},400);
+    if (!await orders().get(b.id,{type:'json'})) return json({error:'not found'},404);
+    const seen = await buyerMsgs().get(b.id,{type:'json'});
+    const next = {...seen, [b.kind]:{at:Date.now(), by:whoDid(req)}};
+    if (!await buyerMsgs().compareJSON(b.id, seen ? JSON.stringify(seen) : null, next)) return changed();
+    return json({id:b.id, msgs:next});
   }
 
   const engine = localMode() ? "local" : b.engine && ENGINES[b.engine] ? (enginesReady().includes(b.engine) ? b.engine : null) : defaultEngine();

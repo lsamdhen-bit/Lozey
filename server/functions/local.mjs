@@ -57,7 +57,7 @@ async function finish(o,mp3,before=JSON.stringify(o)) {
   catch { o.status='failed'; o.error='Audio storage failed. Check storage before retry.'; }
   delete o.local.lease;
   if(!await swap(before,o)) return conflict();
-  if(!o.test) try {await alertTeam('Lozey '+o.id+' '+o.status+'. Check Admin.')} catch {}
+  if(!o.test) try {await alertTeam(o.status==='ready' ? 'Song ready for order '+o.id+'. '+(o.wa ? 'Tell the buyer: Lozey > Orders > Send on WhatsApp.' : 'No WhatsApp number, so the buyer sees it on their order page.') : 'Lozey '+o.id+' '+o.status+'. Check Admin.')} catch {}
   return json({status:o.status});
 }
 // Always reserve the maximum Lozey song length at $0.001/s, even on errors.

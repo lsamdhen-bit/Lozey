@@ -88,7 +88,7 @@ export default async (req) => {
   const admin = `${LIVE_ORIGIN}/#admin`;
   try {
     await ensureTgWebhook(url.origin).catch(() => {});
-    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? ' Buyer left a WhatsApp number.' : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot, id);
+    await alertTeam(`New Lozey order ${id}: roast song for ${o.name}, Nu ${q.price}${q.free ? ' (free song for a member)' : q.member ? ` (member${q.credit ? `, Nu ${q.credit} credit used` : ''})` : ''}.${o.wa ? (q.price > 0 ? ' Buyer left a WhatsApp number: open Orders to tell them you got the payment.' : ' Buyer left a WhatsApp number.') : ''}\n${q.price > 0 ? 'Check the mBoB payment in this screenshot, then approve it' : 'Nothing to pay. Approve it'} in Admin: ${admin}`, shot, id);
   } catch (e) { console.log('alert error', String(e).slice(0, 120)); }
   return json({ ...publicView(o), edit: o.edit }, 201);
 };
