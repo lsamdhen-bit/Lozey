@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lozey · AI roast songs for your friends</title>
-<meta name="description" content="Make a cheeky roast song for a friend's birthday, farewell or just because, in English and Bhutanese slang. Lyrics free, songs from Nu 39 by bank QR.">
+<meta name="description" content="Make a cheeky roast song for a friend's birthday, farewell or just because, in English and Bhutanese slang. Lyrics are free. A sung song is Nu 49, or Nu 39 for members, by bank QR.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lozey">
 <meta property="og:url" content="https://lozey.urna.works/">
 <meta property="og:title" content="Lozey · AI roast songs for your friends">
-<meta property="og:description" content="Pick the chilli level, add your inside jokes and get a funny song sung by AI. Lyrics free, songs from Nu 39.">
+<meta property="og:description" content="Pick the chilli level, add your inside jokes and get a funny song sung by AI. Lyrics are free. A sung song is Nu 49, or Nu 39 for members.">
 <meta property="og:image" content="https://lozey.samdhen.workers.dev/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -342,7 +342,7 @@ footer .help .card{margin-top:10px}
     <g fill="#fffdf5"><path d="M90 18l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path d="M318 72l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M270 214l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
   </svg>
   <p class="hp">Turn your inside jokes into a custom AI song in English, Dzongkha or a mix of both.</p>
-  <div class="meta"><span class="lime">✦ Free lyrics</span><span>Nu 49 a song</span><a href="#club">Nu 39 for members</a></div>
+  <div class="meta"><span class="lime">✦ Free lyrics</span><span>Nu 49 a song</span><a href="#club">Nu 39 if you join us la</a></div>
 </div></section>
 
 <main>
@@ -401,7 +401,7 @@ footer .help .card{margin-top:10px}
       <button class="btn ghost" id="softer" type="button">Make it softer</button>
       <button class="btn ghost" id="again" type="button">Rewrite</button>
     </div>
-    <button class="btn go" id="toPay" type="button">Sing it, Nu 49</button>
+    <button class="btn go" id="toPay" type="button">Expose them in song · Nu 49</button>
   </div>
 </section>
 
@@ -415,7 +415,7 @@ footer .help .card{margin-top:10px}
       <div class="lyrics" id="coLyrics" style="margin-top:10px"></div>
       <div class="btns"><button class="btn ghost" type="button" id="coBack">Change the lyrics</button></div>
       <p class="note" id="refundNotice">If we cannot deliver within 24 hours, you can choose a full refund to the paying account or a free remake at an agreed time. You can ask for a refund for 7 days from when you pay. We aim to return payments within three working days of the decision. Keep your order code.</p>
-      <button class="btn go" type="button" id="payNow">Pay Nu 49</button>
+      <button class="btn go" type="button" id="payNow">Worth it. Pay Nu 49</button>
     </div>
     <div id="payStep" class="hidden">
     <ol class="psteps" aria-label="Two steps"><li class="on"><b>1</b>Pay</li><li><b>2</b>Send the screenshot</li></ol>
@@ -467,7 +467,7 @@ footer .help .card{margin-top:10px}
       <div class="stats" style="margin:12px 0 10px" id="cStats"></div>
       <div class="bar2" aria-hidden="true"><i id="cBar"></i></div>
       <p class="note" id="cToFree" style="margin:6px 0 0"></p>
-      <div class="btns" style="margin-top:12px"><a class="btn dark" href="#make">Make a song for Nu <span id="cPrice">39</span></a><button class="btn ghost" type="button" id="cOut">Log out</button></div>
+      <div class="btns" style="margin-top:12px"><a class="btn dark" href="#make">Roast another friend · Nu <span id="cPrice">39</span></a><button class="btn ghost" type="button" id="cOut">Log out</button></div>
     </div>
     <h3 style="font-size:18px;margin:18px 0 8px">Your songs</h3>
 
@@ -1760,13 +1760,13 @@ function showPay(){
   $('qr').classList.toggle('hidden', !pre); $('qrPlain').classList.toggle('hidden', pre);
   $('tapeP').innerHTML = pre ? '<b>Nu 49</b>already filled in when you scan' : `<b>Nu ${payPrice}</b>type this amount in your bank app`;
   $('payStep2').textContent = pre ? 'Pay with the code in remarks.' : `Pay Nu ${payPrice} with the code in remarks.`;
-  const msg = q.free ? 'This is your free Dheytshen song. Just tap Send.' : q.member ? `Dheytshen price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `Lozey Dheytshen members pay Nu ${club.rules.member}. <a href="#club">Join free</a> before you pay.` : '');
+  const msg = q.free ? 'This is your free Dheytshen song. Just tap Send.' : q.member ? `Dheytshen price Nu ${q.base}${q.credit ? `, minus Nu ${q.credit} of your credit` : ''}.` : (API ? `You pay Nu ${club.rules.guest}. Members pay Nu ${club.rules.member}. <a href="#club">Join free</a> first and keep Nu ${club.rules.guest - club.rules.member} for momos.` : '');
   $('payClub').innerHTML = msg; $('payClub').classList.toggle('hidden', !msg);
   $('shotLabel').innerHTML = payPrice > 0 ? 'Payment screenshot' : 'Payment screenshot <span class="note">(not needed)</span>';
   $('send').disabled = sending || (!shotData && payPrice > 0);
-  $('toPay').textContent = payPrice > 0 ? `Sing it, Nu ${payPrice}` : 'Sing it, free';
+  $('toPay').textContent = payPrice > 0 ? `Expose them in song · Nu ${payPrice}` : 'Expose them for free 😈';
   // Checkout: the order and its lyrics first; the bank QR only shows once they tap Pay.
-  $('payNow').textContent = payPrice > 0 ? `Pay Nu ${payPrice}` : 'Get it sung, free';
+  $('payNow').textContent = payPrice > 0 ? `Worth it. Pay Nu ${payPrice}` : 'Free roast, sing it la';
   $('refundNotice').hidden=payPrice===0;
   if (cur) { $('coFor').innerHTML = `<b>${esc(cur.title || 'Your song')}</b> for ${esc(cur.name || '')}`;
     $('coLyrics').textContent = String(cur.lyrics || '').split('\n').filter(l => l.trim() && !/^\[/.test(l.trim())).slice(0, 4).join('\n') + '\n…'; }
